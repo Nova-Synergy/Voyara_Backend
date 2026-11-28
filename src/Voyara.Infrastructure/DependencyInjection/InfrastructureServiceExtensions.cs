@@ -49,7 +49,7 @@ public static class InfrastructureServiceExtensions
         services.AddDbContext<VoyaraDbContext>((sp, options) =>
         {
             var databaseOptions = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<DatabaseOptions>>().Value;
-            options.UseNpgsql(databaseOptions.ConnectionString, npgsql => npgsql.UseNetTopologySuite())
+            options.UseSqlServer(databaseOptions.ConnectionString, sql => sql.UseNetTopologySuite())
                 .AddInterceptors(sp.GetServices<SaveChangesInterceptor>().ToArray());
         });
 
@@ -73,9 +73,11 @@ public static class InfrastructureServiceExtensions
 
         services.AddSingleton<IFileStorage, LocalFileStorage>();
 
+        services.AddHttpClient<OllamaAiProvider>();
+
         services.AddSingleton<IAiProvider>(sp => new UsageLoggingAiProvider(
             new RateLimitedAiProvider(
-                new StubAiProvider(),
+                sp.GetRequiredService<OllamaAiProvider>(),
                 sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>().Value),
             sp.GetRequiredService<ILogger<UsageLoggingAiProvider>>()));
 
@@ -96,6 +98,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IJourneyRepository, JourneyRepository>();
         services.AddScoped<ITripRepository, TripRepository>();
         services.AddScoped<IRecommendationFeedbackRepository, Persistence.Repositories.Recommendations.RecommendationFeedbackRepository>();
+        services.AddScoped<IConversationRepository, Persistence.Repositories.AiAssistant.ConversationRepository>();
 
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
