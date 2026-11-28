@@ -10,6 +10,10 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Voyara.Application\Voyara.Application.csproj" />
+    <ProjectReference Include="..\..\src\Voyara.Infrastructure\Voyara.Infrastructure.csproj" />
   </ItemGroup>
 </Project>
