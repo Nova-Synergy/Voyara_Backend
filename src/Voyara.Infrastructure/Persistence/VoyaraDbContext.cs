@@ -5,10 +5,10 @@ using Voyara.Domain.Entities.Identity;
 using Voyara.Domain.Entities.Transportation;
 using Voyara.Infrastructure.Persistence.Outbox;
 namespace Voyara.Infrastructure.Persistence;
-using Voyara.Domain.Entities.Moderation;
-
 using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Entities.Localization;
+using Voyara.Domain.Entities.Moderation;
+using Voyara.Domain.Entities.TripAndJourney;
 
 /// <summary>EF Core context for the platform; module configurations are applied from this assembly.</summary>
 public sealed class VoyaraDbContext : DbContext
@@ -58,6 +58,10 @@ public sealed class VoyaraDbContext : DbContext
 
     /// <summary>Append-only moderation audit records.</summary>
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    /// <summary>Trips saved by tourists; queried by the admin dashboard statistics.</summary>
+    public DbSet<Trip> Trips => Set<Trip>();
+
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
