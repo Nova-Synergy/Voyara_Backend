@@ -143,12 +143,6 @@ namespace Voyara.Domain.Entities.Catalog
             return destination;
         }
 
-        /// <summary>
-        /// Convenience factory method to construct a draft destination from name, description, and location.
-        /// </summary>
-        public static Destination Create(string name, string? description, GeoPoint location)
-            => Create(location, Guid.NewGuid(), Guid.NewGuid(), 60, "en", name, description, null);
-
         // ------------------------------------------------------------------ lifecycle
 
         /// <summary>Makes a draft destination publicly visible.</summary>

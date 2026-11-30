@@ -70,7 +70,7 @@ public sealed record ConversationDetailResponse(
 /// <param name="Limit">Maximum number of recommendation items to return (default: 3).</param>
 public sealed record RequestRecommendationPromptRequest(
     string? Prompt,
-    Guid? CityId,
+    int? CityId,
     Guid? CategoryId,
     int Limit = 3);
 

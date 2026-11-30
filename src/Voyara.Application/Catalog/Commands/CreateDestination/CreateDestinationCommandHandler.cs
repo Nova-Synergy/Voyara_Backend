@@ -29,7 +29,15 @@ public sealed class CreateDestinationCommandHandler : IRequestHandler<CreateDest
             return Result.Failure<Guid>(location.Error);
         }
 
-        var destination = Destination.Create(request.Name, request.Description, location.Value);
+        var destination = Destination.Create(
+            location.Value,
+            request.CityId,
+            request.CategoryId,
+            estimatedVisitMinutes: 60,
+            LanguageCode.English.Value,
+            request.Name,
+            request.Description,
+            cultureNotes: null);
         _destinationRepository.Add(destination);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
