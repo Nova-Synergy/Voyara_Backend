@@ -22,6 +22,6 @@ public sealed class GetAllCategoriesQueryHandler
     {
         var categories = await _categoryRepository.GetAllAsync(cancellationToken);
 
-        return categories;
+        return Result.Success(categories);
     }
 }

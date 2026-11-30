@@ -9,5 +9,7 @@ namespace Voyara.Domain.Repositories.Geography
     /// </summary>
     public interface ICityRepository
     {
+        /// <summary>Gets a city with its country, or null when it does not exist.</summary>
+        Task<City?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     }
 }

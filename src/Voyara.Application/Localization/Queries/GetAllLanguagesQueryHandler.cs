@@ -21,6 +21,6 @@ public sealed class GetAllLanguagesQueryHandler
     {
         var languages = await _repository.GetAllAsync(cancellationToken);
 
-        return languages;
+        return Result.Success(languages);
     }
 }
