@@ -28,6 +28,8 @@ using Voyara.Domain.Repositories.Moderation;
 using Voyara.Infrastructure.Persistence.Repositories.Moderation;
 using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
+using Voyara.Domain.Repositories.Geography;
+using Voyara.Infrastructure.Persistence.Repositories.Geography;
 
 namespace Voyara.Infrastructure.DependencyInjection;
 
@@ -95,6 +97,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<ITransportTypeRepository, TransportTypeRepository>();
         services.AddScoped<IJourneyRepository, JourneyRepository>();
         services.AddScoped<ICityTransportReadRepository, CityTransportReadRepository>();
+        services.AddScoped<ICityRepository, CityRepository>();
 
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();

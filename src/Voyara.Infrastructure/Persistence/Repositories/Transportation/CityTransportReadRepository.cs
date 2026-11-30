@@ -55,7 +55,15 @@ public sealed class CityTransportReadRepository : ICityTransportReadRepository
 
         var total = await source.CountAsync(cancellationToken);
 
-        var offset = (long)(page - 1) * pageSize;
+        var offset = ((long)page - 1) * pageSize;
+        
+        if(offset > int.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(page),
+                "The requested page exceeds the supported pagination range.");
+        }
+
         if (offset >= total)
         {
             return new PagedResult<CityTransportListItemDto>([], total, page, pageSize);

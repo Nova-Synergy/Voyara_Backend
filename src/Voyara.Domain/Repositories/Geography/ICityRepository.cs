@@ -9,5 +9,6 @@ namespace Voyara.Domain.Repositories.Geography
     /// </summary>
     public interface ICityRepository
     {
+        Task<bool> ExistsAsync(Guid cityId, CancellationToken cancellationToken = default);
     }
 }
