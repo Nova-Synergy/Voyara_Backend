@@ -1,6 +1,7 @@
 using Voyara.Application.DTOs;
 using Voyara.Domain.Entities.TripAndJourney;
 using Voyara.Domain.ValueObjects;
+using Voyara.SharedKernel.Results;
 
 namespace Voyara.Application.CostEstimation.Services;
 
@@ -17,7 +18,7 @@ public interface IAccommodationCostEstimator
     /// <param name="tier">Optional lodging tier (e.g. "Budget", "Standard", "Luxury").</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A <see cref="CategoryCostEstimateResponse"/> with itemized lines and estimated range.</returns>
-    Task<CategoryCostEstimateResponse> EstimateAsync(
+    Task<Result<CategoryCostEstimateResponse>> EstimateAsync(
         Journey journey,
         string currency = "USD",
         string? tier = null,
@@ -31,7 +32,7 @@ public interface IAccommodationCostEstimator
     /// <param name="tier">Optional lodging tier.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A tuple of domain cost lines and the estimated cost range.</returns>
-    Task<(IReadOnlyList<CostLine> Lines, CostRange Range)> CalculateDomainLinesAsync(
+    Task<Result<(IReadOnlyList<CostLine> Lines, CostRange Range)>> CalculateDomainLinesAsync(
         Journey journey,
         string currency = "USD",
         string? tier = null,

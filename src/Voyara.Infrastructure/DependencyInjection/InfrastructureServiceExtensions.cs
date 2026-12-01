@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 using Voyara.Application.Abstractions;
+using Voyara.Application.Currency;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.Transportation;
 using Voyara.Domain.Repositories.Culture_Rules;
@@ -21,8 +22,8 @@ using Voyara.Infrastructure.Persistence.Repositories.Catalog;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
 using Voyara.Infrastructure.Recommendations;
-using Voyara.Domain.Repositories.Transportation;
-using Voyara.Infrastructure.Persistence.Repositories.Transportation;
+using Voyara.Domain.Repositories.Moderation;
+using Voyara.Infrastructure.Persistence.Repositories.Moderation;
 using Voyara.Domain.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
 
@@ -81,9 +82,7 @@ public static class InfrastructureServiceExtensions
                 sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>().Value),
             sp.GetRequiredService<ILogger<UsageLoggingAiProvider>>()));
 
-        services.AddSingleton<IExchangeRateProvider>(sp => new CachedExchangeRateProvider(
-            new StubExchangeRateProvider(),
-            sp.GetRequiredService<ILogger<CachedExchangeRateProvider>>()));
+        AddCurrency(services, configuration);
 
         services.AddScoped<INotificationChannel, InAppNotificationChannel>();
         services.AddScoped<INotificationChannel, EmailNotificationChannel>();
@@ -104,5 +103,39 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
         return services;
+    }
+
+    private static void AddCurrency(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<CurrencyOptions>().Bind(configuration.GetSection(CurrencyOptions.SectionName));
+        services.AddSingleton<ICurrencyCatalog, ConfiguredCurrencyCatalog>();
+
+        services.AddHttpClient(HttpExchangeRateProvider.ClientName, (sp, client) =>
+        {
+            var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<CurrencyOptions>>().Value;
+            client.BaseAddress = new Uri(options.ProviderBaseUrl.TrimEnd('/') + "/");
+            client.Timeout = TimeSpan.FromSeconds(Math.Max(1, options.TimeoutSeconds));
+        });
+
+        // One cache instance serves both the rate lookups and the cache management.
+        services.AddSingleton(sp =>
+        {
+            var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<CurrencyOptions>>().Value;
+            IExchangeRateProvider source =
+                string.Equals(options.Provider, CurrencyOptions.StubProvider, StringComparison.OrdinalIgnoreCase)
+                    ? new StubExchangeRateProvider()
+                    : new HttpExchangeRateProvider(
+                        sp.GetRequiredService<IHttpClientFactory>(),
+                        sp.GetRequiredService<ILogger<HttpExchangeRateProvider>>());
+
+            return new CachedExchangeRateProvider(
+                source,
+                sp.GetRequiredService<ILogger<CachedExchangeRateProvider>>(),
+                sp.GetRequiredService<IDateTime>(),
+                TimeSpan.FromMinutes(Math.Max(1, options.FreshMinutes)),
+                TimeSpan.FromHours(Math.Max(0, options.MaxStaleHours)));
+        });
+        services.AddSingleton<IExchangeRateProvider>(sp => sp.GetRequiredService<CachedExchangeRateProvider>());
+        services.AddSingleton<IExchangeRateCache>(sp => sp.GetRequiredService<CachedExchangeRateProvider>());
     }
 }
