@@ -9,6 +9,8 @@ using Voyara.Application.Currency;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.Transportation;
 using Voyara.Domain.Repositories.Culture_Rules;
+using Voyara.Domain.Repositories.LocalInfo;
+using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
 using Voyara.Infrastructure.Ai;
 using Voyara.Infrastructure.Caching;
 using Voyara.Infrastructure.Currency;
@@ -91,6 +93,9 @@ public static class InfrastructureServiceExtensions
 
         services.AddScoped<IOutboxProcessor, OutboxProcessor>();
         services.AddScoped<ILocalRuleRepository, LocalRuleRepository>();
+        services.AddScoped<ISafetyGuideRepository, SafetyGuideRepository>();
+        services.AddScoped<IEmbassyContactRepository, EmbassyContactRepository>();
+        services.AddScoped<IAwarenessArticleRepository, AwarenessArticleRepository>();
 
         services.AddScoped<ICityTransportRepository, CityTransportRepository>();
         services.AddScoped<ITransportTypeRepository, TransportTypeRepository>();
