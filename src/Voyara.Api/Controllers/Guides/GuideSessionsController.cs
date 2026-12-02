@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Voyara.Application.Guides.Queries.GetGuideSessionById;
 
 namespace Voyara.Api.Controllers.Guides
 {

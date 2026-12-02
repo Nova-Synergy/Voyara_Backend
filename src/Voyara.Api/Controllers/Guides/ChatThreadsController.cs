@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Voyara.Api.Contracts.Guides;
 using Voyara.Api.Hubs;
+using Voyara.Application.Guides.Commands.SendChatMessage;
+using Voyara.Application.Guides.Queries.GetChatMessages;
 
 namespace Voyara.Api.Controllers.Guides
 {

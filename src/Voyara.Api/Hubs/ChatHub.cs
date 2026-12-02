@@ -1,5 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.SignalR;
+using Voyara.Application.Guides.Commands.SendChatMessage;
+using Voyara.Application.Guides.Queries.GetChatThread;
 
 namespace Voyara.Api.Hubs;
 

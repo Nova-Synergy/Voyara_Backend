@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Contracts.Guides;
+using Voyara.Application.Guides.Commands.CreateGuideReview;
+using Voyara.Application.Guides.Queries.GetGuideReviewById;
 
 namespace Voyara.Api.Controllers.Guides
 {

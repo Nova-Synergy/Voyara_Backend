@@ -2,6 +2,14 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Contracts.Guides;
+using Voyara.Application.Guides.Commands.AcceptGuideRequest;
+using Voyara.Application.Guides.Commands.CancelGuideRequest;
+using Voyara.Application.Guides.Commands.CompleteGuideRequest;
+using Voyara.Application.Guides.Commands.CreateGuideRequest;
+using Voyara.Application.Guides.Commands.RejectGuideRequest;
+using Voyara.Application.Guides.Queries.GetGuideRequestById;
+using Voyara.Application.Guides.Queries.GetIncomingGuideRequests;
+using Voyara.Application.Guides.Queries.GetMyGuideRequests;
 using Voyara.Domain.Enums;
 
 namespace Voyara.Api.Controllers.Guides

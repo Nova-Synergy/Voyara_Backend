@@ -34,8 +34,9 @@ namespace Voyara.Domain.Repositories.Guides
         /// <summary>Returns whether the tourist already has a pending or accepted request for the same guide and slot.</summary>
         Task<bool> ExistsActiveAsync(Guid userId, Guid guideProfileId, DateOnly date, TimeOnly startTime, CancellationToken cancellationToken = default);
 
+       
         /// <summary>Lists the slots already taken (accepted or completed requests) on a guide's calendar for a date.</summary>
-        Task<IReadOnlyList<GuideRequestSlot>> ListTakenSlotsAsync(Guid guideProfileId, DateOnly date, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<(TimeOnly StartTime, int DurationHours)>> ListTakenSlotsAsync(Guid guideProfileId, DateOnly date, CancellationToken cancellationToken = default);
 
         /// <summary>Lists tracked pending requests whose expiry time has passed, oldest first.</summary>
         Task<IReadOnlyList<GuideRequest>> ListExpiredPendingAsync(DateTimeOffset now, int batchSize, CancellationToken cancellationToken = default);

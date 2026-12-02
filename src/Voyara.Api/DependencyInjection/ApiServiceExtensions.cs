@@ -38,6 +38,22 @@ public static class ApiServiceExtensions
                     ValidateIssuerSigningKey = !string.IsNullOrWhiteSpace(jwt.SigningKey),
                     ValidateLifetime = true
                 };
+
+                // Browsers cannot set an Authorization header on WebSocket/SSE connections, so SignalR sends the token
+                // in the query string. Accepted for the chat hub only.
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        if (!string.IsNullOrEmpty(accessToken) && context.HttpContext.Request.Path.StartsWithSegments("/hubs/chat"))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    }
+                };
             });
 
         services.AddAuthorization(AuthorizationPolicies.Register);

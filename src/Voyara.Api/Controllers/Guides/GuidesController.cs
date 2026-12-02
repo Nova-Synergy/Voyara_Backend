@@ -1,6 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Voyara.Application.Guides.Commands.CreateGuideProfile;
+using Voyara.Application.Guides.Commands.SubmitGuideApplication;
+using Voyara.Application.Guides.Commands.UpdateGuideProfile;
+using Voyara.Application.Guides.Queries.GetGuideReviews;
+using Voyara.Application.Guides.Queries.GetApprovedGuides;
+using Voyara.Application.Guides.Queries.GetGuideProfileDetails;
+using Voyara.Application.Guides.Queries.GetMyGuideProfile;
 using Voyara.Domain.Enums;
 using Voyara.SharedKernel.Results;
 

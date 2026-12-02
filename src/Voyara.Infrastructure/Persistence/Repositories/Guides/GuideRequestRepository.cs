@@ -52,16 +52,20 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Guides
                     && (r.Status == RequestStatus.Pending || r.Status == RequestStatus.Accepted),
                     cancellationToken);
 
-        public async Task<IReadOnlyList<GuideRequestSlot>> ListTakenSlotsAsync(
-            Guid guideProfileId, DateOnly date, CancellationToken cancellationToken = default) =>
-            await _context.Set<GuideRequest>()
+        public async Task<IReadOnlyList<(TimeOnly StartTime, int DurationHours)>> ListTakenSlotsAsync(
+            Guid guideProfileId, DateOnly date, CancellationToken cancellationToken = default)
+        {
+            var slots = await _context.Set<GuideRequest>()
                 .AsNoTracking()
                 .Where(r => !r.IsDeleted
                     && r.GuideProfileId == guideProfileId
                     && r.Date == date
                     && (r.Status == RequestStatus.Accepted || r.Status == RequestStatus.Completed))
-                .Select(r => new GuideRequestSlot(r.StartTime, r.DurationHours))
+                .Select(r => new { r.StartTime, r.DurationHours })
                 .ToListAsync(cancellationToken);
+
+            return slots.Select(s => (s.StartTime, s.DurationHours)).ToList();
+        }
 
         public async Task<IReadOnlyList<GuideRequest>> ListExpiredPendingAsync(
             DateTimeOffset now, int batchSize, CancellationToken cancellationToken = default) =>
@@ -74,6 +78,15 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Guides
 
         public Task AcquireGuideLockAsync(Guid guideProfileId, CancellationToken cancellationToken = default)
         {
+            // This project runs on PostgreSQL (UseNpgsql, xmin concurrency tokens). The lock below is PostgreSQL-specific, so on any
+            // other provider fail with a clear message instead of a cryptic SQL error. SQL Server's equivalent would be
+            // sp_getapplock with @LockOwner = 'Transaction'.
+            if (!_context.Database.IsNpgsql())
+            {
+                throw new NotSupportedException(
+                    $"Per-guide locking uses PostgreSQL advisory locks and is not supported by provider '{_context.Database.ProviderName}'.");
+            }
+
             // The lock is transaction-scoped (pg_advisory_xact_lock): it is released only on commit/rollback of the
             // current transaction. Outside a transaction it would be released immediately and protect nothing, so fail loudly.
             if (_context.Database.CurrentTransaction is null)

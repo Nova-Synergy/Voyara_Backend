@@ -31,6 +31,8 @@ using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
 using Voyara.Infrastructure.Persistence.Repository.Guides;
 using Voyara.Infrastructure.Recommendations;
+using Voyara.Application.Guides;
+using Voyara.Infrastructure.Identity;
 
 namespace Voyara.Infrastructure.DependencyInjection;
 
@@ -107,7 +109,6 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IGuideRequestReadRepository, GuideRequestReadRepository>();
         services.AddScoped<IGuideReadRepository, GuideReadRepository>();
         services.AddScoped<IGuideRoleGranter, GuideRoleGranter>();
-\
         return services;
     }
 }
