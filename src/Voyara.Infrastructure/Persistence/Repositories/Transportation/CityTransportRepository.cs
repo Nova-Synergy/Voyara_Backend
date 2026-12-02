@@ -19,6 +19,24 @@ public sealed class CityTransportRepository : ICityTransportRepository
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<CityTransport>> ListByDestinationIdsAsync(
+        IReadOnlyCollection<Guid> destinationIds,
+        CancellationToken cancellationToken = default)
+    {
+        var ids = destinationIds.Distinct().ToList();
+        if (ids.Count == 0)
+            return [];
+
+        return await _context.CityTransports
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Where(c => c.Destinations.Any(d => ids.Contains(d.DestinationId)))
+            .OrderBy(c => c.TransportTypeId)
+            .ThenBy(c => c.Id)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public Task<bool> ExistsAsync(Guid cityId, int transportTypeId, CancellationToken cancellationToken = default)
         => _context.CityTransports
             .AnyAsync(c => c.CityId == cityId && c.TransportTypeId == transportTypeId, cancellationToken);
