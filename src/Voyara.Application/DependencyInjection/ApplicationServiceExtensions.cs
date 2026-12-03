@@ -6,6 +6,7 @@ using Voyara.Application.AiAssistant.Services;
 using Voyara.Application.Behaviors;
 using Voyara.Application.CostEstimation.Services;
 using Voyara.Application.Currency.Services;
+using Voyara.Application.OfflineInformation.Services;
 using Voyara.Application.Planning.Services;
 
 namespace Voyara.Application.DependencyInjection;
@@ -42,6 +43,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IActivitiesCostEstimator, ActivitiesCostEstimator>();
         services.AddScoped<IAiContextService, AiContextService>();
         services.AddScoped<ICurrencyConverter, CurrencyConverter>();
+        services.AddScoped<IOfflineContentService, OfflineContentService>();
 
         return services;
     }
