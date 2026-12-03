@@ -139,7 +139,7 @@ public sealed class AuditLogConfiguration
                 details => details.Json,
                 json => AuditDetails.Create(json).Value)
             .HasColumnName("details_json")
-            .HasColumnType("jsonb")
+            .HasColumnType("nvarchar(max)")
             .IsRequired();
 
         builder.HasIndex(log => log.ActorId);

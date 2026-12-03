@@ -5,16 +5,19 @@ using Voyara.Domain.Entities.Localization;
 
 namespace Voyara.Application.Localization.Queries.GetLanguageByCode;
 
+/// <summary>Handles single language lookups.</summary>
 public sealed class GetLanguageByCodeQueryHandler
     : IRequestHandler<GetLanguageByCodeQuery, Result<Language>>
 {
     private readonly ILanguageRepository _repository;
 
+    /// <summary>Creates the handler.</summary>
     public GetLanguageByCodeQueryHandler(ILanguageRepository repository)
     {
         _repository = repository;
     }
 
+    /// <inheritdoc />
     public async Task<Result<Language>> Handle(
         GetLanguageByCodeQuery request,
         CancellationToken cancellationToken)
