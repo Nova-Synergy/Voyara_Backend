@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Voyara.Api.Authorization;
 using Voyara.Api.Contracts.Catalog;
 using Voyara.Application.Catalog.Commands.CreateDestination;
 using Voyara.Application.Catalog.Queries.GetDestinationById;
@@ -25,6 +27,7 @@ public sealed class DestinationsController : BaseApiController
         => HandleResult(await Sender.Send(new GetDestinationByIdQuery(id), cancellationToken));
 
     /// <summary>Creates a new destination in Draft status.</summary>
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
     [HttpPost]
     public async Task<IActionResult> Create(CreateDestinationRequest request, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(

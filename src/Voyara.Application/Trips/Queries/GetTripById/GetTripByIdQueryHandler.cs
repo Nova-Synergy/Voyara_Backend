@@ -35,11 +35,10 @@ public sealed class GetTripByIdQueryHandler : IRequestHandler<GetTripByIdQuery, 
                 $"Trip '{request.TripId}' was not found."));
         }
 
-        // Enforce privacy access control: public trips are readable by all; private trips only by owner/admin
-        if (trip.Visibility == Visibility.Private &&
-            _currentUser.UserId.HasValue &&
-            _currentUser.UserId.Value != trip.UserId &&
-            !_currentUser.IsInRole("Admin"))
+        // Enforce privacy access control: public trips are readable by all; private/shared trips only by owner/admin
+        if (trip.Visibility != Visibility.Public &&
+            (!_currentUser.UserId.HasValue ||
+             (_currentUser.UserId.Value != trip.UserId && !_currentUser.IsInRole("Admin"))))
         {
             return Result.Failure<TripResponse>(Error.Unauthorized(
                 "Trip.Forbidden",

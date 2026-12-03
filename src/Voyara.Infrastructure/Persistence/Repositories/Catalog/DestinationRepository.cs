@@ -15,7 +15,9 @@ public sealed class DestinationRepository : IDestinationRepository
 
     /// <inheritdoc />
     public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-        => _context.Destinations.FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
+        => _context.Destinations
+            .Include(d => d.Translations)
+            .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Destination>> SearchAsync(
@@ -25,7 +27,10 @@ public sealed class DestinationRepository : IDestinationRepository
         int take,
         CancellationToken cancellationToken = default)
     {
-        var query = _context.Destinations.AsNoTracking();
+        var query = _context.Destinations
+            .AsNoTracking()
+            .Include(d => d.Translations)
+            .AsQueryable();
 
         if (status is not null)
         {
@@ -35,12 +40,13 @@ public sealed class DestinationRepository : IDestinationRepository
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
             var term = searchTerm.Trim().ToLowerInvariant();
-            query = query.Where(d => d.Name.ToLower().Contains(term)
-                || (d.Description != null && d.Description.ToLower().Contains(term)));
+            query = query.Where(d => d.Translations.Any(t =>
+                t.Name.ToLower().Contains(term)
+                || (t.Description != null && t.Description.ToLower().Contains(term))));
         }
 
         var results = await query
-            .OrderBy(d => d.Name)
+            .OrderBy(d => d.Translations.Select(t => t.Name).FirstOrDefault())
             .Skip(Math.Max(0, skip))
             .Take(Math.Max(1, take))
             .ToListAsync(cancellationToken);
@@ -64,8 +70,9 @@ public sealed class DestinationRepository : IDestinationRepository
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
             var term = searchTerm.Trim().ToLowerInvariant();
-            query = query.Where(d => d.Name.ToLower().Contains(term)
-                || (d.Description != null && d.Description.ToLower().Contains(term)));
+            query = query.Where(d => d.Translations.Any(t =>
+                t.Name.ToLower().Contains(term)
+                || (t.Description != null && t.Description.ToLower().Contains(term))));
         }
 
         return query.CountAsync(cancellationToken);

@@ -9,7 +9,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Catalog;
 
 /// <summary>
 /// Mapping for the Destination aggregate: status conversion, soft-delete filter,
-/// PostgreSQL xmin concurrency and GeoPoint-to-Point conversion.
+/// SQL Server row-version concurrency and GeoPoint-to-Point conversion.
 /// </summary>
 public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destination>
 {
@@ -18,9 +18,6 @@ public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destinat
     {
         builder.ToTable("destinations");
         builder.HasKey(d => d.Id);
-
-        builder.Property(d => d.Name).HasMaxLength(200).IsRequired();
-        builder.Property(d => d.Description).HasMaxLength(4000);
 
         builder.Property(d => d.Status)
             .HasConversion<string>()
@@ -31,13 +28,13 @@ public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destinat
 
         builder.HasQueryFilter(d => !d.IsDeleted);
 
-        // Optimistic concurrency via the PostgreSQL xmin system column (reference aggregate only).
-        builder.Property<uint>("xmin").IsRowVersion();
+        // Optimistic concurrency via SQL Server rowversion shadow column.
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
 
         builder.Property(d => d.Location)
             .HasConversion(
                 geoPoint => new Point(geoPoint.Longitude, geoPoint.Latitude) { SRID = 4326 },
                 point => GeoPoint.Create(point.Y, point.X).Value)
-            .HasColumnType("geometry(Point,4326)");
+            .HasColumnType("geometry");
     }
 }

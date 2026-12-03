@@ -40,9 +40,8 @@ public sealed class ShareTripCommandHandler : IRequestHandler<ShareTripCommand, 
         }
 
         // Verify ownership or admin privilege
-        if (_currentUser.UserId.HasValue &&
-            _currentUser.UserId.Value != trip.UserId &&
-            !_currentUser.IsInRole("Admin"))
+        if (!_currentUser.UserId.HasValue ||
+            (_currentUser.UserId.Value != trip.UserId && !_currentUser.IsInRole("Admin")))
         {
             return Result.Failure<TripShareResponse>(Error.Unauthorized(
                 "Trip.Forbidden",
