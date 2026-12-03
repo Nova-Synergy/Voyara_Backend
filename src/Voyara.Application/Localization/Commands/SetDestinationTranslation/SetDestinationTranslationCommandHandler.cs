@@ -1,11 +1,13 @@
 ﻿using MediatR;
 using Voyara.Application.Abstractions;
+using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.Localization;
 using Voyara.SharedKernel.Results;
 
 namespace Voyara.Application.Localization.Commands.SetDestinationTranslation;
 
+/// <summary>Handles adding or replacing a destination translation.</summary>
 public sealed class SetDestinationTranslationCommandHandler
     : IRequestHandler<SetDestinationTranslationCommand, Result>
 {
@@ -13,6 +15,7 @@ public sealed class SetDestinationTranslationCommandHandler
     private readonly ILanguageRepository _languageRepository;
     private readonly IUnitOfWork _unitOfWork;
 
+    /// <summary>Creates the handler.</summary>
     public SetDestinationTranslationCommandHandler(
         IDestinationRepository destinationRepository,
         ILanguageRepository languageRepository,
@@ -23,6 +26,7 @@ public sealed class SetDestinationTranslationCommandHandler
         _unitOfWork = unitOfWork;
     }
 
+    /// <inheritdoc />
     public async Task<Result> Handle(
         SetDestinationTranslationCommand request,
         CancellationToken cancellationToken)
@@ -38,6 +42,14 @@ public sealed class SetDestinationTranslationCommandHandler
                     "Destination was not found."));
         }
 
+        if (destination.Status == DestinationStatus.Archived)
+        {
+            return Result.Failure(
+                Error.Conflict(
+                    "Destination.Archived",
+                    "An archived destination cannot be modified."));
+        }
+
         var language = await _languageRepository.GetByCodeAsync(
             request.LanguageCode, cancellationToken);
 
@@ -50,7 +62,7 @@ public sealed class SetDestinationTranslationCommandHandler
         }
 
         destination.SetTranslation(
-            request.LanguageCode,
+            language.Code,
             request.Name,
             request.Description,
             request.CultureNotes);

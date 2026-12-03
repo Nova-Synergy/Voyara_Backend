@@ -41,7 +41,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Moderation;
 /// </item>
 /// <item>
 /// <description>
-/// JSON string storage for AuditDetails with validation and type safety using jsonb PostGIS type.</description>
+/// JSON string storage for AuditDetails with validation and type safety in an nvarchar(max) column.</description>
 /// </item>
 /// <item>
 /// <description>
@@ -88,7 +88,7 @@ public sealed class AuditLogConfiguration
     /// </item>
     /// <item>
     /// <description>
-    /// JSON string storage for AuditDetails with validation and type safety using jsonb PostGIS type.</description>
+    /// JSON string storage for AuditDetails with validation and type safety in an nvarchar(max) column.</description>
     /// </item>
     /// <item>
     /// <description>
@@ -139,7 +139,7 @@ public sealed class AuditLogConfiguration
                 details => details.Json,
                 json => AuditDetails.Create(json).Value)
             .HasColumnName("details_json")
-            .HasColumnType("jsonb")
+            .HasColumnType("nvarchar(max)")
             .IsRequired();
 
         builder.HasIndex(log => log.ActorId);

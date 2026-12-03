@@ -52,7 +52,7 @@ public sealed class AddJourneyItemCommandHandler : IRequestHandler<AddJourneyIte
             ? parsedMode
             : TransportMode.Walking;
 
-        var cityId = request.CityId ?? (destination.CityId != Guid.Empty ? destination.CityId : null);
+        var cityId = request.CityId ?? destination.CityId;
 
         var item = journey.AddItem(
             request.DayNumber,

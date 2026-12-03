@@ -26,12 +26,12 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Catalog
             builder.Property(x => x.Id)
                 .ValueGeneratedNever();
 
-            // Configures the Location property (GeoPoint is stored as a PostGIS point, SRID 4326).
+            // Configures the Location property (GeoPoint is stored as a SQL Server geography point, SRID 4326).
             builder.Property(x => x.Location)
                 .HasConversion(
                     geoPoint => new Point(geoPoint.Longitude, geoPoint.Latitude) { SRID = 4326 },
                     point => GeoPoint.Create(point.Y, point.X).Value)
-                .HasColumnType("geometry(Point,4326)")
+                .HasColumnType("geography")
                 .IsRequired();
 
             // Configures the EstimatedVisitMinutes property (1 to 1440 minutes).
@@ -79,8 +79,8 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Catalog
                 .IsRequired(false)
                 .HasMaxLength(100);
 
-            // Configures optimistic concurrency through the PostgreSQL xmin system column.
-            builder.Property<uint>("xmin")
+            // Configures optimistic concurrency through a SQL Server rowversion column.
+            builder.Property<byte[]>("RowVersion")
                 .IsRowVersion();
 
             // Domain events are raised in memory and published through the outbox; they are never mapped.
@@ -166,9 +166,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Catalog
             // Supports browsing the destinations of a category.
             builder.HasIndex(x => x.CategoryId);
 
-            // Supports spatial (nearby) queries.
-            builder.HasIndex(x => x.Location)
-                .HasMethod("gist");
+            // EF Core cannot declare SQL Server spatial indexes; add one in a migration with raw SQL.
         }
     }
 }

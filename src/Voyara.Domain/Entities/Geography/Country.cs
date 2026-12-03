@@ -50,8 +50,8 @@ namespace Voyara.Domain.Entities.Geography
         public static Country Create(string isoCode, string defaultCurrency, string timeZone)
             => new()
             {
-                IsCode = NormalizeLetters(isoCode, 2, nameof(isoCode)),
-                DefaultCurrency = NormalizeLetters(defaultCurrency, 3, nameof(defaultCurrency)),
+                IsCode = NormalizeCode(isoCode, 2, nameof(isoCode)),
+                DefaultCurrency = NormalizeCode(defaultCurrency, 3, nameof(defaultCurrency)),
                 TimeZone = NormalizeTimeZone(timeZone)
             };
 

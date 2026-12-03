@@ -122,7 +122,7 @@ public sealed class PlaceSuggestionConfiguration
         builder.Property(suggestion => suggestion.DecisionReason)
             .HasMaxLength(1000);
 
-        // Store GeoPoint as a PostGIS point using WGS84 coordinates.
+        // Store GeoPoint as a SQL Server geography point using WGS84 coordinates.
         builder.Property(suggestion => suggestion.Location)
             .HasConversion(
                 location => new Point(
@@ -134,7 +134,7 @@ public sealed class PlaceSuggestionConfiguration
                 point => GeoPoint.Create(
                     point.Y,
                     point.X).Value)
-            .HasColumnType("geometry(Point,4326)")
+            .HasColumnType("geography")
             .IsRequired();
 
         builder.HasIndex(suggestion => suggestion.UserId);

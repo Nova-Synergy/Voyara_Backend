@@ -8,6 +8,10 @@ public sealed class CreateDestinationCommandValidator : AbstractValidator<Create
     /// <summary>Creates the validator.</summary>
     public CreateDestinationCommandValidator()
     {
+        RuleFor(command => command.CityId)
+            .GreaterThan(0);
+        RuleFor(command => command.CategoryId)
+            .NotEmpty();
         RuleFor(command => command.Name)
             .NotEmpty()
             .MaximumLength(200);

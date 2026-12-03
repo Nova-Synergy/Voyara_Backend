@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Entities.Guides;
 
 namespace Voyara.Infrastructure.Persistence.Configurations.Guides
@@ -27,7 +28,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Guides
                .IsRequired();
 
             // Configures the relationship between the GuideExpertise entity and the Category entity.
-            builder.HasOne(x => x.Category)
+            builder.HasOne<Category>()
                 .WithMany()
                 .HasForeignKey(x => x.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);

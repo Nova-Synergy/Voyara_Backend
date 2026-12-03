@@ -292,7 +292,7 @@ namespace Voyara.Domain.Entities.Guides
         /// <exception cref="InvalidOperationException">
         /// Thrown when the expertise has already been added.
         /// </exception>
-        public void AddExpertise(int categoryId)
+        public void AddExpertise(Guid categoryId)
         {
             if (_expertise.Any(e => e.CategoryId == categoryId))
                 throw new InvalidOperationException("This expertise is already added.");
@@ -307,7 +307,7 @@ namespace Voyara.Domain.Entities.Guides
         /// <exception cref="InvalidOperationException">
         /// Thrown when the specified expertise is not found.
         /// </exception>
-        public void RemoveExpertise(int categoryId)
+        public void RemoveExpertise(Guid categoryId)
         {
             var item = _expertise.FirstOrDefault(e => e.CategoryId == categoryId)
                 ?? throw new InvalidOperationException("Expertise was not found.");

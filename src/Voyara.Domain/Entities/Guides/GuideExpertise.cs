@@ -16,7 +16,7 @@ namespace Voyara.Domain.Entities.Guides
         /// <summary>
         /// Gets the identifier of the category associated with this expertise entry.
         /// </summary>
-        public int CategoryId { get; private set; }
+        public Guid CategoryId { get; private set; }
 
         /// <summary>
         /// Gets the guide profile associated with this expertise entry, if available.
@@ -44,14 +44,14 @@ namespace Voyara.Domain.Entities.Guides
         /// </returns>
         /// <exception cref="ArgumentException">
         /// Thrown when <paramref name="guideProfileId"/> is <see cref="Guid.Empty"/>
-        /// or <paramref name="categoryId"/> is less than or equal to zero.
+        /// or <paramref name="categoryId"/> is <see cref="Guid.Empty"/>.
         /// </exception>
-        internal static GuideExpertise Create(Guid guideProfileId, int categoryId)
+        internal static GuideExpertise Create(Guid guideProfileId, Guid categoryId)
         {
             if (guideProfileId == Guid.Empty)
                 throw new ArgumentException("A guide profile is required.", nameof(guideProfileId));
 
-            if (categoryId <= 0)
+            if (categoryId == Guid.Empty)
                 throw new ArgumentException("A category is required.", nameof(categoryId));
 
             return new GuideExpertise { GuideProfileId = guideProfileId, CategoryId = categoryId };
