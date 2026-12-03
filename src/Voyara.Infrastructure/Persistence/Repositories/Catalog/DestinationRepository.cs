@@ -5,12 +5,13 @@ using Voyara.Domain.Repositories.Catalog;
 
 namespace Voyara.Infrastructure.Persistence.Repositories.Catalog;
 
-/// <summary>EF Core implementation of the destination repository.</summary>
+/// <summary>EF Core implementation of <see cref="IDestinationRepository"/>.</summary>
 public sealed class DestinationRepository : IDestinationRepository
 {
     private readonly VoyaraDbContext _context;
 
     /// <summary>Creates the repository.</summary>
+    /// <param name="context">The database context.</param>
     public DestinationRepository(VoyaraDbContext context)
     {
         _context = context;
@@ -23,26 +24,31 @@ public sealed class DestinationRepository : IDestinationRepository
             .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<Destination>> SearchAsync(
+    public async Task<IReadOnlyList<Destination>> SearchAsync(
         string? searchTerm,
         DestinationStatus? status,
         int skip,
         int take,
         CancellationToken cancellationToken = default)
-        => SearchAsync(new DestinationSearchCriteria { Text = searchTerm, Status = status }, skip, take, cancellationToken);
+        => await WithAggregate(Filter(searchTerm, status))
+            .AsNoTracking()
+            .OrderByDescending(d => d.PopularityScore)
+            .ThenByDescending(d => d.AverageRating)
+            .ThenBy(d => d.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
 
     /// <inheritdoc />
     public Task<int> CountAsync(
         string? searchTerm,
         DestinationStatus? status,
         CancellationToken cancellationToken = default)
-        => CountAsync(new DestinationSearchCriteria { Text = searchTerm, Status = status }, cancellationToken);
+        => Filter(searchTerm, status).CountAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Destination>> SearchAsync(
-        DestinationSearchCriteria criteria,
-        int skip,
-        int take,
+    public async Task<IReadOnlyList<Destination>> GetByIdsAsync(
+        IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default)
     {
         var query = _context.Destinations
@@ -51,14 +57,9 @@ public sealed class DestinationRepository : IDestinationRepository
             .AsQueryable();
 
     /// <inheritdoc />
-    public void Add(Destination destination)
-    {
-        _context.Destinations.Add(destination);
-    }
+    public void Add(Destination destination) => _context.Destinations.Add(destination);
 
-    private static IQueryable<Destination> ApplyCriteria(
-        IQueryable<Destination> query,
-        DestinationSearchCriteria criteria)
+    private IQueryable<Destination> Filter(string? searchTerm, DestinationStatus? status)
     {
         if (criteria.Status is { } status)
         {
@@ -96,17 +97,10 @@ public sealed class DestinationRepository : IDestinationRepository
             query = query.Where(destination => destination.City.CountryId == countryId);
         }
 
-        if (criteria.CityId is { } cityId)
-        {
-            query = query.Where(destination => destination.CityId == cityId);
-        }
+        if (status is not null)
+            query = query.Where(d => d.Status == status);
 
-        if (criteria.CategoryId is { } categoryId)
-        {
-            query = query.Where(destination => destination.CategoryId == categoryId);
-        }
-
-        if (criteria.MinRating is { } minRating)
+        if (!string.IsNullOrWhiteSpace(searchTerm))
         {
             query = query.Where(destination => destination.AverageRating >= minRating);
         }
@@ -121,4 +115,15 @@ public sealed class DestinationRepository : IDestinationRepository
 
         return query;
     }
+
+    // Translations are ordered so that the "first available translation" fallback is deterministic.
+    private static IQueryable<Destination> WithAggregate(IQueryable<Destination> query)
+        => query
+            .Include(d => d.Category)
+            .Include(d => d.Translations.OrderBy(t => t.LanguageCode))
+            .Include(d => d.Images.OrderBy(i => i.SortOrder))
+            .Include(d => d.OpeningHours)
+            .Include(d => d.OpeningExceptions)
+            .Include(d => d.TicketPrices)
+            .AsSplitQuery();
 }

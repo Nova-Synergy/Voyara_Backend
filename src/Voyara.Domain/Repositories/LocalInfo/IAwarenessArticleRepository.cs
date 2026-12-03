@@ -1,23 +1,14 @@
-﻿using Voyara.Domain.Entities.LocalInfo;
-using Voyara.Domain.Enums;
+using Voyara.Domain.Entities.LocalInfo;
 
 namespace Voyara.Domain.Repositories.LocalInfo;
 
+/// <summary>Read access to awareness articles.</summary>
 public interface IAwarenessArticleRepository
 {
-    Task<AwarenessArticle?> GetByIdAsync(
-        Guid id,
+    /// <summary>Lists published articles, most recently reviewed first.</summary>
+    /// <param name="topic">Topic to keep (case-insensitive); null or blank keeps every topic.</param>
+    /// <param name="cancellationToken">Token that cancels the operation.</param>
+    Task<IReadOnlyList<AwarenessArticle>> ListPublishedAsync(
+        string? topic,
         CancellationToken cancellationToken = default);
-
-    Task<(IReadOnlyList<AwarenessArticle> Items, int TotalCount)> GetPagedAsync(
-        int pageNumber,
-        int pageSize,
-        string? topic = null,
-        ContentStatus? status = null,
-        string? searchTerm = null,
-        CancellationToken cancellationToken = default);
-
-    void Add(AwarenessArticle article);
-
-    void Remove(AwarenessArticle article);
 }
