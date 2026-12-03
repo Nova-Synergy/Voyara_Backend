@@ -8,6 +8,8 @@ using StackExchange.Redis;
 using Voyara.Application.Abstractions;
 using Voyara.Domain.Repositories.Administration;
 using Voyara.Domain.Repositories.Catalog;
+using Voyara.Domain.Repositories.Geography;
+using Voyara.Domain.Repositories.Transportation;
 using Voyara.Domain.Repositories.Culture_Rules;
 using Voyara.Domain.Repositories.Localization;
 using Voyara.Domain.Repositories.Moderation;
@@ -26,6 +28,8 @@ using Voyara.Infrastructure.Persistence.Interceptors;
 using Voyara.Infrastructure.Persistence.Outbox;
 using Voyara.Infrastructure.Persistence.Repositories.Administration;
 using Voyara.Infrastructure.Persistence.Repositories.Catalog;
+using Voyara.Infrastructure.Persistence.Repositories.Geography;
+using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Moderation;
@@ -57,6 +61,7 @@ public static class InfrastructureServiceExtensions
 
         services.AddScoped<SaveChangesInterceptor, AuditInterceptor>();
         services.AddScoped<SaveChangesInterceptor, OutboxInterceptor>();
+        services.AddScoped<SaveChangesInterceptor, CatalogCacheInvalidationInterceptor>();
 
         services.AddDbContext<VoyaraDbContext>((sp, options) =>
         {
@@ -77,29 +82,7 @@ public static class InfrastructureServiceExtensions
         // Catalog repositories
         services.AddScoped<IDestinationRepository, DestinationRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
-        services.AddScoped<ITouristProfileRepository, TouristProfileRepository>();
-        services.AddScoped<IInterestRepository, InterestRepository>();
-
-        // Community repositories
-        services.AddScoped<IReviewRepository, ReviewRepository>();
-        services.AddScoped<IFavoriteRepository, FavoriteRepository>();
-        services.AddScoped<IPlaceSuggestionRepository, PlaceSuggestionRepository>();
-
-        // Moderation repositories
-        services.AddScoped<IReportRepository, ReportRepository>();
-        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
-
-        // Transportation repositories
-        services.AddScoped<ICityTransportRepository, CityTransportRepository>();
-        services.AddScoped<ITransportTypeRepository, TransportTypeRepository>();
-
-        // Culture rules repositories
-        services.AddScoped<ILocalRuleRepository, LocalRuleRepository>();
-
-        services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IRoleRepository, RoleRepository>();
-        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
-        services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddScoped<ICityRepository, CityRepository>();
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();

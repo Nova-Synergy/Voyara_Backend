@@ -35,12 +35,6 @@ public sealed class GetDestinationTranslationsQueryHandler
                     "Destination was not found."));
         }
 
-        // Entities are not returned directly: their back-references would create a serialization cycle.
-        IReadOnlyList<DestinationTranslationResponse> translations = destination.Translations
-            .OrderBy(t => t.LanguageCode)
-            .Select(DestinationTranslationResponse.From)
-            .ToList();
-
-        return Result.Success(translations);
+        return Result.Success(destination.Translations);
     }
 }

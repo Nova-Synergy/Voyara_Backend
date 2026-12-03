@@ -11,21 +11,28 @@ namespace Voyara.Api.Controllers.Catalog;
 [Route("api/v1/[controller]")]
 public sealed class DestinationsController : BaseApiController
 {
-    /// <summary>Searches destinations with paging, localized for the caller.</summary>
-    /// <param name="searchTerm">Text to look for in the translations.</param>
-    /// <param name="page">Page number, starting at 1.</param>
-    /// <param name="pageSize">Number of items per page.</param>
-    /// <param name="lang">Preferred language; takes priority over the Accept-Language header.</param>
-    /// <param name="cancellationToken">Token that cancels the request.</param>
+    /// <summary>Searches published destinations by text, location, category, rating and price, with sorting and paging.</summary>
+    /// <param name="request">Search parameters taken from the query string.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
     [HttpGet]
     public async Task<IActionResult> Search(
-        [FromQuery] string? searchTerm,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10,
-        [FromQuery] string? lang = null,
-        CancellationToken cancellationToken = default)
-    {
-        Response.Headers.Append("Vary", "Accept-Language");
+        [FromQuery] SearchDestinationsRequest request,
+        CancellationToken cancellationToken)
+        => HandleResult(await Sender.Send(
+            new SearchDestinationsQuery(
+                request.SearchTerm,
+                request.Lang,
+                request.CountryId,
+                request.CityId,
+                request.CategoryId,
+                request.MinRating,
+                request.MaxPrice,
+                request.Currency,
+                request.SortBy,
+                request.SortDirection,
+                request.Page,
+                request.PageSize),
+            cancellationToken));
 
         var query = new SearchDestinationsQuery(searchTerm, page, pageSize, Request.GetPreferredLanguages(lang));
         return HandleResult(await Sender.Send(query, cancellationToken));
@@ -62,6 +69,7 @@ public sealed class DestinationsController : BaseApiController
                 request.Latitude,
                 request.Longitude,
                 request.CityId,
-                request.CategoryId),
+                request.CategoryId,
+                request.EstimatedVisitMinutes),
             cancellationToken));
 }

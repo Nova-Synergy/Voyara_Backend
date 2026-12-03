@@ -52,7 +52,8 @@ public sealed class AddJourneyItemCommandHandler : IRequestHandler<AddJourneyIte
             ? parsedMode
             : TransportMode.Walking;
 
-        var cityId = request.CityId ?? destination.CityId;
+        // City identifiers are integers; a destination always belongs to a city, so it provides the default.
+        int? cityId = request.CityId ?? destination.CityId;
 
         var item = journey.AddItem(
             request.DayNumber,

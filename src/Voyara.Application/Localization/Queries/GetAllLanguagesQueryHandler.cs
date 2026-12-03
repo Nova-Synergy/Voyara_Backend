@@ -24,7 +24,6 @@ public sealed class GetAllLanguagesQueryHandler
     {
         var languages = await _repository.GetAllAsync(cancellationToken);
 
-        // C# has no implicit conversion from an interface type, so the result is built explicitly.
         return Result.Success(languages);
     }
 }

@@ -8,7 +8,7 @@ namespace Voyara.Application.Localization.Commands.CreateLanguage;
 
 /// <summary>Handles language creation.</summary>
 public sealed class CreateLanguageCommandHandler
-    : IRequestHandler<CreateLanguageCommand, Result<string>>
+    : IRequestHandler<CreateLanguageCommand, Result>
 {
     private readonly ILanguageRepository _languageRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -22,15 +22,14 @@ public sealed class CreateLanguageCommandHandler
         _unitOfWork = unitOfWork;
     }
 
-    /// <inheritdoc />
-    public async Task<Result<string>> Handle(
+    public async Task<Result> Handle(
         CreateLanguageCommand request,
         CancellationToken cancellationToken)
     {
         if (await _languageRepository.ExistsByCodeAsync(
             request.Code, cancellationToken))
         {
-            return Result.Failure<string>(
+            return Result.Failure(
                 Error.Conflict(
                     "Language.DuplicateCode",
                     "A language with this code already exists."));
@@ -45,6 +44,6 @@ public sealed class CreateLanguageCommandHandler
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return language.Code;
+        return Result.Success();
     }
 }

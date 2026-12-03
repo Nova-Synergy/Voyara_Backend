@@ -8,21 +8,22 @@ namespace Voyara.Domain.Repositories.Catalog
     /// </summary>
     public interface IDestinationRepository
     {
-        /// <summary>Gets a tracked destination with its whole aggregate loaded.</summary>
-        /// <param name="id">Identifier of the destination.</param>
-        /// <param name="cancellationToken">Token that cancels the operation.</param>
-        /// <returns>The destination, or <see langword="null"/> when none exists.</returns>
+        /// <summary>
+        /// Gets a destination (any status) by identifier, tracked and with its translations, images, opening hours,
+        /// opening exceptions and ticket prices loaded, or null when it does not exist.
+        /// </summary>
         Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// Gets a read-only page of destinations, most popular first. The search term is matched against the
-        /// translated names and descriptions in every language.
+        /// Searches destinations by free text and optional status, ordered by popularity (most popular first). Used by
+        /// the journey, recommendation and AI features. Results are read-only and include translations, images and
+        /// ticket prices. Published destinations are only returned from an active city of an active country.
         /// </summary>
-        /// <param name="searchTerm">Text to look for; <see langword="null"/> or blank matches everything.</param>
-        /// <param name="status">Lifecycle status to keep; <see langword="null"/> keeps every status.</param>
-        /// <param name="skip">Number of destinations to skip.</param>
-        /// <param name="take">Maximum number of destinations to return.</param>
-        /// <param name="cancellationToken">Token that cancels the operation.</param>
+        /// <param name="searchTerm">Text matched against names and descriptions (literal, case-insensitive); null for none.</param>
+        /// <param name="status">Only destinations in this status; null means any status.</param>
+        /// <param name="skip">Number of results to skip.</param>
+        /// <param name="take">Maximum number of results to return.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
         Task<IReadOnlyList<Destination>> SearchAsync(
             string? searchTerm,
             DestinationStatus? status,
@@ -30,17 +31,26 @@ namespace Voyara.Domain.Repositories.Catalog
             int take,
             CancellationToken cancellationToken = default);
 
-        /// <summary>Counts the destinations matched by the same filters as <see cref="SearchAsync"/>.</summary>
-        /// <param name="searchTerm">Text to look for; <see langword="null"/> or blank matches everything.</param>
-        /// <param name="status">Lifecycle status to keep; <see langword="null"/> keeps every status.</param>
-        /// <param name="cancellationToken">Token that cancels the operation.</param>
+        /// <summary>Counts the destinations <see cref="SearchAsync(string?, DestinationStatus?, int, int, CancellationToken)"/> would match.</summary>
         Task<int> CountAsync(
             string? searchTerm,
             DestinationStatus? status,
             CancellationToken cancellationToken = default);
 
-        /// <summary>Starts tracking a new destination so it is inserted on the next save.</summary>
-        /// <param name="destination">The destination to add.</param>
+        /// <summary>
+        /// Searches destinations with the full set of public search criteria (text, status, location, category, rating,
+        /// price, sorting). Results are read-only and include translations, images and ticket prices.
+        /// </summary>
+        Task<IReadOnlyList<Destination>> SearchAsync(
+            DestinationSearchCriteria criteria,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Counts the destinations matching the criteria, ignoring paging.</summary>
+        Task<int> CountAsync(DestinationSearchCriteria criteria, CancellationToken cancellationToken = default);
+
+        /// <summary>Adds a new destination to the persistence context.</summary>
         void Add(Destination destination);
     }
 }
