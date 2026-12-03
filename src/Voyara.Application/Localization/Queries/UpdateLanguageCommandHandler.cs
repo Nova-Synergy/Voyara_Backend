@@ -5,12 +5,14 @@ using Voyara.SharedKernel.Results;
 
 namespace Voyara.Application.Localization.Commands.UpdateLanguage;
 
+/// <summary>Handles language updates.</summary>
 public sealed class UpdateLanguageCommandHandler
     : IRequestHandler<UpdateLanguageCommand, Result>
 {
     private readonly ILanguageRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
 
+    /// <summary>Creates the handler.</summary>
     public UpdateLanguageCommandHandler(
         ILanguageRepository repository,
         IUnitOfWork unitOfWork)
@@ -19,6 +21,7 @@ public sealed class UpdateLanguageCommandHandler
         _unitOfWork = unitOfWork;
     }
 
+    /// <inheritdoc />
     public async Task<Result> Handle(
         UpdateLanguageCommand request,
         CancellationToken cancellationToken)

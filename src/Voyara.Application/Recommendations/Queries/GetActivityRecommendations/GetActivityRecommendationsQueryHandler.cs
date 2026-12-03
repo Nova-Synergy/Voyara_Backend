@@ -115,7 +115,7 @@ public sealed class GetActivityRecommendationsQueryHandler
         return responses;
     }
 
-    private static bool MatchesFilter(Destination d, Guid? cityId, Guid? categoryId)
+    private static bool MatchesFilter(Destination d, int? cityId, Guid? categoryId)
     {
         if (cityId.HasValue && d.CityId != cityId.Value)
         {

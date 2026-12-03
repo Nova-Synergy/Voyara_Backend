@@ -1,7 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Repositories.Catalog;
-using Voyara.Infrastructure.Persistence;
+
+namespace Voyara.Infrastructure.Persistence.Repositories.Catalog;
+
 public sealed class CategoryRepository : ICategoryRepository
 {
     private readonly VoyaraDbContext _context;
@@ -20,10 +22,22 @@ public sealed class CategoryRepository : ICategoryRepository
     }
 
     public async Task<IReadOnlyList<Category>> GetAllAsync(
+        bool? isActive = null,
+        string? search = null,
         CancellationToken cancellationToken = default)
     {
-        return await _context.Categories
-            .AsNoTracking()
+        var query = _context.Categories.AsNoTracking().AsQueryable();
+
+        if (isActive.HasValue)
+            query = query.Where(c => c.IsActive == isActive.Value);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLowerInvariant();
+            query = query.Where(c => c.Code.Contains(term));
+        }
+
+        return await query
             .OrderBy(c => c.Code)
             .ToListAsync(cancellationToken);
     }
@@ -42,6 +56,7 @@ public sealed class CategoryRepository : ICategoryRepository
     {
         _context.Categories.Add(category);
     }
+
     public void Remove(Category category)
     {
         _context.Categories.Remove(category);
