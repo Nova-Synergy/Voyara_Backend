@@ -3,14 +3,12 @@ using Voyara.Application.Abstractions.Messaging;
 
 namespace Voyara.Application.Catalog.Commands.CreateDestination;
 
-[AuthorizeRequest(Roles.Admin)]
+/// <summary>Creates a destination in Draft status; returns the destination identifier.</summary>
 public sealed record CreateDestinationCommand(
-    int CityId,
-    Guid CategoryId,
-    int EstimatedVisitMinutes,
-    string LanguageCode,
     string Name,
     string? Description,
-    string? CultureNotes,
     double Latitude,
-    double Longitude) : ICommand<Guid>;
+    double Longitude,
+    int CityId,
+    Guid CategoryId)
+    : ICommand<Guid>;

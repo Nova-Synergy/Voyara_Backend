@@ -102,7 +102,7 @@ public sealed class Journey : AggregateRoot
     public JourneyItem AddItem(
         int dayNumber,
         Guid destinationId,
-        Guid? cityId = null,
+        int? cityId = null,
         TimeSpan? startTime = null,
         TimeSpan? endTime = null,
         TransportMode transport = TransportMode.Walking)

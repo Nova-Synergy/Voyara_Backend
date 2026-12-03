@@ -1,52 +1,78 @@
 using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.Catalog;
+using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Catalog;
 
 namespace Voyara.Infrastructure.Persistence.Repositories.Catalog;
 
-public sealed class CategoryRepository : ICategoryRepository
+/// <summary>EF Core implementation of <see cref="IDestinationRepository"/>.</summary>
+public sealed class DestinationRepository : IDestinationRepository
 {
     private readonly VoyaraDbContext _context;
 
-    public CategoryRepository(VoyaraDbContext context)
+    /// <summary>Creates the repository.</summary>
+    /// <param name="context">The database context.</param>
+    public DestinationRepository(VoyaraDbContext context)
     {
         _context = context;
     }
 
-    public Task<Category?> GetByIdAsync(
-        Guid id,
-        CancellationToken cancellationToken = default)
-    {
-        return _context.Categories
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
-    }
+    /// <inheritdoc />
+    public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => WithAggregate(_context.Destinations)
+            .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
 
-    public async Task<IReadOnlyList<Category>> GetAllAsync(
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Destination>> SearchAsync(
+        string? searchTerm,
+        DestinationStatus? status,
+        int skip,
+        int take,
         CancellationToken cancellationToken = default)
-    {
-        return await _context.Categories
+        => await WithAggregate(Filter(searchTerm, status))
             .AsNoTracking()
-            .OrderBy(c => c.Code)
+            .OrderByDescending(d => d.PopularityScore)
+            .ThenByDescending(d => d.AverageRating)
+            .ThenBy(d => d.Id)
+            .Skip(skip)
+            .Take(take)
             .ToListAsync(cancellationToken);
-    }
 
-    public Task<bool> ExistsByCodeAsync(
-        string code,
+    /// <inheritdoc />
+    public Task<int> CountAsync(
+        string? searchTerm,
+        DestinationStatus? status,
         CancellationToken cancellationToken = default)
-    {
-        var normalizedCode = code.Trim().ToLowerInvariant();
+        => Filter(searchTerm, status).CountAsync(cancellationToken);
 
-        return _context.Categories
-            .AnyAsync(c => c.Code == normalizedCode, cancellationToken);
+    /// <inheritdoc />
+    public void Add(Destination destination) => _context.Destinations.Add(destination);
+
+    private IQueryable<Destination> Filter(string? searchTerm, DestinationStatus? status)
+    {
+        IQueryable<Destination> query = _context.Destinations;
+
+        if (status is not null)
+            query = query.Where(d => d.Status == status);
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim();
+            query = query.Where(d => d.Translations.Any(
+                t => t.Name.Contains(term) || (t.Description != null && t.Description.Contains(term))));
+        }
+
+        return query;
     }
 
-    public void Add(Category category)
-    {
-        _context.Categories.Add(category);
-    }
-
-    public void Remove(Category category)
-    {
-        _context.Categories.Remove(category);
-    }
+    // Translations are ordered so that the "first available translation" fallback is deterministic.
+    private static IQueryable<Destination> WithAggregate(IQueryable<Destination> query)
+        => query
+            .Include(d => d.Category)
+            .Include(d => d.Translations.OrderBy(t => t.LanguageCode))
+            .Include(d => d.Images.OrderBy(i => i.SortOrder))
+            .Include(d => d.OpeningHours)
+            .Include(d => d.OpeningExceptions)
+            .Include(d => d.TicketPrices)
+            .AsSplitQuery();
 }

@@ -33,12 +33,11 @@ public sealed class CreateDestinationCommandHandler
             location.Value,
             request.CityId,
             request.CategoryId,
-            request.EstimatedVisitMinutes,
-            request.LanguageCode,
+            estimatedVisitMinutes: 60,
+            LanguageCode.English.Value,
             request.Name,
             request.Description,
-            request.CultureNotes);
-
+            cultureNotes: null);
         _destinationRepository.Add(destination);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

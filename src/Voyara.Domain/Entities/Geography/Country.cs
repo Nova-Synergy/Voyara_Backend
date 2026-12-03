@@ -48,13 +48,12 @@ namespace Voyara.Domain.Entities.Geography
         /// <returns>The created <see cref="Country"/> instance.</returns>
         /// <exception cref="ArgumentException">An argument is missing or malformed.</exception>
         public static Country Create(string isoCode, string defaultCurrency, string timeZone)
-     => new()
-     {
-         IsCode = NormalizeCode(isoCode, 2, nameof(isoCode)),
-         DefaultCurrency = NormalizeCode(defaultCurrency, 3, nameof(defaultCurrency)),
-         TimeZone = NormalizeTimeZone(timeZone),
-         IsActive = true
-     };
+            => new()
+            {
+                IsCode = NormalizeCode(isoCode, 2, nameof(isoCode)),
+                DefaultCurrency = NormalizeCode(defaultCurrency, 3, nameof(defaultCurrency)),
+                TimeZone = NormalizeTimeZone(timeZone)
+            };
 
         /// <summary>Changes the default currency and the time zone. The ISO code never changes.</summary>
         public void Update(string defaultCurrency, string timeZone)

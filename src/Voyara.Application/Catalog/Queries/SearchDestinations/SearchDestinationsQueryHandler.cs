@@ -1,7 +1,7 @@
-using MapsterMapper;
 using MediatR;
 using Voyara.Application.Abstractions;
 using Voyara.Application.DTOs;
+using Voyara.Application.Mappings;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.SharedKernel.Results;
 
@@ -12,13 +12,11 @@ public sealed class SearchDestinationsQueryHandler
     : IRequestHandler<SearchDestinationsQuery, Result<PagedResult<DestinationResponse>>>
 {
     private readonly IDestinationRepository _destinationRepository;
-    private readonly IMapper _mapper;
 
     /// <summary>Creates the handler.</summary>
-    public SearchDestinationsQueryHandler(IDestinationRepository destinationRepository, IMapper mapper)
+    public SearchDestinationsQueryHandler(IDestinationRepository destinationRepository)
     {
         _destinationRepository = destinationRepository;
-        _mapper = mapper;
     }
 
     /// <inheritdoc />
@@ -36,7 +34,7 @@ public sealed class SearchDestinationsQueryHandler
             request.SearchTerm, null, cancellationToken);
 
         var items = destinations
-            .Select(destination => _mapper.Map<DestinationResponse>(destination))
+            .Select(destination => destination.ToResponse(request.Languages))
             .ToList();
 
         return new PagedResult<DestinationResponse>(items, totalCount, page, pageSize);
