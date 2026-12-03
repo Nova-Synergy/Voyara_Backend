@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 using Voyara.Application.Abstractions;
-using Voyara.Application.Abstractions.Identity;
+using Voyara.Application.Transportation;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.Identity;
 using Voyara.Infrastructure.Persistence.Repositories.Identity;
@@ -25,13 +25,14 @@ using Voyara.Infrastructure.Persistence.Repositories.Geography;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
 using Voyara.Infrastructure.Recommendations;
-using Voyara.Domain.Repositories.Transportation;
-using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Domain.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
-
+using Voyara.Domain.Repositories.Moderation;
+using Voyara.Infrastructure.Persistence.Repositories.Moderation;
 using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
+using Voyara.Domain.Repositories.Geography;
+using Voyara.Infrastructure.Persistence.Repositories.Geography;
 
 namespace Voyara.Infrastructure.DependencyInjection;
 
@@ -108,9 +109,8 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<ICityTransportRepository, CityTransportRepository>();
         services.AddScoped<ITransportTypeRepository, TransportTypeRepository>();
         services.AddScoped<IJourneyRepository, JourneyRepository>();
-        services.AddScoped<ITripRepository, TripRepository>();
-        services.AddScoped<IRecommendationFeedbackRepository, Persistence.Repositories.Recommendations.RecommendationFeedbackRepository>();
-        services.AddScoped<IConversationRepository, Persistence.Repositories.AiAssistant.ConversationRepository>();
+        services.AddScoped<ICityTransportReadRepository, CityTransportReadRepository>();
+        services.AddScoped<ICityRepository, CityRepository>();
 
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
