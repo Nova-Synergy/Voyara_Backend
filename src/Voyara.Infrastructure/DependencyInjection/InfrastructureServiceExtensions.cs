@@ -103,6 +103,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
+        services.AddScoped<IAwarenessArticleRepository, AwarenessArticleRepository>();
         return services;
     }
 }

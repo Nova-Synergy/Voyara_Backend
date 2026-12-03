@@ -58,9 +58,10 @@ public sealed class AwarenessArticleRepository : IAwarenessArticleRepository
 
         var totalCount = await query.CountAsync(cancellationToken);
 
+        var safePage = Math.Max(1, pageNumber);
         var items = await query
             .OrderByDescending(a => a.CreatedAt)
-            .Skip((pageNumber - 1) * pageSize)
+            .Skip((safePage - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 

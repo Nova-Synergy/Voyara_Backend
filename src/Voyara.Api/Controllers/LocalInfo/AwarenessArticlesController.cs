@@ -16,7 +16,7 @@ public sealed class AwarenessArticlesController : BaseApiController
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> GetAll(
-        [FromQuery] int page = 0,
+        [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         [FromQuery] string? topic = null,
         [FromQuery] ContentStatus? status = null,

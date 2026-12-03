@@ -20,7 +20,7 @@ public sealed class GetAwarenessArticlesQueryHandler
         GetAwarenessArticlesQuery request,
         CancellationToken cancellationToken)
     {
-        var page = Math.Max(0, request.Page);
+        var page = Math.Max(1, request.Page);
         var pageSize = Math.Clamp(request.PageSize, 1, 100);
 
         var (items, totalCount) = await _articleRepository.GetPagedAsync(
