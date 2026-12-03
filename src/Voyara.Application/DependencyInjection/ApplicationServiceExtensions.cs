@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Voyara.Application.AiAssistant.Services;
 using Voyara.Application.Behaviors;
 using Voyara.Application.CostEstimation.Services;
+using Voyara.Application.Currency.Services;
 using Voyara.Application.Planning.Services;
 
 namespace Voyara.Application.DependencyInjection;
@@ -22,8 +23,8 @@ public static class ApplicationServiceExtensions
         {
             configuration.RegisterServicesFromAssembly(typeof(ApplicationServiceExtensions).Assembly);
             configuration.AddOpenBehavior(typeof(LoggingBehavior<,>));
-            configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
             configuration.AddOpenBehavior(typeof(AuthorizationBehavior<,>));
+            configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
             configuration.AddOpenBehavior(typeof(CachingBehavior<,>));
             configuration.AddOpenBehavior(typeof(TransactionBehavior<,>));
         });
@@ -40,6 +41,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IAccommodationCostEstimator, AccommodationCostEstimator>();
         services.AddScoped<IActivitiesCostEstimator, ActivitiesCostEstimator>();
         services.AddScoped<IAiContextService, AiContextService>();
+        services.AddScoped<ICurrencyConverter, CurrencyConverter>();
 
         return services;
     }

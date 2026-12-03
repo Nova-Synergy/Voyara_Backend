@@ -1,7 +1,7 @@
-using MapsterMapper;
 using MediatR;
 using Voyara.Application.Abstractions;
 using Voyara.Application.DTOs;
+using Voyara.Application.Mappings;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.SharedKernel.Results;
 
@@ -12,13 +12,11 @@ public sealed class GetDestinationByIdQueryHandler
     : IRequestHandler<GetDestinationByIdQuery, Result<DestinationResponse>>
 {
     private readonly IDestinationRepository _destinationRepository;
-    private readonly IMapper _mapper;
 
     /// <summary>Creates the handler.</summary>
-    public GetDestinationByIdQueryHandler(IDestinationRepository destinationRepository, IMapper mapper)
+    public GetDestinationByIdQueryHandler(IDestinationRepository destinationRepository)
     {
         _destinationRepository = destinationRepository;
-        _mapper = mapper;
     }
 
     /// <inheritdoc />
@@ -33,6 +31,6 @@ public sealed class GetDestinationByIdQueryHandler
                 "Destination.NotFound", $"Destination '{request.DestinationId}' was not found."));
         }
 
-        return _mapper.Map<DestinationResponse>(destination);
+        return destination.ToResponse(request.Languages);
     }
 }

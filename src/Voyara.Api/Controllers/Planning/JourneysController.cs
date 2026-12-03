@@ -200,7 +200,7 @@ public sealed class JourneysController : BaseApiController
     /// Retrieves the comprehensive cost breakdown and itemized estimates for a journey.
     /// </summary>
     /// <param name="id">The unique identifier of the journey.</param>
-    /// <param name="currency">Optional target currency code (defaults to USD).</param>
+    /// <param name="currency">Optional target currency code; a stored estimate keeps its currency when omitted.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpGet("{id:guid}/cost-breakdown")]
     public async Task<IActionResult> GetCostBreakdown(
