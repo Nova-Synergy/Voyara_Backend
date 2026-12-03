@@ -33,9 +33,7 @@ public sealed class CreateDestinationCommandHandler : IRequestHandler<CreateDest
     {
         var location = GeoPoint.Create(request.Latitude, request.Longitude);
         if (location.IsFailure)
-        {
             return Result.Failure<Guid>(location.Error);
-        }
 
         // The destination is attached to the real city and category chosen by the caller (never invented ones).
         var category = await _categoryRepository.GetByIdAsync(request.CategoryId, cancellationToken);
