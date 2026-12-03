@@ -5,9 +5,12 @@ using Voyara.Domain.Entities.Community;
 using Voyara.Domain.Entities.Culture_Rules;
 using Voyara.Domain.Entities.Identity;
 using Voyara.Domain.Entities.Transportation;
-using Voyara.Domain.Entities.Moderation;
+using Voyara.Infrastructure.Persistence.Outbox;
+namespace Voyara.Infrastructure.Persistence;
 using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Entities.Localization;
+using Voyara.Domain.Entities.Moderation;
+using Voyara.Domain.Entities.TripAndJourney;
 
 using Voyara.Infrastructure.Persistence.Outbox;
 
@@ -80,6 +83,10 @@ public sealed class VoyaraDbContext : DbContext
 
     /// <summary>Append-only moderation audit records.</summary>
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    /// <summary>Trips saved by tourists; queried by the admin dashboard statistics.</summary>
+    public DbSet<Trip> Trips => Set<Trip>();
+
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

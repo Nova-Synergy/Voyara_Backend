@@ -5,13 +5,16 @@ using Voyara.Api.Authorization;
 using Voyara.Application.Localization.Commands.SetDestinationTranslation;
 using Voyara.Application.Localization.Commands.RemoveDestinationTranslation;
 using Voyara.Application.Localization.Queries.GetDestinationTranslations;
+using Voyara.Application.Localization.Queries.GetDestinationTranslationByLanguage;
 
 namespace Voyara.Api.Controllers.Localization;
 
+/// <summary>Admin endpoints for the translations of a destination.</summary>
 [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
 [Route("api/v1/admin/destinations/{destinationId:guid}/translations")]
 public sealed class DestinationTranslationsController : BaseApiController
 {
+    /// <summary>Gets all translations of a destination.</summary>
     [HttpGet]
     public async Task<IActionResult> GetAll(
         Guid destinationId,
@@ -24,6 +27,21 @@ public sealed class DestinationTranslationsController : BaseApiController
         return HandleResult(result);
     }
 
+    /// <summary>Gets the translation of a destination in one language, without fallback.</summary>
+    [HttpGet("{languageCode}")]
+    public async Task<IActionResult> GetByLanguage(
+        Guid destinationId,
+        string languageCode,
+        CancellationToken cancellationToken)
+    {
+        var result = await Sender.Send(
+            new GetDestinationTranslationByLanguageQuery(destinationId, languageCode),
+            cancellationToken);
+
+        return HandleResult(result);
+    }
+
+    /// <summary>Adds or replaces the translation of a destination.</summary>
     [HttpPut("{languageCode}")]
     public async Task<IActionResult> SetTranslation(
         Guid destinationId,
@@ -43,6 +61,7 @@ public sealed class DestinationTranslationsController : BaseApiController
         return HandleResult(result);
     }
 
+    /// <summary>Removes a translation; the last one cannot be removed.</summary>
     [HttpDelete("{languageCode}")]
     public async Task<IActionResult> RemoveTranslation(
         Guid destinationId,

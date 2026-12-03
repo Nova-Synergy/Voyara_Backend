@@ -60,7 +60,6 @@ public sealed class DestinationRepository : IDestinationRepository
             .Take(take)
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
-    }
 
     /// <inheritdoc />
     public Task<int> CountAsync(DestinationSearchCriteria criteria, CancellationToken cancellationToken = default)

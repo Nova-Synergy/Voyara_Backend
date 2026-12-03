@@ -1,23 +1,26 @@
 ﻿using MediatR;
-using Voyara.Domain.Entities.Localization;
+using Voyara.Application.DTOs;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.SharedKernel.Results;
 
 namespace Voyara.Application.Localization.Queries.GetDestinationTranslations;
 
+/// <summary>Handles listing the translations of a destination.</summary>
 public sealed class GetDestinationTranslationsQueryHandler
     : IRequestHandler<GetDestinationTranslationsQuery,
-        Result<IReadOnlyCollection<DestinationTranslation>>>
+        Result<IReadOnlyList<DestinationTranslationResponse>>>
 {
     private readonly IDestinationRepository _repository;
 
+    /// <summary>Creates the handler.</summary>
     public GetDestinationTranslationsQueryHandler(
         IDestinationRepository repository)
     {
         _repository = repository;
     }
 
-    public async Task<Result<IReadOnlyCollection<DestinationTranslation>>> Handle(
+    /// <inheritdoc />
+    public async Task<Result<IReadOnlyList<DestinationTranslationResponse>>> Handle(
         GetDestinationTranslationsQuery request,
         CancellationToken cancellationToken)
     {
@@ -26,7 +29,7 @@ public sealed class GetDestinationTranslationsQueryHandler
 
         if (destination is null)
         {
-            return Result.Failure<IReadOnlyCollection<DestinationTranslation>>(
+            return Result.Failure<IReadOnlyList<DestinationTranslationResponse>>(
                 Error.NotFound(
                     "Destination.NotFound",
                     "Destination was not found."));
