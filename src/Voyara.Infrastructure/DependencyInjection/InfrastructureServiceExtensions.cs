@@ -7,6 +7,8 @@ using StackExchange.Redis;
 using Voyara.Application.Abstractions;
 using Voyara.Application.Transportation;
 using Voyara.Domain.Repositories.Catalog;
+using Voyara.Domain.Repositories.Identity;
+using Voyara.Infrastructure.Persistence.Repositories.Identity;
 using Voyara.Domain.Repositories.Transportation;
 using Voyara.Domain.Repositories.Culture_Rules;
 using Voyara.Infrastructure.Ai;
@@ -19,6 +21,7 @@ using Voyara.Infrastructure.Persistence;
 using Voyara.Infrastructure.Persistence.Interceptors;
 using Voyara.Infrastructure.Persistence.Outbox;
 using Voyara.Infrastructure.Persistence.Repositories.Catalog;
+using Voyara.Infrastructure.Persistence.Repositories.Geography;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
 using Voyara.Infrastructure.Recommendations;
@@ -44,6 +47,7 @@ public static class InfrastructureServiceExtensions
         services.AddOptions<RedisOptions>().Bind(configuration.GetSection(RedisOptions.SectionName));
         services.AddOptions<FileStorageOptions>().Bind(configuration.GetSection(FileStorageOptions.SectionName));
         services.AddOptions<AiOptions>().Bind(configuration.GetSection(AiOptions.SectionName));
+        services.AddOptions<JwtOptions>().Bind(configuration.GetSection(JwtOptions.SectionName));
 
         services.AddScoped<SaveChangesInterceptor, AuditInterceptor>();
         services.AddScoped<SaveChangesInterceptor, OutboxInterceptor>();
@@ -51,13 +55,20 @@ public static class InfrastructureServiceExtensions
         services.AddDbContext<VoyaraDbContext>((sp, options) =>
         {
             var databaseOptions = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<DatabaseOptions>>().Value;
-            options.UseNpgsql(databaseOptions.ConnectionString, npgsql => npgsql.UseNetTopologySuite())
+            options.UseSqlServer(databaseOptions.ConnectionString, sql => sql.UseNetTopologySuite())
                 .AddInterceptors(sp.GetServices<SaveChangesInterceptor>().ToArray());
         });
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IDestinationRepository, DestinationRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<ICountryRepository, CountryRepository>();
+        services.AddScoped<ICityRepository, CityRepository>();
+
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
@@ -75,9 +86,11 @@ public static class InfrastructureServiceExtensions
 
         services.AddSingleton<IFileStorage, LocalFileStorage>();
 
+        services.AddHttpClient<OllamaAiProvider>();
+
         services.AddSingleton<IAiProvider>(sp => new UsageLoggingAiProvider(
             new RateLimitedAiProvider(
-                new StubAiProvider(),
+                sp.GetRequiredService<OllamaAiProvider>(),
                 sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>().Value),
             sp.GetRequiredService<ILogger<UsageLoggingAiProvider>>()));
 
