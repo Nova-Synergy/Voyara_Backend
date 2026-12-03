@@ -8,7 +8,7 @@ public static class PlaceSuggestionErrors
 {
     /// <summary>Error returned when the submitting user identifier is missing or empty.</summary>
     public static readonly Error UserRequired =
-        Error.Validation("PlaceSuggestion.UserRequired", "The submitting user is required.");
+        Error.Validation("PlaceSuggestion.UserRequired", "The submit user is required.");
 
     /// <summary>Error returned when the suggested place name is missing or empty.</summary>
     public static readonly Error NameRequired =

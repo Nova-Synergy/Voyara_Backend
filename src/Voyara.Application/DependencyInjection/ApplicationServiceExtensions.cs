@@ -2,7 +2,10 @@ using FluentValidation;
 using Mapster;
 using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
+using Voyara.Application.AiAssistant.Services;
 using Voyara.Application.Behaviors;
+using Voyara.Application.CostEstimation.Services;
+using Voyara.Application.Planning.Services;
 
 namespace Voyara.Application.DependencyInjection;
 
@@ -19,8 +22,8 @@ public static class ApplicationServiceExtensions
         {
             configuration.RegisterServicesFromAssembly(typeof(ApplicationServiceExtensions).Assembly);
             configuration.AddOpenBehavior(typeof(LoggingBehavior<,>));
-            configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
             configuration.AddOpenBehavior(typeof(AuthorizationBehavior<,>));
+            configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
             configuration.AddOpenBehavior(typeof(CachingBehavior<,>));
             configuration.AddOpenBehavior(typeof(TransactionBehavior<,>));
         });
@@ -31,6 +34,12 @@ public static class ApplicationServiceExtensions
         typeAdapterConfig.Scan(typeof(ApplicationServiceExtensions).Assembly);
         services.AddSingleton(typeAdapterConfig);
         services.AddMapster();
+
+        services.AddScoped<IJourneyConstraintValidator, JourneyConstraintValidator>();
+        services.AddScoped<ITransportationCostEstimator, TransportationCostEstimator>();
+        services.AddScoped<IAccommodationCostEstimator, AccommodationCostEstimator>();
+        services.AddScoped<IActivitiesCostEstimator, ActivitiesCostEstimator>();
+        services.AddScoped<IAiContextService, AiContextService>();
 
         return services;
     }
