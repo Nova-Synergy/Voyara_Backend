@@ -2,10 +2,10 @@ using FluentValidation;
 
 namespace Voyara.Application.Catalog.Commands.CreateDestination;
 
-/// <summary>Validates destination creation requests.</summary>
 public sealed class CreateDestinationCommandValidator : AbstractValidator<CreateDestinationCommand>
 {
-    /// <summary>Creates the validator.</summary>
+    private const int MaxVisitMinutes = 24 * 60;
+
     public CreateDestinationCommandValidator()
     {
         RuleFor(command => command.Name)
@@ -17,5 +17,11 @@ public sealed class CreateDestinationCommandValidator : AbstractValidator<Create
             .InclusiveBetween(-90d, 90d);
         RuleFor(command => command.Longitude)
             .InclusiveBetween(-180d, 180d);
+        RuleFor(command => command.CityId)
+            .GreaterThan(0);
+        RuleFor(command => command.CategoryId)
+            .NotEmpty();
+        RuleFor(command => command.EstimatedVisitMinutes)
+            .InclusiveBetween(1, MaxVisitMinutes);
     }
 }
