@@ -29,10 +29,13 @@ using Voyara.Infrastructure.Persistence.Repositories.Catalog;
 using Voyara.Infrastructure.Persistence.Repositories.Community;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
-using Voyara.Infrastructure.Persistence.Repositories.Moderation;
-using Voyara.Infrastructure.Persistence.Repositories.Transportation;
+using Voyara.Domain.Repositories.Identity;
+using Voyara.Infrastructure.Persistence.Repositories.Identity;
 
-using Voyara.Infrastructure.Recommendations;
+using Voyara.Domain.Repositories.TripAndJourney;
+using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
+using Voyara.Domain.Repositories.Geography;
+using Voyara.Infrastructure.Persistence.Repositories.Geography;
 
 namespace Voyara.Infrastructure.DependencyInjection;
 
@@ -84,13 +87,8 @@ public static class InfrastructureServiceExtensions
         // Catalog repositories
         services.AddScoped<IDestinationRepository, DestinationRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
-        services.AddScoped<ICountryRepository, CountryRepository>();
-        services.AddScoped<ICityRepository, CityRepository>();
-
-        services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IRoleRepository, RoleRepository>();
-        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
-        services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddScoped<ITouristProfileRepository, TouristProfileRepository>();
+        services.AddScoped<IInterestRepository, InterestRepository>();
 
         // Community repositories
         services.AddScoped<IReviewRepository, ReviewRepository>();
