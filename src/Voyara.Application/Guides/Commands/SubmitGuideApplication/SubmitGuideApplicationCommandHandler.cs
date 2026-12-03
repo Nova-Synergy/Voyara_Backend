@@ -9,19 +9,11 @@ namespace Voyara.Application.Guides.Commands.SubmitGuideApplication;
 public sealed class SubmitGuideApplicationCommandHandler : IRequestHandler<SubmitGuideApplicationCommand, Result>
 {
     private readonly IGuideProfileRepository _profiles;
-    private readonly IGuideDocumentRepository _documents;
-    private readonly IGuideDocumentPolicy _policy;
     private readonly ICurrentUser _currentUser;
 
-    public SubmitGuideApplicationCommandHandler(
-        IGuideProfileRepository profiles,
-        IGuideDocumentRepository documents,
-        IGuideDocumentPolicy policy,
-        ICurrentUser currentUser)
+    public SubmitGuideApplicationCommandHandler(IGuideProfileRepository profiles, ICurrentUser currentUser)
     {
         _profiles = profiles;
-        _documents = documents;
-        _policy = policy;
         _currentUser = currentUser;
     }
 
@@ -38,8 +30,7 @@ public sealed class SubmitGuideApplicationCommandHandler : IRequestHandler<Submi
             return Result.Failure(GuideErrors.ProfileNotFound);
         }
 
-        // ST-04 also allows Rejected -> Pending ("guide edits & resubmits"), but GuideProfile has no
-        // transition for it yet, so only pending applications can be confirmed.
+        // GuideProfile has no Rejected -> Pending transition (ST-04), so only pending applications can be confirmed.
         if (profile.Status != GuideStatus.Pending)
         {
             return Result.Failure(GuideErrors.InvalidStatus("submit", profile.Status.ToString()));
@@ -52,13 +43,6 @@ public sealed class SubmitGuideApplicationCommandHandler : IRequestHandler<Submi
 
         if (profile.Pricing.Count == 0)
             missing.Add("at least one price");
-
-        if (_policy.RequiredDocumentCount > 0)
-        {
-            var documentCount = await _documents.CountByProfileIdAsync(profile.Id, cancellationToken);
-            if (documentCount < _policy.RequiredDocumentCount)
-                missing.Add($"at least {_policy.RequiredDocumentCount} verification document(s)");
-        }
 
         return missing.Count == 0
             ? Result.Success()

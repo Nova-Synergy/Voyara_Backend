@@ -32,10 +32,11 @@ using Voyara.Infrastructure.Persistence.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Moderation;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
+using Voyara.Domain.Repositories.Moderation;
+using Voyara.Infrastructure.Persistence.Repositories.Moderation;
+using Voyara.Domain.Repositories.Guides;
 using Voyara.Infrastructure.Persistence.Repository.Guides;
-using Voyara.Infrastructure.Recommendations;
 using Voyara.Application.Guides;
-using Voyara.Infrastructure.Identity;
 
 namespace Voyara.Infrastructure.DependencyInjection;
 
@@ -152,10 +153,9 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IOutboxProcessor, OutboxProcessor>();
 
         services.AddScoped<IGuideProfileRepository, GuideProfileRepository>();
-        services.AddScoped<IGuideRequestRepository, GuideRequestRepository>();
-        services.AddScoped<IGuideRequestReadRepository, GuideRequestReadRepository>();
         services.AddScoped<IGuideReadRepository, GuideReadRepository>();
         services.AddScoped<IGuideRoleGranter, GuideRoleGranter>();
+
         return services;
     }
 }

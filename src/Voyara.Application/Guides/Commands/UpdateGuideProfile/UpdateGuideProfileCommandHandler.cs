@@ -1,7 +1,8 @@
 using MediatR;
 using Voyara.Application.Abstractions;
-using Voyara.Application.DTOs.Guides;
+using Voyara.Application.DTOs.Guide;
 using Voyara.Domain.Entities.Guides;
+using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Guides;
 using Voyara.SharedKernel.Results;
 
@@ -37,12 +38,11 @@ public sealed class UpdateGuideProfileCommandHandler : IRequestHandler<UpdateGui
             return Result.Failure(GuideErrors.ProfileNotFound);
         }
 
-        var languagesToReAdd = new List<GuideLanguageInput>();
-
         var update = GuideDomainCall.Execute(() =>
         {
+            // Languages first: it can reject the request, and nothing may be changed before that happens.
+            SyncLanguages(profile, request.Languages);
             profile.UpdateDetails(request.Bio, request.PhotoUrl, request.YearsOfExperience);
-            languagesToReAdd = SyncLanguages(profile, request.Languages);
             SyncExpertise(profile, request.ExpertiseCategoryIds);
             SyncAvailability(profile, request.Availability);
             SyncPricing(profile, request.Pricing);
@@ -53,97 +53,86 @@ public sealed class UpdateGuideProfileCommandHandler : IRequestHandler<UpdateGui
             return update;
         }
 
-        if (languagesToReAdd.Count > 0)
-        {
-            // A language whose level changed was removed (soft-deleted) above. Save that first so the old row is gone from the
-            // unique (profile, language) index before the replacement row is inserted. Both saves run inside the command's
-            // transaction, so the update is still all-or-nothing.
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            var reAdd = GuideDomainCall.Execute(() =>
-            {
-                foreach (var language in languagesToReAdd)
-                    profile.AddLanguage(language.LanguageCode, language.Proficiency);
-            });
-
-            if (reAdd.IsFailure)
-            {
-                return reAdd;
-            }
-        }
-
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }
 
-    /// <returns>The languages whose proficiency changed; they are removed here and must be re-added after a save.</returns>
-    private static List<GuideLanguageInput> SyncLanguages(GuideProfile profile, IReadOnlyList<GuideLanguageInput> input)
+    private static void SyncLanguages(GuideProfile profile, IReadOnlyList<GuideLanguageInput> input)
     {
         var desired = input
             .GroupBy(l => l.LanguageCode.Trim().ToLowerInvariant())
             .ToDictionary(g => g.Key, g => g.First());
 
-        var changed = new List<GuideLanguageInput>();
+        // Decide everything from the state before any change, then apply.
+        var toRemove = new List<string>();
+        var toUpdate = new List<GuideLanguageInput>();
+        var existingCodes = new HashSet<string>();
 
-        foreach (var existing in profile.Languages.ToList())
+        foreach (var existing in profile.Languages)
         {
+            existingCodes.Add(existing.LanguageCode);
+
             if (!desired.TryGetValue(existing.LanguageCode, out var match))
             {
-                profile.RemoveLanguage(existing.LanguageCode);
+                toRemove.Add(existing.LanguageCode);
             }
-            else if (!string.Equals(match.Proficiency.Trim(), existing.Proficiency, StringComparison.OrdinalIgnoreCase))
+            else if (!string.Equals(match.Proficiency.Trim(), existing.Proficiency, StringComparison.Ordinal))
             {
-                // The domain has no "change level" operation, so a new level is a remove now + add after the save.
-                profile.RemoveLanguage(existing.LanguageCode);
-                changed.Add(match);
+                toUpdate.Add(match);
             }
         }
 
-        var current = profile.Languages.Select(l => l.LanguageCode).ToHashSet();
-        var pending = changed.Select(l => l.LanguageCode.Trim().ToLowerInvariant()).ToHashSet();
-        foreach (var (code, language) in desired)
+        if (toUpdate.Count > 0)
         {
-            if (!current.Contains(code) && !pending.Contains(code))
-                profile.AddLanguage(language.LanguageCode, language.Proficiency);
+            // GuideProfile cannot change a proficiency in place, and remove + add of the same language
+            // would hit the unique index because removed rows are soft-deleted.
+            throw new InvalidOperationException(
+                $"Changing the proficiency of an existing language is not supported yet ({string.Join(", ", toUpdate.Select(l => l.LanguageCode))}).");
         }
 
-        return changed;
+        var toAdd = desired.Where(kv => !existingCodes.Contains(kv.Key)).Select(kv => kv.Value).ToList();
+
+        foreach (var code in toRemove)
+            profile.RemoveLanguage(code);
+
+        foreach (var language in toAdd)
+            profile.AddLanguage(language.LanguageCode, language.Proficiency);
     }
 
     private static void SyncExpertise(GuideProfile profile, IReadOnlyList<int> categoryIds)
     {
         var desired = categoryIds.ToHashSet();
+        var existingIds = profile.Expertise.Select(e => e.CategoryId).ToHashSet();
 
-        foreach (var existing in profile.Expertise.ToList())
-        {
-            if (!desired.Contains(existing.CategoryId))
-                profile.RemoveExpertise(existing.CategoryId);
-        }
+        var toRemove = existingIds.Where(id => !desired.Contains(id)).ToList();
+        var toAdd = desired.Where(id => !existingIds.Contains(id)).ToList();
 
-        var current = profile.Expertise.Select(e => e.CategoryId).ToHashSet();
-        foreach (var categoryId in desired.Where(id => !current.Contains(id)))
+        foreach (var categoryId in toRemove)
+            profile.RemoveExpertise(categoryId);
+
+        foreach (var categoryId in toAdd)
             profile.AddExpertise(categoryId);
     }
 
     private static void SyncAvailability(GuideProfile profile, IReadOnlyList<GuideAvailabilityInput> input)
     {
         var desired = input.Distinct().ToList();
+        var existing = profile.Availability.ToList();
 
-        foreach (var existing in profile.Availability.ToList())
-        {
-            var keep = desired.Any(d =>
-                d.Day == existing.Day && d.StartTime == existing.StartTime && d.EndTime == existing.EndTime);
-            if (!keep)
-                profile.RemoveAvailability(existing.Day, existing.StartTime);
-        }
+        var toRemove = existing
+            .Where(e => !desired.Any(d => d.Day == e.Day && d.StartTime == e.StartTime && d.EndTime == e.EndTime))
+            .ToList();
 
-        foreach (var slot in desired)
-        {
-            var exists = profile.Availability.Any(a =>
-                a.Day == slot.Day && a.StartTime == slot.StartTime && a.EndTime == slot.EndTime);
-            if (!exists)
-                profile.AddAvailability(slot.Day, slot.StartTime, slot.EndTime);
-        }
+        var toAdd = desired
+            .Where(d => !existing.Any(e => e.Day == d.Day && e.StartTime == d.StartTime && e.EndTime == d.EndTime))
+            .ToList();
+
+        // Removals first so a replaced range does not trip the domain's overlap check.
+        foreach (var slot in toRemove)
+            profile.RemoveAvailability(slot.Day, slot.StartTime);
+
+        foreach (var slot in toAdd)
+            profile.AddAvailability(slot.Day, slot.StartTime, slot.EndTime);
     }
 
     private static void SyncPricing(GuideProfile profile, IReadOnlyList<GuidePricingInput> input)
@@ -152,24 +141,27 @@ public sealed class UpdateGuideProfileCommandHandler : IRequestHandler<UpdateGui
             .GroupBy(p => (p.Unit, Currency: p.Currency.Trim().ToUpperInvariant()))
             .Select(g => g.First())
             .ToList();
+        var existing = profile.Pricing.ToList();
 
-        foreach (var existing in profile.Pricing.ToList())
-        {
-            var keep = desired.Any(d =>
-                d.Unit == existing.Unit
-                && string.Equals(d.Currency.Trim(), existing.Currency, StringComparison.OrdinalIgnoreCase)
-                && d.Amount == existing.Amount);
-            if (!keep)
-                profile.RemovePricing(existing.Unit, existing.Currency);
-        }
+        // A price is "unchanged" only when unit, currency AND amount all match. A changed amount therefore
+        // appears in both lists: the old row is removed and the replacement is always added. Both lists are
+        // computed from the state before any mutation, so the add never depends on what the removal did.
+        var toRemove = existing
+            .Where(e => !desired.Any(d => Matches(d, e.Unit, e.Currency) && d.Amount == e.Amount))
+            .ToList();
 
-        foreach (var price in desired)
-        {
-            var exists = profile.Pricing.Any(p =>
-                p.Unit == price.Unit
-                && string.Equals(p.Currency, price.Currency.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (!exists)
-                profile.AddPricing(price.Unit, price.Amount, price.Currency);
-        }
+        var toAdd = desired
+            .Where(d => !existing.Any(e => Matches(d, e.Unit, e.Currency) && d.Amount == e.Amount))
+            .ToList();
+
+        foreach (var price in toRemove)
+            profile.RemovePricing(price.Unit, price.Currency);
+
+        foreach (var price in toAdd)
+            profile.AddPricing(price.Unit, price.Amount, price.Currency);
     }
+
+    private static bool Matches(GuidePricingInput input, PricingUnit unit, string currency) =>
+        input.Unit == unit
+        && string.Equals(input.Currency.Trim(), currency, StringComparison.OrdinalIgnoreCase);
 }
