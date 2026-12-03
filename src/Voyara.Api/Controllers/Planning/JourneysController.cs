@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Contracts.Planning;
 using Voyara.Application.CostEstimation.Commands.GenerateCostEstimate;
@@ -20,6 +21,7 @@ namespace Voyara.Api.Controllers.Planning;
 /// <summary>
 /// Journey itinerary management endpoints.
 /// </summary>
+[Authorize]
 [Route("api/v1/[controller]")]
 public sealed class JourneysController : BaseApiController
 {
