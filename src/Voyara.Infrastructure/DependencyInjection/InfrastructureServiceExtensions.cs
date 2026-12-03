@@ -6,10 +6,8 @@ using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 
 using Voyara.Application.Abstractions;
-using Voyara.Application.Currency;
+using Voyara.Application.Administration.Users;
 using Voyara.Domain.Repositories.Catalog;
-using Voyara.Domain.Repositories.Geography;
-using Voyara.Domain.Repositories.Transportation;
 using Voyara.Domain.Repositories.Culture_Rules;
 using Voyara.Domain.Repositories.LocalInfo;
 using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
@@ -25,18 +23,11 @@ using Voyara.Infrastructure.Persistence.Interceptors;
 using Voyara.Infrastructure.Persistence.Outbox;
 using Voyara.Infrastructure.Persistence.Repositories.Administration;
 using Voyara.Infrastructure.Persistence.Repositories.Catalog;
-using Voyara.Infrastructure.Persistence.Repositories.Geography;
-using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
-using Voyara.Infrastructure.Recommendations;
-using Voyara.Domain.Repositories.Moderation;
-using Voyara.Infrastructure.Persistence.Repositories.Moderation;
-using Voyara.Domain.Repositories.Localization;
+using Voyara.Infrastructure.Persistence.Repositories.Identity;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
-
-using Voyara.Domain.Repositories.Notifications;
-using Voyara.Infrastructure.Persistence.Repositories.Notifications;
-using Voyara.Domain.Repositories.TripAndJourney;
+using Voyara.Infrastructure.Persistence.Repositories.Transportation;
+using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
 using Voyara.Infrastructure.Recommendations;
 
@@ -145,7 +136,10 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IGuideReadRepository, GuideReadRepository>();
         services.AddScoped<IGuideRoleGranter, GuideRoleGranter>();
 
-        services.AddScoped<IAwarenessArticleRepository, AwarenessArticleRepository>();
+
+        services.AddScoped<IAdminUserReadRepository, AdminUserReadRepository>();
+        services.AddScoped<IAdminUserStore, AdminUserStore>();
+
         return services;
     }
 
