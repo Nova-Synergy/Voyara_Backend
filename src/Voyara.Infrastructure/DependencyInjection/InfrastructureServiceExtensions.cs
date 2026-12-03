@@ -31,6 +31,10 @@ using Voyara.Infrastructure.Persistence.Repositories.Catalog;
 using Voyara.Infrastructure.Persistence.Repositories.Geography;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
+using Voyara.Infrastructure.Recommendations;
+using Voyara.Domain.Repositories.LocalInfo;
+using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
+using Voyara.Domain.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Moderation;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
@@ -133,7 +137,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IGuideReadRepository, GuideReadRepository>();
         services.AddScoped<IGuideRoleGranter, GuideRoleGranter>();
 
-        services.AddScoped<IDashboardStatisticsRepository, DashboardStatisticsRepository>();
+        services.AddScoped<IAwarenessArticleRepository, AwarenessArticleRepository>();
         return services;
     }
 }
