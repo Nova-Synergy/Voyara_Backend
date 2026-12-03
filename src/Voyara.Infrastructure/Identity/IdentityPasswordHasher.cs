@@ -26,15 +26,19 @@ public sealed class IdentityPasswordHasher : IPasswordHasher
     }
 
     /// <inheritdoc />
-    public bool Verify(string password, string passwordHash)
+    public PasswordVerificationOutcome Verify(string password, string passwordHash)
     {
         if (string.IsNullOrEmpty(passwordHash))
         {
             Hasher.VerifyHashedPassword(null!, DummyHash, password ?? string.Empty);
-            return false;
+            return PasswordVerificationOutcome.Failed;
         }
 
-        var result = Hasher.VerifyHashedPassword(null!, passwordHash, password ?? string.Empty);
-        return result != PasswordVerificationResult.Failed;
+        return Hasher.VerifyHashedPassword(null!, passwordHash, password ?? string.Empty) switch
+        {
+            PasswordVerificationResult.Success => PasswordVerificationOutcome.Success,
+            PasswordVerificationResult.SuccessRehashNeeded => PasswordVerificationOutcome.SuccessRehashNeeded,
+            _ => PasswordVerificationOutcome.Failed
+        };
     }
 }

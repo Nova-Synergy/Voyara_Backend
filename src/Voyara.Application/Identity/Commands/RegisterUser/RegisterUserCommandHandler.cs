@@ -13,6 +13,9 @@ namespace Voyara.Application.Identity.Commands.RegisterUser;
 public sealed class RegisterUserCommandHandler
     : IRequestHandler<RegisterUserCommand, Result<RegisteredUserResponse>>
 {
+    private static readonly Error DuplicateEmail =
+        Error.Conflict("Auth.EmailAlreadyRegistered", "An account with this e-mail address already exists.");
+
     private readonly IUserRepository _userRepository;
     private readonly IRoleRepository _roleRepository;
     private readonly IPasswordHasher _passwordHasher;
@@ -38,8 +41,7 @@ public sealed class RegisterUserCommandHandler
     {
         if (await _userRepository.ExistsByEmailAsync(request.Email, cancellationToken))
         {
-            return Result.Failure<RegisteredUserResponse>(
-                Error.Conflict("Auth.EmailAlreadyRegistered", "An account with this e-mail address already exists."));
+            return Result.Failure<RegisteredUserResponse>(DuplicateEmail);
         }
 
         var touristRole = await _roleRepository.GetByNameAsync(Roles.Tourist, cancellationToken);
@@ -49,11 +51,32 @@ public sealed class RegisterUserCommandHandler
                 Error.Failure("Auth.RoleNotConfigured", $"The '{Roles.Tourist}' role is not configured."));
         }
 
-        var user = User.Create(request.FullName, request.Email, _passwordHasher.Hash(request.Password));
-        user.AssignRole(touristRole);
+        User user;
+        try
+        {
+            user = User.Create(request.FullName, request.Email, _passwordHasher.Hash(request.Password));
+        }
+        catch (ArgumentException exception)
+        {
+            // The domain model is the final authority on what a valid name or e-mail address is.
+            return Result.Failure<RegisteredUserResponse>(
+                Error.Validation("Auth.InvalidRegistrationData", exception.Message));
+        }
 
+        user.AssignRole(touristRole);
         _userRepository.Add(user);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            // A concurrent registration inserted the same e-mail between the check above and this insert.
+            // The only user-supplied unique value is the e-mail address (ids are generated), so this is a duplicate;
+            // the database unique index stays the final guard.
+            return Result.Failure<RegisteredUserResponse>(DuplicateEmail);
+        }
 
         return new RegisteredUserResponse(user.Id, user.FullName, user.Email);
     }
