@@ -6,12 +6,12 @@ using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 
 using Voyara.Application.Abstractions;
-using Voyara.Application.Guides;
+using Voyara.Domain.Repositories.Administration;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.Culture_Rules;
-using Voyara.Domain.Repositories.Guides;
 using Voyara.Domain.Repositories.Localization;
 using Voyara.Domain.Repositories.Moderation;
+using Voyara.Domain.Repositories.Transportation;
 using Voyara.Domain.Repositories.Transportation;
 using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.Infrastructure.Ai;
@@ -24,22 +24,15 @@ using Voyara.Infrastructure.Notifications;
 using Voyara.Infrastructure.Persistence;
 using Voyara.Infrastructure.Persistence.Interceptors;
 using Voyara.Infrastructure.Persistence.Outbox;
-
+using Voyara.Infrastructure.Persistence.Repositories.Administration;
 using Voyara.Infrastructure.Persistence.Repositories.Catalog;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
-using Voyara.Infrastructure.Persistence.Repositories.Guides;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
-
-using Voyara.Application.Abstractions.Identity;
-using Voyara.Domain.Repositories.Identity;
-using Voyara.Infrastructure.Persistence.Repositories.Identity;
-using Voyara.Domain.Repositories.TripAndJourney;
-using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
-using Voyara.Domain.Repositories.Moderation;
 using Voyara.Infrastructure.Persistence.Repositories.Moderation;
-using Voyara.Domain.Repositories.Guides;
-using Voyara.Infrastructure.Persistence.Repository.Guides;
-using Voyara.Application.Guides;
+using Voyara.Infrastructure.Persistence.Repositories.Transportation;
+using Voyara.Infrastructure.Persistence.Repositories.Transportation;
+using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
+using Voyara.Infrastructure.Recommendations;
 
 namespace Voyara.Infrastructure.DependencyInjection;
 
@@ -157,6 +150,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IGuideReadRepository, GuideReadRepository>();
         services.AddScoped<IGuideRoleGranter, GuideRoleGranter>();
 
+        services.AddScoped<IDashboardStatisticsRepository, DashboardStatisticsRepository>();
         return services;
     }
 }
