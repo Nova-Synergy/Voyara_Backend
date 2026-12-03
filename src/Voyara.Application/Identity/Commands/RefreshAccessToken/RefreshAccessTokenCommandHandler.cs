@@ -55,8 +55,19 @@ public sealed class RefreshAccessTokenCommandHandler
             var reused = user.RefreshTokens.Any(t => t.TokenHash == presentedHash && t.RevokedAt is not null);
             if (reused)
             {
+                // The user and its tokens were loaded tracked, so this revocation is written by the save below.
+                // If the save fails with anything but a concurrency conflict the exception propagates: the request
+                // fails closed (no tokens are issued) and nothing is reported as handled.
                 user.RevokeAllRefreshTokens(now);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                try
+                {
+                    await _unitOfWork.SaveChangesAsync(cancellationToken);
+                }
+                catch (ConcurrencyConflictException)
+                {
+                    // Another request already changed these tokens (revoked or rotated them); the token is invalid either way.
+                }
             }
 
             return Result.Failure<AuthTokensResponse>(InvalidToken);
@@ -73,7 +84,16 @@ public sealed class RefreshAccessTokenCommandHandler
         var newRefreshToken = _tokenService.CreateRefreshToken();
         user.IssueRefreshToken(newRefreshToken.Hash, newRefreshToken.ExpiresAt, now);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            // Revoking the presented token is guarded by a concurrency token: if a parallel request rotated the
+            // same token first, this save fails and no second token pair is issued.
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            return Result.Failure<AuthTokensResponse>(InvalidToken);
+        }
 
         var accessToken = _tokenService.CreateAccessToken(user);
 

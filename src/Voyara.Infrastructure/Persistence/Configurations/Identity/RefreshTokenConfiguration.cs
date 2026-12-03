@@ -41,6 +41,11 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Identity
             builder.Property(x => x.UserId)
                 .IsRequired();
 
+            // Optimistic concurrency with a SQL Server rowversion column (shadow property, the Domain stays unaware):
+            // two requests rotating the same refresh token cannot both succeed, the loser's UPDATE affects 0 rows.
+            builder.Property<byte[]>("RowVersion")
+                .IsRowVersion();
+
             // Supports looking up a token when it is exchanged for a new access token.
             builder.HasIndex(x => x.TokenHash)
                 .IsUnique();

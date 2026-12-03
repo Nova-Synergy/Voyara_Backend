@@ -49,18 +49,11 @@ public static class InfrastructureServiceExtensions
         IConfiguration configuration)
     {
         services.AddScoped<ILanguageRepository, LanguageRepository>();
-
-        services.AddOptions<DatabaseOptions>()
-            .Bind(configuration.GetSection(DatabaseOptions.SectionName));
-
-        services.AddOptions<RedisOptions>()
-            .Bind(configuration.GetSection(RedisOptions.SectionName));
-
-        services.AddOptions<FileStorageOptions>()
-            .Bind(configuration.GetSection(FileStorageOptions.SectionName));
-
-        services.AddOptions<AiOptions>()
-            .Bind(configuration.GetSection(AiOptions.SectionName));
+        services.AddOptions<DatabaseOptions>().Bind(configuration.GetSection(DatabaseOptions.SectionName));
+        services.AddOptions<RedisOptions>().Bind(configuration.GetSection(RedisOptions.SectionName));
+        services.AddOptions<FileStorageOptions>().Bind(configuration.GetSection(FileStorageOptions.SectionName));
+        services.AddOptions<AiOptions>().Bind(configuration.GetSection(AiOptions.SectionName));
+        services.AddOptions<JwtOptions>().Bind(configuration.GetSection(JwtOptions.SectionName));
 
         services.AddScoped<SaveChangesInterceptor, AuditInterceptor>();
         services.AddScoped<SaveChangesInterceptor, OutboxInterceptor>();
@@ -102,6 +95,11 @@ public static class InfrastructureServiceExtensions
 
         // Culture rules repositories
         services.AddScoped<ILocalRuleRepository, LocalRuleRepository>();
+
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
