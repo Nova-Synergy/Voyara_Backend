@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Voyara.Application.Guides.Commands.SendChatMessage;
 using Voyara.Application.Guides.Queries.GetChatThread;
@@ -8,6 +9,7 @@ namespace Voyara.Api.Hubs;
 /// <summary>
 /// SignalR hub for guide chat. Integration point only — chat logic is out of scope in this scaffold.
 /// </summary>
+[Authorize]
 public sealed class ChatHub : Hub
 {
     /// <summary>Client event raised for every persisted message.</summary>
