@@ -55,7 +55,14 @@ public sealed class ConvertCostBreakdownQueryHandler
                 $"Journey '{request.JourneyId}' was not found."));
         }
 
-        var targetCurrency = CurrencyCodes.Normalize(request.TargetCurrency);
+        if (string.IsNullOrWhiteSpace(request.TargetCurrency))
+        {
+            return Result.Failure<ConvertedCostBreakdownResponse>(Error.Validation(
+                "Currency.Required",
+                "Target currency is required."));
+        }
+
+        var targetCurrency = request.TargetCurrency.Trim().ToUpperInvariant();
 
         // 1. Determine base lines and categories from latest snapshot or dynamic estimation
         var latestSnapshot = journey.CostSnapshots.OrderByDescending(s => s.CalculatedAt).FirstOrDefault();
