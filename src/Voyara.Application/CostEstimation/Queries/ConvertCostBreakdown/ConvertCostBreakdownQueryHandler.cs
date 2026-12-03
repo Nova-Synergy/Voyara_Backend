@@ -1,6 +1,8 @@
+using System.Globalization;
 using MediatR;
-using Voyara.Application.Abstractions;
 using Voyara.Application.CostEstimation.Services;
+using Voyara.Application.Currency;
+using Voyara.Application.Currency.Services;
 using Voyara.Application.DTOs;
 using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.TripAndJourney;
@@ -15,13 +17,13 @@ public sealed class ConvertCostBreakdownQueryHandler
     : IRequestHandler<ConvertCostBreakdownQuery, Result<ConvertedCostBreakdownResponse>>
 {
     private const string DisclaimerFormat =
-        "Converted using indicative exchange rate 1 {0} = {1:F4} {2}. Provider tariffs and conversion fees may apply.";
+        "Converted using indicative exchange rate 1 {0} = {1:0.######} {2}. Provider tariffs and conversion fees may apply.";
 
     private readonly IJourneyRepository _journeyRepository;
     private readonly ITransportationCostEstimator _transportationEstimator;
     private readonly IAccommodationCostEstimator _accommodationEstimator;
     private readonly IActivitiesCostEstimator _activitiesEstimator;
-    private readonly IExchangeRateProvider _exchangeRateProvider;
+    private readonly ICurrencyConverter _currencyConverter;
 
     /// <summary>
     /// Initializes a new instance of <see cref="ConvertCostBreakdownQueryHandler"/>.
@@ -31,13 +33,13 @@ public sealed class ConvertCostBreakdownQueryHandler
         ITransportationCostEstimator transportationEstimator,
         IAccommodationCostEstimator accommodationEstimator,
         IActivitiesCostEstimator activitiesEstimator,
-        IExchangeRateProvider exchangeRateProvider)
+        ICurrencyConverter currencyConverter)
     {
         _journeyRepository = journeyRepository;
         _transportationEstimator = transportationEstimator;
         _accommodationEstimator = accommodationEstimator;
         _activitiesEstimator = activitiesEstimator;
-        _exchangeRateProvider = exchangeRateProvider;
+        _currencyConverter = currencyConverter;
     }
 
     /// <inheritdoc />
@@ -53,7 +55,7 @@ public sealed class ConvertCostBreakdownQueryHandler
                 $"Journey '{request.JourneyId}' was not found."));
         }
 
-        var targetCurrency = request.TargetCurrency.Trim().ToUpperInvariant();
+        var targetCurrency = CurrencyCodes.Normalize(request.TargetCurrency);
 
         // 1. Determine base lines and categories from latest snapshot or dynamic estimation
         var latestSnapshot = journey.CostSnapshots.OrderByDescending(s => s.CalculatedAt).FirstOrDefault();
@@ -62,7 +64,6 @@ public sealed class ConvertCostBreakdownQueryHandler
         Guid? estimateId = null;
         List<CostLineResponse> baseLines;
         List<CategoryCostEstimateResponse> baseCategories;
-        decimal baseTotal;
         decimal baseMin;
         decimal baseMax;
 
@@ -70,9 +71,8 @@ public sealed class ConvertCostBreakdownQueryHandler
         {
             estimateId = latestSnapshot.Id;
             baseCurrency = latestSnapshot.TotalCost.Currency;
-            baseTotal = latestSnapshot.TotalCost.Amount;
-            baseMin = latestSnapshot.EstimatedRange?.Minimum.Amount ?? (baseTotal * 0.85m);
-            baseMax = latestSnapshot.EstimatedRange?.Maximum.Amount ?? (baseTotal * 1.25m);
+            baseMin = latestSnapshot.EstimatedRange?.Minimum.Amount ?? (latestSnapshot.TotalCost.Amount * 0.85m);
+            baseMax = latestSnapshot.EstimatedRange?.Maximum.Amount ?? (latestSnapshot.TotalCost.Amount * 1.25m);
 
             baseLines = latestSnapshot.Lines
                 .Select(l => new CostLineResponse(l.Description, l.Amount.Amount, l.Amount.Currency, l.Category.ToString()))
@@ -91,10 +91,24 @@ public sealed class ConvertCostBreakdownQueryHandler
         }
         else
         {
-            baseCurrency = "USD";
-            var (tLines, tRange) = await _transportationEstimator.CalculateDomainLinesAsync(journey, baseCurrency, cancellationToken);
-            var (aLines, aRange) = await _accommodationEstimator.CalculateDomainLinesAsync(journey, baseCurrency, tier: "Standard", cancellationToken);
-            var (actLines, actRange) = await _activitiesEstimator.CalculateDomainLinesAsync(journey, baseCurrency, cancellationToken);
+            baseCurrency = CurrencyCodes.Default;
+            var tResult = await _transportationEstimator.CalculateDomainLinesAsync(journey, baseCurrency, cancellationToken);
+            if (tResult.IsFailure)
+                return Result.Failure<ConvertedCostBreakdownResponse>(tResult.Error);
+
+            var (tLines, tRange) = tResult.Value;
+
+            var aResult = await _accommodationEstimator.CalculateDomainLinesAsync(journey, baseCurrency, tier: "Standard", cancellationToken);
+            if (aResult.IsFailure)
+                return Result.Failure<ConvertedCostBreakdownResponse>(aResult.Error);
+
+            var (aLines, aRange) = aResult.Value;
+
+            var actResult = await _activitiesEstimator.CalculateDomainLinesAsync(journey, baseCurrency, cancellationToken);
+            if (actResult.IsFailure)
+                return Result.Failure<ConvertedCostBreakdownResponse>(actResult.Error);
+
+            var (actLines, actRange) = actResult.Value;
 
             baseCategories = new List<CategoryCostEstimateResponse>
             {
@@ -127,48 +141,34 @@ public sealed class ConvertCostBreakdownQueryHandler
                 .Select(l => new CostLineResponse(l.Description, l.Amount.Amount, l.Amount.Currency, l.Category.ToString()))
                 .ToList();
 
-            baseTotal = baseCategories.Sum(c => c.TotalAmount);
             baseMin = tRange.Minimum.Amount + aRange.Minimum.Amount + actRange.Minimum.Amount;
             baseMax = tRange.Maximum.Amount + aRange.Maximum.Amount + actRange.Maximum.Amount;
         }
 
-        // 2. Fetch exchange rate
-        var rateResult = await _exchangeRateProvider.GetRateAsync(baseCurrency, targetCurrency, cancellationToken);
-        if (rateResult.IsFailure)
+        // 2. Fetch the exchange rate
+        var quoteResult = await _currencyConverter.GetQuoteAsync(baseCurrency, targetCurrency, cancellationToken);
+        if (quoteResult.IsFailure)
         {
-            return Result.Failure<ConvertedCostBreakdownResponse>(rateResult.Error);
+            return Result.Failure<ConvertedCostBreakdownResponse>(quoteResult.Error);
         }
 
-        var rate = rateResult.Value;
+        var quote = quoteResult.Value;
+        var rate = quote.Rate;
 
         // 3. Convert all figures
-        var convertedLines = baseLines
-            .Select(l => new CostLineResponse(
-                l.Description,
-                Math.Round(l.Amount * rate, 2),
-                targetCurrency,
-                l.Category))
-            .ToList();
+        var convertedLines = quote.Convert(baseLines);
+        var convertedCategories = quote.Convert(baseCategories);
+        var convertedTotal = convertedLines.Sum(l => l.Amount);
+        var convertedMin = quote.Convert(baseMin);
+        var convertedMax = quote.Convert(baseMax);
 
-        var convertedCategories = baseCategories
-            .Select(c => new CategoryCostEstimateResponse(
-                c.Category,
-                Math.Round(c.TotalAmount * rate, 2),
-                Math.Round(c.MinAmount * rate, 2),
-                Math.Round(c.MaxAmount * rate, 2),
-                targetCurrency,
-                c.Lines.Select(l => new CostLineResponse(
-                    l.Description,
-                    Math.Round(l.Amount * rate, 2),
-                    targetCurrency,
-                    l.Category)).ToList()))
-            .ToList();
+        var disclaimer = string.Format(
+            CultureInfo.InvariantCulture, DisclaimerFormat, baseCurrency, rate, targetCurrency);
 
-        var convertedTotal = Math.Round(baseTotal * rate, 2);
-        var convertedMin = Math.Round(baseMin * rate, 2);
-        var convertedMax = Math.Round(baseMax * rate, 2);
-
-        var disclaimer = string.Format(DisclaimerFormat, baseCurrency, rate, targetCurrency);
+        if (quote.IsStale)
+        {
+            disclaimer += " The rate may be out of date because the rate service is unavailable.";
+        }
 
         return new ConvertedCostBreakdownResponse(
             journey.Id,
