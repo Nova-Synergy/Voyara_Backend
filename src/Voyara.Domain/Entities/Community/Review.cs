@@ -132,7 +132,8 @@ public sealed class Review : AggregateRoot
         RejectionReason = null;
         ModeratedAt = DateTimeOffset.UtcNow;
 
-        RaiseDomainEvent(new ReviewApprovedDomainEvent(Guid.NewGuid(), ModeratedAt.Value, Id, UserId, DestinationId, adminId, rating));
+        RaiseDomainEvent(new ReviewApprovedDomainEvent(
+            Guid.NewGuid(), ModeratedAt.Value, Id, UserId, DestinationId, adminId, Rating));
 
         return Result.Success();
     }
@@ -192,7 +193,86 @@ public sealed class Review : AggregateRoot
         ModeratedAt = DateTimeOffset.UtcNow;
 
         RaiseDomainEvent(new ReviewHiddenDomainEvent(
-            Guid.NewGuid(), ModeratedAt.Value, Id, UserId,DestinationId ,adminId, rating));
+            Guid.NewGuid(), ModeratedAt.Value, Id, UserId, DestinationId, adminId, Rating));
+
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Updates the review content. Edited reviews return to Pending
+    /// so the new content is moderated before becoming public again.
+    /// </summary>
+    public Result Update(
+        Guid userId,
+        int rating,
+        string text,
+        DateOnly visitDate)
+    {
+        if (userId == Guid.Empty || userId != UserId)
+            return Result.Failure(ReviewErrors.NotOwner);
+
+        if (IsDeleted)
+            return Result.Failure(ReviewErrors.AlreadyDeleted);
+
+        if (rating is < 1 or > 5)
+            return Result.Failure(ReviewErrors.InvalidRating);
+
+        if (string.IsNullOrWhiteSpace(text))
+            return Result.Failure(ReviewErrors.TextRequired);
+
+        if (visitDate > DateOnly.FromDateTime(DateTime.UtcNow))
+            return Result.Failure(ReviewErrors.VisitDateInFuture);
+
+        // Capture the old state before changing the review.
+        var previousStatus = Status;
+        var previousRating = Rating;
+
+        Rating = rating;
+        Text = text.Trim();
+        VisitDate = visitDate;
+
+        Status = ReviewStatus.Pending;
+        ModeratedAt = null;
+        RejectionReason = null;
+
+        RaiseDomainEvent(new ReviewUpdatedDomainEvent(
+            Guid.NewGuid(),
+            DateTimeOffset.UtcNow,
+            Id,
+            UserId,
+            DestinationId,
+            previousStatus,
+            previousRating,
+            Rating));
+
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Soft-deletes the review if the supplied user owns it.
+    /// </summary>
+    public Result Delete(Guid userId)
+    {
+        if (userId == Guid.Empty || userId != UserId)
+            return Result.Failure(ReviewErrors.NotOwner);
+
+        if (IsDeleted)
+            return Result.Failure(ReviewErrors.AlreadyDeleted);
+
+        // Capture the state before marking the review as deleted.
+        var previousStatus = Status;
+        var previousRating = Rating;
+
+        IsDeleted = true;
+
+        RaiseDomainEvent(new ReviewDeletedDomainEvent(
+            Guid.NewGuid(),
+            DateTimeOffset.UtcNow,
+            Id,
+            UserId,
+            DestinationId,
+            previousStatus,
+            previousRating));
 
         return Result.Success();
     }
