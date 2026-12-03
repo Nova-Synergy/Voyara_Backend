@@ -43,37 +43,4 @@ namespace Voyara.Application.Administration.Queries.GetDashboardStatistics
             return new DashboardStatisticsDto(users, destinations, trips, community, reports);
         }
     }
-
-    /// <summary>
-    /// Handles <see cref="GetDashboardStatisticsQuery"/> by reusing the calculation of each
-    /// section handler, so the dashboard and the individual endpoints always agree.
-    /// </summary>
-    public sealed class GetDashboardStatisticsQueryHandler
-        : IRequestHandler<GetDashboardStatisticsQuery, Result<DashboardStatisticsDto>>
-    {
-        private readonly IDashboardStatisticsRepository _statistics;
-        private readonly IDateTime _dateTime;
-
-        public GetDashboardStatisticsQueryHandler(IDashboardStatisticsRepository statistics, IDateTime dateTime)
-        {
-            _statistics = statistics;
-            _dateTime = dateTime;
-        }
-
-        public async Task<Result<DashboardStatisticsDto>> Handle(
-            GetDashboardStatisticsQuery request,
-            CancellationToken cancellationToken)
-        {
-            var since = StatisticsDefaults.Since(_dateTime.UtcNow);
-
-            // Sequential on purpose: a DbContext cannot run queries in parallel.
-            var users = await GetUserStatisticsQueryHandler.BuildAsync(_statistics, since, cancellationToken);
-            var destinations = await GetDestinationStatisticsQueryHandler.BuildAsync(_statistics, since, cancellationToken);
-            var trips = await GetTripStatisticsQueryHandler.BuildAsync(_statistics, since, cancellationToken);
-            var community = await GetCommunityStatisticsQueryHandler.BuildAsync(_statistics, since, cancellationToken);
-            var reports = await GetReportStatisticsQueryHandler.BuildAsync(_statistics, since, cancellationToken);
-
-            return new DashboardStatisticsDto(users, destinations, trips, community, reports);
-        }
-    }
 }

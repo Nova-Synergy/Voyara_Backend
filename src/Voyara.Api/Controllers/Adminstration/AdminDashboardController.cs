@@ -1,6 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Authorization;
+using Voyara.Application.Administration.Queries.GetCommunityStatistics;
+using Voyara.Application.Administration.Queries.GetDashboardStatistics;
+using Voyara.Application.Administration.Queries.GetDestinationStatistics;
+using Voyara.Application.Administration.Queries.GetReportStatistics;
+using Voyara.Application.Administration.Queries.GetTripStatistics;
+using Voyara.Application.Administration.Queries.GetUserStatistics;
 
 namespace Voyara.Api.Controllers.Adminstration
 {
