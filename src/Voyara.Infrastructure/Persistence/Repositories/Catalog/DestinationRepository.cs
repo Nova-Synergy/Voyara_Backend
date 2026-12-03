@@ -19,7 +19,8 @@ public sealed class DestinationRepository : IDestinationRepository
 
     /// <inheritdoc />
     public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-        => WithAggregate(_context.Destinations)
+        => _context.Destinations
+            .Include(d => d.Translations)
             .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
 
     /// <inheritdoc />
@@ -50,32 +51,66 @@ public sealed class DestinationRepository : IDestinationRepository
         IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default)
     {
-        var wanted = ids.Distinct().ToList();
-        if (wanted.Count == 0)
-            return [];
-
-        return await WithAggregate(_context.Destinations.Where(d => wanted.Contains(d.Id)))
-            .Include(d => d.City)
-                .ThenInclude(c => c.Country)
+        var query = _context.Destinations
             .AsNoTracking()
-            .ToListAsync(cancellationToken);
-    }
+            .Include(d => d.Translations)
+            .AsQueryable();
 
     /// <inheritdoc />
     public void Add(Destination destination) => _context.Destinations.Add(destination);
 
     private IQueryable<Destination> Filter(string? searchTerm, DestinationStatus? status)
     {
-        IQueryable<Destination> query = _context.Destinations;
+        if (criteria.Status is { } status)
+        {
+            query = query.Where(destination => destination.Status == status);
+
+            // Public visibility rule: a published destination is only listed in an active city of an active country.
+            if (status == DestinationStatus.Published)
+            {
+                query = query.Where(destination => destination.City.IsActive && destination.City.Country.IsActive);
+            }
+        }
+
+        // A destination without any translation has no displayable name, so it is never listed
+        // (publishing requires a translation, this only guards against inconsistent data).
+        query = query.Where(destination => destination.Translations.Any());
+
+        var text = criteria.Text?.Trim();
+        if (!string.IsNullOrEmpty(text))
+        {
+            var term = searchTerm.Trim().ToLowerInvariant();
+            query = query.Where(d => d.Translations.Any(t =>
+                t.Name.ToLower().Contains(term)
+                || (t.Description != null && t.Description.ToLower().Contains(term))));
+        }
+
+        var results = await query
+            .OrderBy(d => d.Translations.Select(t => t.Name).FirstOrDefault())
+            .Skip(Math.Max(0, skip))
+            .Take(Math.Max(1, take))
+            .ToListAsync(cancellationToken);
+
+        // Location and category filters combine with AND (a city outside the requested country yields no results).
+        if (criteria.CountryId is { } countryId)
+        {
+            query = query.Where(destination => destination.City.CountryId == countryId);
+        }
 
         if (status is not null)
             query = query.Where(d => d.Status == status);
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            var term = searchTerm.Trim();
-            query = query.Where(d => d.Translations.Any(
-                t => t.Name.Contains(term) || (t.Description != null && t.Description.Contains(term))));
+            query = query.Where(destination => destination.AverageRating >= minRating);
+        }
+
+        if (criteria is { MaxPrice: { } maxPrice, Currency: { } currency })
+        {
+            var term = searchTerm.Trim().ToLowerInvariant();
+            query = query.Where(d => d.Translations.Any(t =>
+                t.Name.ToLower().Contains(term)
+                || (t.Description != null && t.Description.ToLower().Contains(term))));
         }
 
         return query;

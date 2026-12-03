@@ -28,7 +28,7 @@ internal static class StationConfiguration
             .HasConversion(
                 geoPoint => new Point(geoPoint.Longitude, geoPoint.Latitude) { SRID = 4326 },
                 point => GeoPoint.Create(point.Y, point.X).Value)
-            .HasColumnType("geography")
+            .HasColumnType("geometry")
             .IsRequired();
     }
 }

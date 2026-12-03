@@ -35,7 +35,12 @@ public sealed class CreateConversationCommandHandler
         CreateConversationCommand request,
         CancellationToken cancellationToken)
     {
-        var userId = _currentUser.UserId ?? Guid.NewGuid();
+        if (_currentUser.UserId is not { } userId)
+        {
+            return Result.Failure<ConversationDetailResponse>(Error.Unauthorized(
+                "Identity.Unauthenticated",
+                "User must be authenticated to start a conversation."));
+        }
         var language = string.IsNullOrWhiteSpace(request.Language) ? "en" : request.Language.Trim().ToLowerInvariant();
 
         var conversation = Conversation.Create(userId, language);

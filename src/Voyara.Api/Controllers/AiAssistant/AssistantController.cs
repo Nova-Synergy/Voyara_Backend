@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Voyara.Application.AiAssistant.Commands.ArchiveConversation;
 using Voyara.Application.AiAssistant.Commands.CreateConversation;
@@ -14,6 +15,7 @@ namespace Voyara.Api.Controllers.AiAssistant;
 /// <summary>
 /// AI Travel Assistant conversation management and chat endpoints powered by local Ollama LLM.
 /// </summary>
+[Authorize]
 [Route("api/v1/[controller]")]
 public sealed class AssistantController : BaseApiController
 {

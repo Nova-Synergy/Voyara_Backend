@@ -34,7 +34,12 @@ public sealed class CreateTripCommandHandler : IRequestHandler<CreateTripCommand
     /// <inheritdoc />
     public async Task<Result<Guid>> Handle(CreateTripCommand request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.UserId ?? Guid.NewGuid();
+        if (_currentUser.UserId is not { } userId)
+        {
+            return Result.Failure<Guid>(Error.Unauthorized(
+                "Identity.Unauthenticated",
+                "User must be authenticated to create a trip."));
+        }
 
         if (request.JourneyId.HasValue)
         {

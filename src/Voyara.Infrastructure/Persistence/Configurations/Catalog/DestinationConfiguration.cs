@@ -4,7 +4,13 @@ using NetTopologySuite.Geometries;
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.ValueObjects;
 
-namespace Voyara.Infrastructure.Persistence.Configurations.Catalog
+namespace Voyara.Infrastructure.Persistence.Configurations.Catalog;
+
+/// <summary>
+/// Mapping for the Destination aggregate: status conversion, soft-delete filter,
+/// SQL Server row-version concurrency and GeoPoint-to-Point conversion.
+/// </summary>
+public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destination>
 {
 
     /// <summary>
@@ -147,11 +153,10 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Catalog
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.Navigation(x => x.Translations)
-                .UsePropertyAccessMode(PropertyAccessMode.Field);
-
-            // Hides soft-deleted destinations from every query.
-            builder.HasQueryFilter(x => !x.IsDeleted);
+        builder.Property(d => d.Status)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .IsRequired();
 
             // Supports filtering destinations by status.
             builder.HasIndex(x => x.Status);
@@ -163,11 +168,13 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Catalog
                 x.Status
             });
 
-            // Supports browsing the destinations of a category.
-            builder.HasIndex(x => x.CategoryId);
+        // Optimistic concurrency via SQL Server rowversion shadow column.
+        builder.Property<byte[]>("RowVersion").IsRowVersion();
 
-            // A spatial index for nearby queries cannot be declared with HasIndex on SQL Server; create it in a
-            // migration (CREATE SPATIAL INDEX) when a nearby search is implemented.
-        }
+        builder.Property(d => d.Location)
+            .HasConversion(
+                geoPoint => new Point(geoPoint.Longitude, geoPoint.Latitude) { SRID = 4326 },
+                point => GeoPoint.Create(point.Y, point.X).Value)
+            .HasColumnType("geometry");
     }
 }
