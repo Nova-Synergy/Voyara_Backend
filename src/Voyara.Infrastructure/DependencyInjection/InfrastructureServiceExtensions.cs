@@ -36,9 +36,10 @@ using Voyara.Domain.Repositories.LocalInfo;
 using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
 using Voyara.Domain.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
-using Voyara.Infrastructure.Persistence.Repositories.Moderation;
-using Voyara.Infrastructure.Persistence.Repositories.Transportation;
-using Voyara.Infrastructure.Persistence.Repositories.Transportation;
+
+using Voyara.Domain.Repositories.Notifications;
+using Voyara.Infrastructure.Persistence.Repositories.Notifications;
+using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
 using Voyara.Infrastructure.Recommendations;
 
@@ -56,6 +57,8 @@ public static class InfrastructureServiceExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<INotificationPreferenceRepository, NotificationPreferenceRepository>();
         services.AddScoped<ILanguageRepository, LanguageRepository>();
         services.AddOptions<DatabaseOptions>().Bind(configuration.GetSection(DatabaseOptions.SectionName));
         services.AddOptions<RedisOptions>().Bind(configuration.GetSection(RedisOptions.SectionName));
