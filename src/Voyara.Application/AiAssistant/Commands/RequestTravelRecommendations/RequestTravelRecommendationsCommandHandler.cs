@@ -191,7 +191,7 @@ public sealed class RequestTravelRecommendationsCommandHandler
             recommendedItems);
     }
 
-    private static bool MatchesFilter(Destination d, Guid? cityId, Guid? categoryId)
+    private static bool MatchesFilter(Destination d, int? cityId, Guid? categoryId)
     {
         if (cityId.HasValue && d.CityId != cityId.Value)
         {

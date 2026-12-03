@@ -117,7 +117,7 @@ namespace Voyara.Domain.Entities.Catalog
         /// <exception cref="ArgumentException">An argument is missing or out of range.</exception>
         public static Destination Create(
             GeoPoint location,
-            Guid cityId,
+            int cityId,
             Guid categoryId,
             int estimatedVisitMinutes,
             string languageCode,
@@ -126,7 +126,7 @@ namespace Voyara.Domain.Entities.Catalog
             string? cultureNotes)
         {
             ArgumentNullException.ThrowIfNull(location);
-            EnsureId(cityId, nameof(cityId));
+            EnsureCityId(cityId);
             EnsureId(categoryId, nameof(categoryId));
             EnsureVisitMinutes(estimatedVisitMinutes);
 
@@ -142,12 +142,6 @@ namespace Voyara.Domain.Entities.Catalog
                 DestinationTranslation.Create(destination, languageCode, name, description, cultureNotes));
             return destination;
         }
-
-        /// <summary>
-        /// Convenience factory method to construct a draft destination from name, description, and location.
-        /// </summary>
-        public static Destination Create(string name, string? description, GeoPoint location)
-            => Create(location, Guid.NewGuid(), Guid.NewGuid(), 60, "en", name, description, null);
 
         // ------------------------------------------------------------------ lifecycle
 
@@ -187,10 +181,10 @@ namespace Voyara.Domain.Entities.Catalog
         }
 
         /// <summary>Places the destination in another city.</summary>
-        public void MoveToCity(Guid cityId)
+        public void MoveToCity(int cityId)
         {
             EnsureEditable();
-            EnsureId(cityId, nameof(cityId));
+            EnsureCityId(cityId);
             CityId = cityId;
         }
 
@@ -422,6 +416,12 @@ namespace Voyara.Domain.Entities.Catalog
         {
             if (Status == DestinationStatus.Archived)
                 throw new InvalidOperationException("An archived destination cannot be modified.");
+        }
+
+        private static void EnsureCityId(int cityId)
+        {
+            if (cityId <= 0)
+                throw new ArgumentException("Identifier is required.", nameof(cityId));
         }
 
         private static void EnsureId(Guid id, string parameterName)

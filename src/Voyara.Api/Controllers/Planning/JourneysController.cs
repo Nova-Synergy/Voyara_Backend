@@ -1,12 +1,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Voyara.Api.Contracts.Offline;
 using Voyara.Api.Contracts.Planning;
+using Voyara.Api.Localization;
 using Voyara.Application.CostEstimation.Commands.GenerateCostEstimate;
 using Voyara.Application.CostEstimation.Queries.ConvertCostBreakdown;
 using Voyara.Application.CostEstimation.Queries.EstimateAccommodationCost;
 using Voyara.Application.CostEstimation.Queries.EstimateActivitiesCost;
 using Voyara.Application.CostEstimation.Queries.EstimateTransportationCost;
 using Voyara.Application.CostEstimation.Queries.GetJourneyCostBreakdown;
+using Voyara.Application.OfflineInformation.Queries.GenerateJourneyOfflinePackage;
 using Voyara.Application.Planning.Commands.AddJourneyItem;
 using Voyara.Application.Planning.Commands.CustomizeJourney;
 using Voyara.Application.Planning.Commands.GenerateJourney;
@@ -202,7 +205,7 @@ public sealed class JourneysController : BaseApiController
     /// Retrieves the comprehensive cost breakdown and itemized estimates for a journey.
     /// </summary>
     /// <param name="id">The unique identifier of the journey.</param>
-    /// <param name="currency">Optional target currency code (defaults to USD).</param>
+    /// <param name="currency">Optional target currency code; a stored estimate keeps its currency when omitted.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpGet("{id:guid}/cost-breakdown")]
     public async Task<IActionResult> GetCostBreakdown(
@@ -223,4 +226,23 @@ public sealed class JourneysController : BaseApiController
         [FromQuery] string targetCurrency,
         CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new ConvertCostBreakdownQuery(id, targetCurrency), cancellationToken));
+
+    /// <summary>
+    /// Generates an offline travel package for the destinations of a journey, including its itinerary.
+    /// </summary>
+    /// <param name="id">The unique identifier of the journey.</param>
+    /// <param name="filter">What to keep; also carries the preferred language.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    [HttpGet("{id:guid}/offline-package")]
+    public async Task<IActionResult> GetOfflinePackage(
+        Guid id,
+        [FromQuery] OfflineFilterRequest filter,
+        CancellationToken cancellationToken)
+    {
+        Response.Headers.Append("Vary", "Accept-Language");
+
+        var query = new GenerateJourneyOfflinePackageQuery(
+            id, Request.GetPreferredLanguages(filter.Lang), filter.ToFilter());
+        return HandleResult(await Sender.Send(query, cancellationToken));
+    }
 }
