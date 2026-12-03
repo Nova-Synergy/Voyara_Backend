@@ -2,10 +2,8 @@ using FluentValidation;
 
 namespace Voyara.Application.Catalog.Commands.CreateDestination;
 
-/// <summary>Validates destination creation requests.</summary>
 public sealed class CreateDestinationCommandValidator : AbstractValidator<CreateDestinationCommand>
 {
-    /// <summary>Creates the validator.</summary>
     public CreateDestinationCommandValidator()
     {
         RuleFor(command => command.CityId)

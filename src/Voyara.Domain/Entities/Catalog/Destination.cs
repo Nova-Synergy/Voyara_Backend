@@ -55,7 +55,7 @@ namespace Voyara.Domain.Entities.Catalog
         /// <summary>
         /// Gets the identifier of the city the destination is located in.
         /// </summary>
-        public int CityId { get; private set; }
+        public Guid CityId { get; private set; }
 
         /// <summary>
         /// Gets the city the destination is located in.
