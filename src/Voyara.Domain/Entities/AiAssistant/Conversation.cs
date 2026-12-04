@@ -1,4 +1,4 @@
-﻿using Voyara.Domain.Entities.Identity;
+using Voyara.Domain.Entities.Identity;
 using Voyara.Domain.Enums;
 using Voyara.Domain.ValueObjects;
 using Voyara.SharedKernel.Entities;
@@ -94,6 +94,11 @@ public sealed class Conversation : AggregateRoot
     /// <returns>The created and added <see cref="Message"/> instance.</returns>
     public Message AddMessage(MessageRole role, string content, int tokensUsed = 0)
     {
+        if (State is ConversationState.Archived or ConversationState.Completed)
+        {
+            throw new InvalidOperationException($"Cannot add messages to a {State} conversation.");
+        }
+
         var message = Message.Create(Id, role, content, tokensUsed);
         _messages.Add(message);
         return message;

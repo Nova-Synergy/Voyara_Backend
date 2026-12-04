@@ -54,7 +54,7 @@ public sealed class RequestTravelRecommendationsCommandHandler
                 Error.NotFound("Conversation.NotFound", $"Conversation '{request.ConversationId}' was not found."));
         }
 
-        if (_currentUser.UserId.HasValue && conversation.UserId != _currentUser.UserId.Value)
+        if (!_currentUser.UserId.HasValue || conversation.UserId != _currentUser.UserId.Value)
         {
             return Result.Failure<ConversationalRecommendationResponse>(
                 Error.Unauthorized("Conversation.Forbidden", "You do not have permission to access this conversation."));
@@ -191,7 +191,7 @@ public sealed class RequestTravelRecommendationsCommandHandler
             recommendedItems);
     }
 
-    private static bool MatchesFilter(Destination d, Guid? cityId, Guid? categoryId)
+    private static bool MatchesFilter(Destination d, int? cityId, Guid? categoryId)
     {
         if (cityId.HasValue && d.CityId != cityId.Value)
         {

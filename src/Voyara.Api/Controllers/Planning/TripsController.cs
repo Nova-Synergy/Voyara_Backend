@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Contracts.Planning;
 using Voyara.Application.Trips.Commands.CreateTrip;
@@ -15,6 +16,7 @@ namespace Voyara.Api.Controllers.Planning;
 /// <summary>
 /// Tourist trip management endpoints.
 /// </summary>
+[Authorize]
 [Route("api/v1/[controller]")]
 public sealed class TripsController : BaseApiController
 {
@@ -38,6 +40,7 @@ public sealed class TripsController : BaseApiController
     /// </summary>
     /// <param name="id">The unique identifier of the trip.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    [AllowAnonymous]
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new GetTripByIdQuery(id), cancellationToken));
@@ -121,6 +124,7 @@ public sealed class TripsController : BaseApiController
     /// </summary>
     /// <param name="token">The secure random share token.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    [AllowAnonymous]
     [HttpGet("shared/{token}")]
     public async Task<IActionResult> GetSharedTrip(string token, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new GetSharedTripByTokenQuery(token), cancellationToken));

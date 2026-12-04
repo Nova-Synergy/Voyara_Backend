@@ -9,11 +9,6 @@ namespace Voyara.Domain.Entities.Geography
     public sealed class City : AuditableEntity
     {
         /// <summary>
-        /// Gets the database-generated identifier (hides the Guid Id of the base class).
-        /// </summary>
-        public new int Id { get; private set; }
-
-        /// <summary>
         /// Gets the latitude of the city center in degrees.
         /// </summary>
         public double Latitude { get; private set; }

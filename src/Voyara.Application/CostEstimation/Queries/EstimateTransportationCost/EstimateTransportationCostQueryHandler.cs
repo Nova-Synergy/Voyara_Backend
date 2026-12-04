@@ -1,5 +1,6 @@
 using MediatR;
 using Voyara.Application.CostEstimation.Services;
+using Voyara.Application.Currency;
 using Voyara.Application.DTOs;
 using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.SharedKernel.Results;
@@ -39,7 +40,7 @@ public sealed class EstimateTransportationCostQueryHandler
                 $"Journey '{request.JourneyId}' was not found."));
         }
 
-        var currency = string.IsNullOrWhiteSpace(request.Currency) ? "USD" : request.Currency;
+        var currency = string.IsNullOrWhiteSpace(request.Currency) ? CurrencyCodes.Default : request.Currency;
         var estimate = await _transportationCostEstimator.EstimateAsync(journey, currency, cancellationToken);
 
         return estimate;
