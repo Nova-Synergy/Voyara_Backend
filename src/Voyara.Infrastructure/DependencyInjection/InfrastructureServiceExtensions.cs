@@ -92,6 +92,8 @@ public static class InfrastructureServiceExtensions
 
         services.AddScoped<IOutboxProcessor, OutboxProcessor>();
         services.AddScoped<ILocalRuleRepository, LocalRuleRepository>();
+        services.AddScoped<Voyara.Application.CultureRules.ILocalRuleReader, LocalRuleReader>();
+        services.AddScoped<Voyara.Application.CultureRules.IRuleScopeLookup, RuleScopeLookup>();
 
         services.AddScoped<ICityTransportRepository, CityTransportRepository>();
         services.AddScoped<ITransportTypeRepository, TransportTypeRepository>();
