@@ -93,6 +93,11 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IOutboxProcessor, OutboxProcessor>();
         services.AddScoped<ILocalRuleRepository, LocalRuleRepository>();
 
+        services.AddScoped<Voyara.Application.SafetyEmergency.ISafetyGuideRepository, Voyara.Infrastructure.Persistence.Repositories.SafetyEmergency.SafetyGuideRepository>();
+        services.AddScoped<Voyara.Application.SafetyEmergency.IEmbassyContactRepository, Voyara.Infrastructure.Persistence.Repositories.SafetyEmergency.EmbassyContactRepository>();
+        services.AddScoped<Voyara.Application.SafetyEmergency.IEmergencyContactRepository, Voyara.Infrastructure.Persistence.Repositories.SafetyEmergency.EmergencyContactRepository>();
+        services.AddScoped<Voyara.Application.SafetyEmergency.ISafetyScopeLookup, Voyara.Infrastructure.Persistence.Repositories.SafetyEmergency.SafetyScopeLookup>();
+
         services.AddScoped<ICityTransportRepository, CityTransportRepository>();
         services.AddScoped<ITransportTypeRepository, TransportTypeRepository>();
         services.AddScoped<IJourneyRepository, JourneyRepository>();

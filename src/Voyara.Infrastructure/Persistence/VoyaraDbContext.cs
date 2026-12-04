@@ -9,6 +9,7 @@ using Voyara.Domain.Entities.Moderation;
 
 using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Entities.Localization;
+using Voyara.Domain.Entities.LocalInfo;
 
 /// <summary>EF Core context for the platform; module configurations are applied from this assembly.</summary>
 public sealed class VoyaraDbContext : DbContext
@@ -52,6 +53,15 @@ public sealed class VoyaraDbContext : DbContext
 
     /// <summary>Cultural, legal and behavioral rule aggregates.</summary>
     public DbSet<LocalRule> LocalRules => Set<LocalRule>();
+
+    /// <summary>Safety guides (ordered steps).</summary>
+    public DbSet<SafetyGuide> SafetyGuides => Set<SafetyGuide>();
+
+    /// <summary>Embassy and consulate contacts.</summary>
+    public DbSet<EmbassyContact> EmbassyContacts => Set<EmbassyContact>();
+
+    /// <summary>Emergency numbers of a country, a city or a destination.</summary>
+    public DbSet<EmergencyContact> EmergencyContacts => Set<EmergencyContact>();
 
     /// <summary>Moderation reports filed by users.</summary>
     public DbSet<Report> Reports => Set<Report>();
