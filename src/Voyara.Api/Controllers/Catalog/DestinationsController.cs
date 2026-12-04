@@ -6,6 +6,9 @@ using Voyara.Api.Localization;
 using Voyara.Application.Catalog.Commands.CreateDestination;
 using Voyara.Application.Catalog.Queries.GetDestinationById;
 using Voyara.Application.Catalog.Queries.SearchDestinations;
+using Voyara.Application.Catalog.Queries.GetDestinationImages;
+using Voyara.Application.Catalog.Queries.GetDestinationRelatedInformation;
+using Voyara.Application.Community.Queries.GetDestinationReviews;
 
 namespace Voyara.Api.Controllers.Catalog;
 
@@ -36,10 +39,6 @@ public sealed class DestinationsController : BaseApiController
                 request.PageSize),
             cancellationToken));
 
-        var query = new SearchDestinationsQuery(searchTerm, page, pageSize, Request.GetPreferredLanguages(lang));
-        return HandleResult(await Sender.Send(query, cancellationToken));
-    }
-
     /// <summary>Gets a single destination by identifier, localized for the caller.</summary>
     /// <param name="id">Identifier of the destination.</param>
     /// <param name="lang">Preferred language; takes priority over the Accept-Language header.</param>
@@ -60,6 +59,38 @@ public sealed class DestinationsController : BaseApiController
 
         return HandleResult(result);
     }
+
+    /// <summary>Gets category, geography, opening hours, exceptions and ticket prices for a destination.</summary>
+    [HttpGet("{id:guid}/related-information")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetRelatedInformation(
+        Guid id,
+        CancellationToken cancellationToken)
+        => HandleResult(await Sender.Send(
+            new GetDestinationRelatedInformationQuery(id),
+            cancellationToken));
+
+    /// <summary>Gets the ordered image gallery of a destination.</summary>
+    [HttpGet("{id:guid}/images")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetImages(
+        Guid id,
+        CancellationToken cancellationToken)
+        => HandleResult(await Sender.Send(
+            new GetDestinationImagesQuery(id),
+            cancellationToken));
+
+    /// <summary>Gets approved, paginated reviews for a destination.</summary>
+    [HttpGet("{id:guid}/reviews")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetReviews(
+        Guid id,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+        => HandleResult(await Sender.Send(
+            new GetDestinationReviewsQuery(id, page, pageSize),
+            cancellationToken));
 
     /// <summary>Creates a new destination in Draft status.</summary>
     [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
