@@ -10,6 +10,8 @@ using Voyara.Application.Administration.Users;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.Culture_Rules;
 using Voyara.Domain.Repositories.LocalInfo;
+using Voyara.Domain.Repositories.Community;
+using Voyara.Infrastructure.Persistence.Repositories.Community;
 using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
 using Voyara.Infrastructure.Ai;
 using Voyara.Infrastructure.Caching;
@@ -48,6 +50,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<INotificationPreferenceRepository, NotificationPreferenceRepository>();
         services.AddScoped<ILanguageRepository, LanguageRepository>();
+        services.AddScoped<IFavoriteRepository, FavoriteRepository>();
         services.AddOptions<DatabaseOptions>().Bind(configuration.GetSection(DatabaseOptions.SectionName));
         services.AddOptions<RedisOptions>().Bind(configuration.GetSection(RedisOptions.SectionName));
         services.AddOptions<FileStorageOptions>().Bind(configuration.GetSection(FileStorageOptions.SectionName));
