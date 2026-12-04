@@ -134,7 +134,7 @@ public sealed class PlaceSuggestionConfiguration
                 point => GeoPoint.Create(
                     point.Y,
                     point.X).Value)
-            .HasColumnType("geometry(Point,4326)")
+            .HasColumnType("geography")
             .IsRequired();
 
         builder.HasIndex(suggestion => suggestion.UserId);
