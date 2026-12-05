@@ -22,9 +22,9 @@ public sealed class CitiesController : BaseApiController
         => HandleResult(await Sender.Send(
             new GetCitiesQuery(countryId, isActive), cancellationToken));
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(
-        int id,
+        Guid id,
         CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(
             new GetCityByIdQuery(id), cancellationToken));
@@ -35,9 +35,9 @@ public sealed class CitiesController : BaseApiController
         CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(command, cancellationToken));
 
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(
-        int id,
+        Guid id,
         UpdateCityCommand command,
         CancellationToken cancellationToken)
     {
@@ -47,15 +47,15 @@ public sealed class CitiesController : BaseApiController
         return HandleResult(await Sender.Send(command, cancellationToken));
     }
 
-    [HttpPatch("{id:int}/activate")]
+    [HttpPatch("{id:guid}/activate")]
     public async Task<IActionResult> Activate(
-        int id, CancellationToken cancellationToken)
+        Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(
             new ActivateCityCommand(id), cancellationToken));
 
-    [HttpPatch("{id:int}/deactivate")]
+    [HttpPatch("{id:guid}/deactivate")]
     public async Task<IActionResult> Deactivate(
-        int id, CancellationToken cancellationToken)
+        Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(
             new DeactivateCityCommand(id), cancellationToken));
 }

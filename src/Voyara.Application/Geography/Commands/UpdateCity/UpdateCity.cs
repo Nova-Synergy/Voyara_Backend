@@ -5,6 +5,6 @@ namespace Voyara.Application.Geography.Commands.UpdateCity;
 
 [AuthorizeRequest(Roles.Admin)]
 public sealed record UpdateCityCommand(
-    int Id,
+    Guid Id,
     double Latitude,
     double Longitude) : ICommand;

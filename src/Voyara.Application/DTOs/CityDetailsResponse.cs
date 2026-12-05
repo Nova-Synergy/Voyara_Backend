@@ -1,7 +1,7 @@
 ﻿namespace Voyara.Application.DTOs;
 
 public sealed record CityDetailsResponse(
-    int Id,
+    Guid Id,
     int CountryId,
     string CountryIsoCode,
     double Latitude,

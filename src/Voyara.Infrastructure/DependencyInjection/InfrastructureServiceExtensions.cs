@@ -8,7 +8,9 @@ using StackExchange.Redis;
 using Voyara.Application.Abstractions;
 using Voyara.Application.Administration.Users;
 using Voyara.Domain.Repositories.Catalog;
+using Voyara.Domain.Repositories.Community;
 using Voyara.Domain.Repositories.Culture_Rules;
+using Voyara.Domain.Repositories.Geography;
 using Voyara.Domain.Repositories.LocalInfo;
 using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
 using Voyara.Infrastructure.Ai;
@@ -23,7 +25,9 @@ using Voyara.Infrastructure.Persistence.Interceptors;
 using Voyara.Infrastructure.Persistence.Outbox;
 using Voyara.Infrastructure.Persistence.Repositories.Administration;
 using Voyara.Infrastructure.Persistence.Repositories.Catalog;
+using Voyara.Infrastructure.Persistence.Repositories.Community;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
+using Voyara.Infrastructure.Persistence.Repositories.Geography;
 using Voyara.Infrastructure.Persistence.Repositories.Identity;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
@@ -76,6 +80,7 @@ public static class InfrastructureServiceExtensions
 
         // Catalog repositories
         services.AddScoped<IDestinationRepository, DestinationRepository>();
+        services.AddScoped<IPlaceSuggestionRepository, PlaceSuggestionRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICityRepository, CityRepository>();
 

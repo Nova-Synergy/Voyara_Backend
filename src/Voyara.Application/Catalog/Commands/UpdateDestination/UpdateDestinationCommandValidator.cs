@@ -7,7 +7,7 @@ public sealed class UpdateDestinationCommandValidator : AbstractValidator<Update
     public UpdateDestinationCommandValidator()
     {
         RuleFor(x => x.Id).NotEmpty();
-        RuleFor(x => x.CityId).GreaterThan(0);
+        RuleFor(x => x.CityId).NotEmpty();
         RuleFor(x => x.CategoryId).NotEmpty();
         RuleFor(x => x.EstimatedVisitMinutes).InclusiveBetween(1, 1440);
         RuleFor(x => x.Latitude).InclusiveBetween(-90, 90);

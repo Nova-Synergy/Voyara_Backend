@@ -36,7 +36,7 @@ public sealed class JourneyItem : BaseEntity
     /// Gets the identifier of the city where this stop occurs, if applicable.
     /// </summary>
     /// <value>The optional foreign key pointing to the <see cref="City"/>.</value>
-    public int? CityId { get; private set; }
+    public Guid? CityId { get; private set; }
 
     /// <summary>
     /// Gets the navigation reference to the city.
@@ -81,7 +81,7 @@ public sealed class JourneyItem : BaseEntity
     private JourneyItem(
         Guid journeyDayId,
         Guid destinationId,
-        int? cityId,
+        Guid? cityId,
         int sortOrder,
         TimeSpan? startTime,
         TimeSpan? endTime,
@@ -111,7 +111,7 @@ public sealed class JourneyItem : BaseEntity
     public static JourneyItem Create(
         Guid journeyDayId,
         Guid destinationId,
-        int? cityId,
+        Guid? cityId,
         int sortOrder,
         TimeSpan? startTime = null,
         TimeSpan? endTime = null,
