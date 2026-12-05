@@ -120,7 +120,7 @@ public sealed class Review : AggregateRoot
     }
 
     /// <summary>Approves a pending review or clears a report on an approved review.</summary>
-    public Result Approve(Guid adminId, int rating)
+    public Result Approve(Guid adminId)
     {
         if (adminId == Guid.Empty)
             return Result.Failure(ReviewErrors.AdminRequired);
@@ -175,13 +175,13 @@ public sealed class Review : AggregateRoot
         Status = ReviewStatus.Reported;
 
         RaiseDomainEvent(new ReviewReportedDomainEvent(
-            Guid.NewGuid(), DateTimeOffset.UtcNow, Id, reporterId));
+            Guid.NewGuid(), DateTimeOffset.UtcNow, Id, reporterId, DestinationId));
 
         return Result.Success();
     }
 
     /// <summary>Hides an approved or reported review from public view.</summary>
-    public Result Hide(Guid adminId, int rating)
+    public Result Hide(Guid adminId)
     {
         if (adminId == Guid.Empty)
             return Result.Failure(ReviewErrors.AdminRequired);
