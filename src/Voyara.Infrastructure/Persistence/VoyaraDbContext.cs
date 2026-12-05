@@ -3,14 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Entities.Community;
 using Voyara.Domain.Entities.Culture_Rules;
-using Voyara.Domain.Entities.Identity;
-using Voyara.Domain.Entities.LocalInfo;
-using Voyara.Domain.Entities.Transportation;
-using Voyara.Infrastructure.Persistence.Outbox;
-namespace Voyara.Infrastructure.Persistence;
 using Voyara.Domain.Entities.Geography;
+using Voyara.Domain.Entities.Identity;
 using Voyara.Domain.Entities.Localization;
+using Voyara.Domain.Entities.LocalInfo;
 using Voyara.Domain.Entities.Moderation;
+using Voyara.Domain.Entities.Transportation;
 using Voyara.Domain.Entities.TripAndJourney;
 
 using Voyara.Infrastructure.Persistence.Outbox;
@@ -93,15 +91,6 @@ public sealed class VoyaraDbContext : DbContext
 
     /// <summary>Append-only moderation audit records.</summary>
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
-
-    /// <summary>Tourist reviews of destinations (aggregate root: photos).</summary>
-    public DbSet<Review> Reviews => Set<Review>();
-
-    /// <summary>Destinations saved by users.</summary>
-    public DbSet<Favorite> Favorites => Set<Favorite>();
-
-    /// <summary>Places suggested by users (aggregate root: photos).</summary>
-    public DbSet<PlaceSuggestion> PlaceSuggestions => Set<PlaceSuggestion>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
