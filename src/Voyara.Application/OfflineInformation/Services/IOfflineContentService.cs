@@ -23,7 +23,7 @@ public sealed record OfflineItineraryDayPlan(int DayNumber, DateOnly? Date, IRea
 public sealed record GeneralOfflineContent(
     IReadOnlyList<SafetyGuideResponse> SafetyGuides,
     IReadOnlyList<EmbassyContactResponse> EmbassyContacts,
-    IReadOnlyList<AwarenessArticleResponse> AwarenessArticles);
+    IReadOnlyList<OfflineAwarenessArticleResponse> AwarenessArticles);
 
 /// <summary>Assembles offline content; the single place where filters and languages are applied.</summary>
 public interface IOfflineContentService

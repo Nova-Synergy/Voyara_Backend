@@ -7,4 +7,4 @@ namespace Voyara.Application.Geography.Commands.CreateCity;
 public sealed record CreateCityCommand(
     int CountryId,
     double Latitude,
-    double Longitude) : ICommand<int>;
+    double Longitude) : ICommand<Guid>;

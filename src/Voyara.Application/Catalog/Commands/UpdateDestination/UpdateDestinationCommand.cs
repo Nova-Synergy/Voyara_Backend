@@ -6,7 +6,7 @@ namespace Voyara.Application.Catalog.Commands.UpdateDestination;
 [AuthorizeRequest(Roles.Admin)]
 public sealed record UpdateDestinationCommand(
     Guid Id,
-    int CityId,
+    Guid CityId,
     Guid CategoryId,
     int EstimatedVisitMinutes,
     double Latitude,

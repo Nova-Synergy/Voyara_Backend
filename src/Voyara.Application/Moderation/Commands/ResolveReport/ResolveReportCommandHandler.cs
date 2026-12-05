@@ -1,4 +1,3 @@
-﻿
 using MediatR;
 using Voyara.Application.Abstractions;
 using Voyara.Domain.Repositories.Moderation;
@@ -7,12 +6,14 @@ using Voyara.SharedKernel.Results;
 namespace Voyara.Application.Moderation.Commands.ResolveReport;
 
 /// <summary>
-/// Handles recording the moderation action taken against a reported target.
+/// Handles taking a moderation action on a report that is under investigation: the action is applied to the
+/// reported item and recorded on the report, both in the same unit of work.
 /// </summary>
 public sealed class ResolveReportCommandHandler
     : IRequestHandler<ResolveReportCommand, Result>
 {
     private readonly IReportRepository _reportRepository;
+    private readonly IReportTargetGateway _targets;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUser _currentUser;
 
@@ -21,24 +22,29 @@ public sealed class ResolveReportCommandHandler
     /// <see cref="ResolveReportCommandHandler"/> class.
     /// </summary>
     /// <param name="reportRepository">The repository used to retrieve reports.</param>
+    /// <param name="targets">Applies the moderation action to the reported item.</param>
     /// <param name="unitOfWork">The unit of work used to save changes.</param>
     /// <param name="currentUser">The service providing the current user's identity.</param>
     public ResolveReportCommandHandler(
         IReportRepository reportRepository,
+        IReportTargetGateway targets,
         IUnitOfWork unitOfWork,
         ICurrentUser currentUser)
     {
         _reportRepository = reportRepository;
+        _targets = targets;
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
     }
 
     /// <summary>
-    /// Records the requested moderation action after retrieving the report.
+    /// Moves the report to <c>ActionTaken</c> and applies the action to the reported item.
+    /// The report transition is checked first, so an action is never applied for a report that is not
+    /// under investigation. When the action cannot be applied nothing is saved.
     /// </summary>
     /// <param name="request">The command containing the report identifier and action.</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    /// <returns>A success result or a failure describing why the operation could not be completed.</returns>
+    /// <returns>A successful result, or the reason the action could not be taken.</returns>
     public async Task<Result> Handle(
         ResolveReportCommand request,
         CancellationToken cancellationToken)
@@ -68,6 +74,18 @@ public sealed class ResolveReportCommandHandler
         if (result.IsFailure)
         {
             return Result.Failure(result.Error);
+        }
+
+        var applied = await _targets.ApplyActionAsync(
+            report.TargetType,
+            report.TargetId,
+            request.Action,
+            adminId,
+            cancellationToken);
+
+        if (applied.IsFailure)
+        {
+            return applied;
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);

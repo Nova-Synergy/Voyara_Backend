@@ -71,7 +71,7 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Administration
             CancellationToken cancellationToken = default)
             => CountByAsync(_context.Destinations, d => d.Category.Code, cancellationToken);
 
-        public Task<IReadOnlyDictionary<int, int>> GetDestinationsByCityAsync(
+        public Task<IReadOnlyDictionary<Guid, int>> GetDestinationsByCityAsync(
             CancellationToken cancellationToken = default)
             => CountByAsync(_context.Destinations, d => d.CityId, cancellationToken);
 
