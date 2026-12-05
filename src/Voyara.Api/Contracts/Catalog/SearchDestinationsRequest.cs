@@ -15,7 +15,7 @@ public sealed record SearchDestinationsRequest
     public int? CountryId { get; init; }
 
     /// <summary>Only destinations in this city.</summary>
-    public int? CityId { get; init; }
+    public Guid? CityId { get; init; }
 
     /// <summary>Only destinations of this category.</summary>
     public Guid? CategoryId { get; init; }

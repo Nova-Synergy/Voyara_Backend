@@ -30,6 +30,27 @@ namespace Voyara.Domain.Repositories.Catalog
             int take,
             CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Gets a read-only page of destinations that match the public catalog search criteria
+        /// (text, status, location, category, rating, price) in the requested order.
+        /// </summary>
+        /// <param name="criteria">Filters and ordering.</param>
+        /// <param name="skip">Number of destinations to skip.</param>
+        /// <param name="take">Maximum number of destinations to return.</param>
+        /// <param name="cancellationToken">Token that cancels the operation.</param>
+        Task<IReadOnlyList<Destination>> SearchAsync(
+            Repositories.Catalog.DestinationSearchCriteria criteria,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Counts the destinations matched by the same criteria as the criteria-based search.</summary>
+        /// <param name="criteria">Filters.</param>
+        /// <param name="cancellationToken">Token that cancels the operation.</param>
+        Task<int> CountAsync(
+            Repositories.Catalog.DestinationSearchCriteria criteria,
+            CancellationToken cancellationToken = default);
+
         /// <summary>Counts the destinations matched by the same filters as <see cref="SearchAsync"/>.</summary>
         /// <param name="searchTerm">Text to look for; <see langword="null"/> or blank matches everything.</param>
         /// <param name="status">Lifecycle status to keep; <see langword="null"/> keeps every status.</param>

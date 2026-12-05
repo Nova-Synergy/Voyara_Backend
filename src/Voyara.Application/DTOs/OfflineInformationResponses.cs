@@ -149,7 +149,7 @@ public sealed record EmbassyContactResponse(
 /// <param name="Topic">Article topic.</param>
 /// <param name="Source">Where the article comes from.</param>
 /// <param name="LastReviewedAt">When the article was last reviewed.</param>
-public sealed record AwarenessArticleResponse(
+public sealed record OfflineAwarenessArticleResponse(
     Guid Id,
     string Title,
     string Body,
@@ -168,7 +168,7 @@ public sealed record OfflineInformationResponse(
     IReadOnlyList<string> Sections,
     IReadOnlyList<SafetyGuideResponse> SafetyGuides,
     IReadOnlyList<EmbassyContactResponse> EmbassyContacts,
-    IReadOnlyList<AwarenessArticleResponse> AwarenessArticles);
+    IReadOnlyList<OfflineAwarenessArticleResponse> AwarenessArticles);
 
 /// <summary>A stop in the itinerary of a package.</summary>
 /// <param name="DestinationId">Destination identifier.</param>
@@ -221,5 +221,5 @@ public sealed record OfflinePackageResponse(
     IReadOnlyList<DestinationOfflineDataResponse> Destinations,
     IReadOnlyList<SafetyGuideResponse> SafetyGuides,
     IReadOnlyList<EmbassyContactResponse> EmbassyContacts,
-    IReadOnlyList<AwarenessArticleResponse> AwarenessArticles,
+    IReadOnlyList<OfflineAwarenessArticleResponse> AwarenessArticles,
     IReadOnlyList<OfflineItineraryDayResponse>? Itinerary);

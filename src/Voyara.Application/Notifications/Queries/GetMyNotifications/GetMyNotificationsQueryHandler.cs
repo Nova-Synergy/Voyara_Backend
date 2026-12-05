@@ -49,7 +49,7 @@ public sealed class GetMyNotificationsQueryHandler
                 n.Channel,
                 n.IsRead,
                 n.Payload?.ToString(),
-                n.CreatedAt))
+                n.CreatedAt.GetValueOrDefault()))
             .ToList();
 
         return new PagedResult<NotificationResponse>(

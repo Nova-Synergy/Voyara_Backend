@@ -109,11 +109,11 @@ public sealed class OfflineContentService : IOfflineContentService
                 .ToList();
         }
 
-        IReadOnlyList<AwarenessArticleResponse> articles = [];
+        IReadOnlyList<OfflineAwarenessArticleResponse> articles = [];
         if (filter.Includes(OfflineSections.AwarenessArticles))
         {
             articles = (await _articles.ListPublishedAsync(filter.ArticleTopic, cancellationToken))
-                .Select(a => new AwarenessArticleResponse(a.Id, a.Title, a.Body, a.Topic, a.Source, a.LastReviewedAt))
+                .Select(a => new OfflineAwarenessArticleResponse(a.Id, a.Title, a.Body, a.Topic, a.Source, a.LastReviewedAt))
                 .ToList();
         }
 
@@ -267,7 +267,7 @@ public sealed class OfflineContentService : IOfflineContentService
             destination.Location.Latitude,
             destination.Location.Longitude,
             destination.Category.Code,
-            destination.City?.Country?.IsCode,
+            destination.City?.Country?.IsoCode,
             destination.EstimatedVisitMinutes,
             destination.AverageRating,
             destination.ReviewCount,

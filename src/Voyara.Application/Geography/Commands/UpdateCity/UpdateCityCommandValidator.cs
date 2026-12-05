@@ -6,7 +6,7 @@ public sealed class UpdateCityCommandValidator : AbstractValidator<UpdateCityCom
 {
     public UpdateCityCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
 
         RuleFor(x => x.Latitude)
             .InclusiveBetween(-90, 90)

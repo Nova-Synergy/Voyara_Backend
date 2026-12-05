@@ -4,4 +4,4 @@ using Voyara.Application.Abstractions.Messaging;
 namespace Voyara.Application.Geography.Commands.DeactivateCity;
 
 [AuthorizeRequest(Roles.Admin)]
-public sealed record DeactivateCityCommand(int Id) : ICommand;
+public sealed record DeactivateCityCommand(Guid Id) : ICommand;

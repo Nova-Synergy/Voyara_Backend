@@ -40,7 +40,7 @@ public sealed class GetAwarenessArticlesQueryHandler
                 article.Source,
                 article.Status,
                 article.LastReviewedAt,
-                article.CreatedAt,
+                article.CreatedAt.GetValueOrDefault(),
                 article.UpdatedAt))
             .ToList();
 

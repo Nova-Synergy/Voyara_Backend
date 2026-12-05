@@ -37,7 +37,7 @@ public sealed class GetAwarenessArticleByIdQueryHandler
             article.Source,
             article.Status,
             article.LastReviewedAt,
-            article.CreatedAt,
+            article.CreatedAt.GetValueOrDefault(),
             article.UpdatedAt);
     }
 }

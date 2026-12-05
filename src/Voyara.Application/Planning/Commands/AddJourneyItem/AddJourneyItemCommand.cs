@@ -9,7 +9,7 @@ public sealed record AddJourneyItemCommand(
     Guid JourneyId,
     int DayNumber,
     Guid DestinationId,
-    int? CityId,
+    Guid? CityId,
     TimeSpan? StartTime,
     TimeSpan? EndTime,
     string? Transport) : ICommand<Guid>;

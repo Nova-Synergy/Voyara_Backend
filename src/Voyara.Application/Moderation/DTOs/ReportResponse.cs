@@ -1,4 +1,3 @@
-﻿
 using Voyara.Domain.Entities.Moderation;
 using Voyara.Domain.Enums;
 
@@ -17,6 +16,12 @@ namespace Voyara.Application.Moderation.DTOs;
 /// <param name="ActionTaken">The moderation action taken, if any.</param>
 /// <param name="ResolvedBy">The identifier of the admin who resolved the report, if resolved.</param>
 /// <param name="IsResolved">Whether the report has reached its final state.</param>
+/// <param name="CreatedAt">When the report was filed.</param>
+/// <param name="UpdatedAt">When the report last changed (workflow step), if it ever did.</param>
+/// <param name="AvailableActions">
+/// The moderation actions an admin can take on the report right now: the actions that fit the reported
+/// item, and only while the report is under investigation.
+/// </param>
 public sealed record ReportResponse(
     Guid Id,
     Guid ReporterId,
@@ -27,15 +32,18 @@ public sealed record ReportResponse(
     ReportStatus Status,
     ModerationAction? ActionTaken,
     Guid? ResolvedBy,
-    bool IsResolved)
+    bool IsResolved,
+    DateTimeOffset? CreatedAt,
+    DateTimeOffset? UpdatedAt,
+    IReadOnlyList<ModerationAction> AvailableActions)
 {
-    /// <summary>
-    /// Creates a response DTO from a moderation report aggregate.
-    /// </summary>
-    /// <param name="report">The report to convert.</param>
-    /// <returns>A response containing the report's current data.</returns>
+    /// <summary>Maps a report aggregate to its response.</summary>
     public static ReportResponse FromEntity(Report report)
     {
+        var availableActions = report.Status == ReportStatus.Investigation
+            ? Enum.GetValues<ModerationAction>().Where(report.Target.Allows).ToList()
+            : new List<ModerationAction>();
+
         return new ReportResponse(
             report.Id,
             report.ReporterId,
@@ -46,6 +54,9 @@ public sealed record ReportResponse(
             report.Status,
             report.ActionTaken,
             report.ResolvedBy,
-            report.IsResolved);
+            report.IsResolved,
+            report.CreatedAt,
+            report.UpdatedAt,
+            availableActions);
     }
 }

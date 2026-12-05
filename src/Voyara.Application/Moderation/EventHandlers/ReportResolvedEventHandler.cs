@@ -46,7 +46,7 @@ public sealed class ReportResolvedEventHandler
         {
             domainEvent.EventId,
             domainEvent.ReporterId,
-            domainEvent.TargetType,
+            TargetType = domainEvent.TargetType.ToString(),
             domainEvent.TargetId,
             ActionTaken = domainEvent.ActionTaken?.ToString()
         });

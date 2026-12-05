@@ -48,7 +48,7 @@ public sealed class SearchDestinationsQueryValidator : AbstractValidator<SearchD
             .When(query => query.CountryId.HasValue);
 
         RuleFor(query => query.CityId)
-            .GreaterThan(0)
+            .NotEqual(Guid.Empty)
             .When(query => query.CityId.HasValue);
 
         RuleFor(query => query.CategoryId)

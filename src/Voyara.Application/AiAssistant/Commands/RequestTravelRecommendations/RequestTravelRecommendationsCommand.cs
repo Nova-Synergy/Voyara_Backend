@@ -14,6 +14,6 @@ namespace Voyara.Application.AiAssistant.Commands.RequestTravelRecommendations;
 public sealed record RequestTravelRecommendationsCommand(
     Guid ConversationId,
     string? Prompt = null,
-    int? CityId = null,
+    Guid? CityId = null,
     Guid? CategoryId = null,
     int Limit = 3) : ICommand<ConversationalRecommendationResponse>;

@@ -19,48 +19,76 @@ public sealed class DestinationRepository : IDestinationRepository
 
     /// <inheritdoc />
     public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-        => _context.Destinations
-            .Include(d => d.Translations)
+        => WithAggregate(_context.Destinations)
             .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Destination>> SearchAsync(
+    public Task<IReadOnlyList<Destination>> SearchAsync(
         string? searchTerm,
         DestinationStatus? status,
         int skip,
         int take,
         CancellationToken cancellationToken = default)
-        => await WithAggregate(Filter(searchTerm, status))
+        => SearchAsync(new DestinationSearchCriteria { Text = searchTerm, Status = status }, skip, take, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Destination>> SearchAsync(
+        DestinationSearchCriteria criteria,
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(criteria);
+
+        var filtered = Filter(criteria);
+
+        return await WithAggregate(DestinationSearchOrdering.Apply(filtered, criteria))
             .AsNoTracking()
-            .OrderByDescending(d => d.PopularityScore)
-            .ThenByDescending(d => d.AverageRating)
-            .ThenBy(d => d.Id)
-            .Skip(skip)
-            .Take(take)
+            .Skip(Math.Max(0, skip))
+            .Take(Math.Max(1, take))
             .ToListAsync(cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<int> CountAsync(
         string? searchTerm,
         DestinationStatus? status,
         CancellationToken cancellationToken = default)
-        => Filter(searchTerm, status).CountAsync(cancellationToken);
+        => CountAsync(new DestinationSearchCriteria { Text = searchTerm, Status = status }, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<int> CountAsync(DestinationSearchCriteria criteria, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(criteria);
+        return Filter(criteria).CountAsync(cancellationToken);
+    }
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Destination>> GetByIdsAsync(
         IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default)
     {
-        var query = _context.Destinations
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        return await WithAggregate(_context.Destinations)
             .AsNoTracking()
-            .Include(d => d.Translations)
-            .AsQueryable();
+            .Include(d => d.City)
+                .ThenInclude(c => c.Country)
+            .Where(d => ids.Contains(d.Id))
+            .ToListAsync(cancellationToken);
+    }
 
     /// <inheritdoc />
     public void Add(Destination destination) => _context.Destinations.Add(destination);
 
-    private IQueryable<Destination> Filter(string? searchTerm, DestinationStatus? status)
+    /// <summary>Applies every filter of the criteria; sorting and paging are applied by the callers.</summary>
+    private IQueryable<Destination> Filter(DestinationSearchCriteria criteria)
     {
+        IQueryable<Destination> query = _context.Destinations.AsNoTracking();
+
         if (criteria.Status is { } status)
         {
             query = query.Where(destination => destination.Status == status);
@@ -79,17 +107,11 @@ public sealed class DestinationRepository : IDestinationRepository
         var text = criteria.Text?.Trim();
         if (!string.IsNullOrEmpty(text))
         {
-            var term = searchTerm.Trim().ToLowerInvariant();
-            query = query.Where(d => d.Translations.Any(t =>
-                t.Name.ToLower().Contains(term)
-                || (t.Description != null && t.Description.ToLower().Contains(term))));
+            var term = text.ToLowerInvariant();
+            query = query.Where(destination => destination.Translations.Any(translation =>
+                translation.Name.ToLower().Contains(term)
+                || (translation.Description != null && translation.Description.ToLower().Contains(term))));
         }
-
-        var results = await query
-            .OrderBy(d => d.Translations.Select(t => t.Name).FirstOrDefault())
-            .Skip(Math.Max(0, skip))
-            .Take(Math.Max(1, take))
-            .ToListAsync(cancellationToken);
 
         // Location and category filters combine with AND (a city outside the requested country yields no results).
         if (criteria.CountryId is { } countryId)
@@ -97,20 +119,25 @@ public sealed class DestinationRepository : IDestinationRepository
             query = query.Where(destination => destination.City.CountryId == countryId);
         }
 
-        if (status is not null)
-            query = query.Where(d => d.Status == status);
+        if (criteria.CityId is { } cityId)
+        {
+            query = query.Where(destination => destination.CityId == cityId);
+        }
 
-        if (!string.IsNullOrWhiteSpace(searchTerm))
+        if (criteria.CategoryId is { } categoryId)
+        {
+            query = query.Where(destination => destination.CategoryId == categoryId);
+        }
+
+        if (criteria.MinRating is { } minRating)
         {
             query = query.Where(destination => destination.AverageRating >= minRating);
         }
 
         if (criteria is { MaxPrice: { } maxPrice, Currency: { } currency })
         {
-            var term = searchTerm.Trim().ToLowerInvariant();
-            query = query.Where(d => d.Translations.Any(t =>
-                t.Name.ToLower().Contains(term)
-                || (t.Description != null && t.Description.ToLower().Contains(term))));
+            query = query.Where(destination => destination.TicketPrices.Any(ticket =>
+                ticket.Price.Currency == currency && ticket.Price.Amount <= maxPrice));
         }
 
         return query;
