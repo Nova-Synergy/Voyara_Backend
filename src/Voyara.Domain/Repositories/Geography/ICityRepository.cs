@@ -9,13 +9,11 @@ public interface ICityRepository
         bool? isActive = null,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Gets a city with its country, or null when it does not exist.</summary>
+    Task<City?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Read-side lookups for <see cref="City"/>. Cities are created and changed only through
     /// <see cref="Country"/>, so this contract has no add/update operations.
     /// </summary>
-    public interface ICityRepository
-    {
-        /// <summary>Gets a city with its country, or null when it does not exist.</summary>
-        Task<City?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
-    }
 }

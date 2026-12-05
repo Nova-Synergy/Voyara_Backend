@@ -6,6 +6,6 @@ public sealed record CreateDestinationRequest(
     string? Description,
     double Latitude,
     double Longitude,
-    int CityId,
+    Guid CityId,
     Guid CategoryId,
     int EstimatedVisitMinutes = 60);
