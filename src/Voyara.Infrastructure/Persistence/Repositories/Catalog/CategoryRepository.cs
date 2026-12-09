@@ -1,7 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Repositories.Catalog;
-using Voyara.Infrastructure.Persistence;
+
+namespace Voyara.Infrastructure.Persistence.Repositories.Catalog;
+
 public sealed class CategoryRepository : ICategoryRepository
 {
     private readonly VoyaraDbContext _context;
@@ -39,6 +41,9 @@ public sealed class CategoryRepository : ICategoryRepository
             .OrderBy(c => c.Code)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<IReadOnlyList<Category>> GetAllAsync(CancellationToken cancellationToken = default)
+        => GetAllAsync(null, null, cancellationToken);
 
     public Task<bool> ExistsByCodeAsync(
         string code,

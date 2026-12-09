@@ -6,7 +6,7 @@ public sealed class CreateDestinationCommandValidator : AbstractValidator<Create
 {
     public CreateDestinationCommandValidator()
     {
-        RuleFor(x => x.CityId).GreaterThan(0);
+        RuleFor(x => x.CityId).NotEmpty();
         RuleFor(x => x.CategoryId).NotEmpty();
         RuleFor(x => x.EstimatedVisitMinutes).InclusiveBetween(1, 1440);
         RuleFor(x => x.LanguageCode).NotEmpty().MaximumLength(10);

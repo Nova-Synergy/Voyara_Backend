@@ -28,6 +28,15 @@ public sealed class DestinationsController : BaseApiController
     [HttpPost]
     public async Task<IActionResult> Create(CreateDestinationRequest request, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(
-            new CreateDestinationCommand(request.Name, request.Description, request.Latitude, request.Longitude),
+            new CreateDestinationCommand(
+                request.CityId,
+                request.CategoryId,
+                request.EstimatedVisitMinutes,
+                request.LanguageCode,
+                request.Name,
+                request.Description,
+                request.CultureNotes,
+                request.Latitude,
+                request.Longitude),
             cancellationToken));
 }

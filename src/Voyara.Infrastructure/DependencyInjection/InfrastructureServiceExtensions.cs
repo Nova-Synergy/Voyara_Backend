@@ -8,8 +8,10 @@ using StackExchange.Redis;
 using Voyara.Application.Abstractions;
 using Voyara.Application.Guides;
 using Voyara.Domain.Repositories.Catalog;
+using Voyara.Domain.Repositories.Community;
 using Voyara.Domain.Repositories.Culture_Rules;
 using Voyara.Domain.Repositories.Guides;
+using Voyara.Domain.Repositories.Identity;
 using Voyara.Domain.Repositories.Localization;
 using Voyara.Domain.Repositories.Moderation;
 using Voyara.Domain.Repositories.Transportation;
@@ -20,23 +22,22 @@ using Voyara.Infrastructure.Currency;
 using Voyara.Infrastructure.FileStorage;
 using Voyara.Infrastructure.Identity;
 using Voyara.Infrastructure.Notifications;
+using Voyara.Infrastructure.Recommendations;
 
 using Voyara.Infrastructure.Persistence;
 using Voyara.Infrastructure.Persistence.Interceptors;
 using Voyara.Infrastructure.Persistence.Outbox;
 
 using Voyara.Infrastructure.Persistence.Repositories.Catalog;
+using Voyara.Infrastructure.Persistence.Repositories.Community;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
 using Voyara.Infrastructure.Persistence.Repositories.Guides;
+using Voyara.Infrastructure.Persistence.Repositories.Identity;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Moderation;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
-using Voyara.Domain.Repositories.Moderation;
-using Voyara.Infrastructure.Persistence.Repositories.Moderation;
-using Voyara.Domain.Repositories.Guides;
 using Voyara.Infrastructure.Persistence.Repository.Guides;
-using Voyara.Application.Guides;
 
 namespace Voyara.Infrastructure.DependencyInjection;
 
@@ -76,9 +77,9 @@ public static class InfrastructureServiceExtensions
                     Microsoft.Extensions.Options.IOptions<DatabaseOptions>>()
                 .Value;
 
-            options.UseNpgsql(
+            options.UseSqlServer(
                     databaseOptions.ConnectionString,
-                    npgsql => npgsql.UseNetTopologySuite())
+                    sql => sql.UseNetTopologySuite())
                 .AddInterceptors(
                     sp.GetServices<SaveChangesInterceptor>().ToArray());
         });

@@ -5,7 +5,7 @@ namespace Voyara.Application.Catalog.Commands.CreateDestination;
 
 [AuthorizeRequest(Roles.Admin)]
 public sealed record CreateDestinationCommand(
-    int CityId,
+    Guid CityId,
     Guid CategoryId,
     int EstimatedVisitMinutes,
     string LanguageCode,

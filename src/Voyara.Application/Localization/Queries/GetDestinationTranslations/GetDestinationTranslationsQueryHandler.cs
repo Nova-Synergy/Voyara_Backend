@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Voyara.Domain.Entities.Localization;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.SharedKernel.Results;
@@ -32,6 +32,6 @@ public sealed class GetDestinationTranslationsQueryHandler
                     "Destination was not found."));
         }
 
-        return destination.Translations;
+        return Result.Success(destination.Translations);
     }
 }

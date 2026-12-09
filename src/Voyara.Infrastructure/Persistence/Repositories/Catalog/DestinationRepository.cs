@@ -1,52 +1,71 @@
 using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.Catalog;
+using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Catalog;
 
 namespace Voyara.Infrastructure.Persistence.Repositories.Catalog;
 
-public sealed class CategoryRepository : ICategoryRepository
+/// <summary>EF Core implementation of <see cref="IDestinationRepository"/>.</summary>
+public sealed class DestinationRepository : IDestinationRepository
 {
     private readonly VoyaraDbContext _context;
 
-    public CategoryRepository(VoyaraDbContext context)
-    {
-        _context = context;
-    }
+    /// <summary>Creates the repository.</summary>
+    public DestinationRepository(VoyaraDbContext context) => _context = context;
 
-    public Task<Category?> GetByIdAsync(
-        Guid id,
+    /// <inheritdoc />
+    public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => _context.Destinations
+            .Include(d => d.Translations)
+            .Include(d => d.Images)
+            .Include(d => d.OpeningHours)
+            .Include(d => d.OpeningExceptions)
+            .Include(d => d.TicketPrices)
+            .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Destination>> SearchAsync(
+        string? searchTerm,
+        DestinationStatus? status,
+        int skip,
+        int take,
         CancellationToken cancellationToken = default)
     {
-        return _context.Categories
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
-    }
+        var query = BuildSearchQuery(searchTerm, status);
 
-    public async Task<IReadOnlyList<Category>> GetAllAsync(
-        CancellationToken cancellationToken = default)
-    {
-        return await _context.Categories
-            .AsNoTracking()
-            .OrderBy(c => c.Code)
+        return await query
+            .Include(d => d.Translations)
+            .OrderByDescending(d => d.PopularityScore)
+            .ThenBy(d => d.Id)
+            .Skip(Math.Max(0, skip))
+            .Take(Math.Max(1, take))
             .ToListAsync(cancellationToken);
     }
 
-    public Task<bool> ExistsByCodeAsync(
-        string code,
-        CancellationToken cancellationToken = default)
-    {
-        var normalizedCode = code.Trim().ToLowerInvariant();
+    /// <inheritdoc />
+    public void Add(Destination destination) => _context.Destinations.Add(destination);
 
-        return _context.Categories
-            .AnyAsync(c => c.Code == normalizedCode, cancellationToken);
-    }
+    /// <inheritdoc />
+    public Task<int> CountAsync(string? searchTerm, DestinationStatus? status, CancellationToken cancellationToken = default)
+        => BuildSearchQuery(searchTerm, status).CountAsync(cancellationToken);
 
-    public void Add(Category category)
+    private IQueryable<Destination> BuildSearchQuery(string? searchTerm, DestinationStatus? status)
     {
-        _context.Categories.Add(category);
-    }
+        var query = _context.Destinations.AsNoTracking();
 
-    public void Remove(Category category)
-    {
-        _context.Categories.Remove(category);
+        if (status is not null)
+        {
+            query = query.Where(d => d.Status == status);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLowerInvariant();
+            query = query.Where(d => d.Translations.Any(t =>
+                t.Name.ToLower().Contains(term)
+                || (t.Description != null && t.Description.ToLower().Contains(term))));
+        }
+
+        return query;
     }
 }

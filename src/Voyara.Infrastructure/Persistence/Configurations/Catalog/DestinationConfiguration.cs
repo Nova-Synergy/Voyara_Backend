@@ -167,8 +167,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Catalog
             builder.HasIndex(x => x.CategoryId);
 
             // Supports spatial (nearby) queries.
-            builder.HasIndex(x => x.Location)
-                .HasMethod("gist");
+            builder.HasIndex(x => x.Location);
         }
     }
 }

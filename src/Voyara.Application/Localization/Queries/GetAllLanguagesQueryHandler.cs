@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Voyara.Domain.Entities.Localization;
 using Voyara.Domain.Repositories.Localization;
 using Voyara.SharedKernel.Results;
@@ -21,6 +21,6 @@ public sealed class GetAllLanguagesQueryHandler
     {
         var languages = await _repository.GetAllAsync(cancellationToken);
 
-        return languages;
+        return Result.Success(languages);
     }
 }

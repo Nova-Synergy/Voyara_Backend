@@ -19,7 +19,8 @@ public sealed class LocalRuleTranslation : ValueObject
     /// <summary>Maximum length of <see cref="Content"/>.</summary>
     public const int MaxContentLength = 4000;
 
-    private static readonly Regex LanguageCodePattern = new("^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,4})?$", RegexOptions.Compiled);
+    private static readonly Regex LanguageCodePattern =
+        new("^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,4})?$", RegexOptions.Compiled, TimeSpan.FromSeconds(2));
 
     /// <summary>Language code, such as <c>ar</c>, <c>en</c> or <c>ar-EG</c>.</summary>
     public string LanguageCode { get; private set; } = string.Empty;
@@ -47,7 +48,7 @@ public sealed class LocalRuleTranslation : ValueObject
         var normalizedCode = languageCode?.Trim() ?? string.Empty;
         if (normalizedCode.Length == 0
             || normalizedCode.Length > MaxLanguageCodeLength
-            || !LanguageCodePattern.IsMatch(normalizedCode))
+            || !IsValidLanguageCode(normalizedCode))
         {
             return Result.Failure<LocalRuleTranslation>(LocalRuleErrors.InvalidLanguageCode);
         }
@@ -65,6 +66,18 @@ public sealed class LocalRuleTranslation : ValueObject
         }
 
         return new LocalRuleTranslation(normalizedCode, normalizedTitle, normalizedContent);
+    }
+
+    private static bool IsValidLanguageCode(string code)
+    {
+        try
+        {
+            return LanguageCodePattern.IsMatch(code);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return false;
+        }
     }
 
     /// <inheritdoc />

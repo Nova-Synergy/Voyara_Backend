@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Voyara.Domain.Entities.Guides;
 
@@ -111,7 +111,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Guides
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
 
-            /// Configures the User relationship.
+            // Configures the User relationship.
             builder.HasOne(x => x.User)
                .WithOne()
                .HasForeignKey<GuideProfile>(x => x.UserId)

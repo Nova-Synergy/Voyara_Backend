@@ -41,7 +41,7 @@ public static class ApiServiceExtensions
                 {
                     ValidIssuer = jwt.Issuer,
                     ValidAudience = jwt.Audience,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey!)),
                     ValidateIssuer = !string.IsNullOrWhiteSpace(jwt.Issuer),
                     ValidateAudience = !string.IsNullOrWhiteSpace(jwt.Audience),
                     ValidateIssuerSigningKey = true,
