@@ -23,6 +23,13 @@ namespace Voyara.Domain.Repositories.Identity
         /// <summary>Returns whether an account (including a soft-deleted one) already uses the e-mail address.</summary>
         Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Replaces the stored password hash of a tracked user with an upgraded hash of the same password.
+        /// Unlike <c>User.ChangePassword</c> it does not revoke the user's refresh tokens, because the password
+        /// itself did not change.
+        /// </summary>
+        void UpdatePasswordHash(User user, string passwordHash);
+
         /// <summary>Starts tracking a new user.</summary>
         void Add(User user);
     }

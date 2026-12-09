@@ -15,6 +15,7 @@ public interface ICityRepository
     /// </summary>
     public interface ICityRepository
     {
-        Task<bool> ExistsAsync(Guid cityId, CancellationToken cancellationToken = default);
+        /// <summary>Gets a city with its country, or null when it does not exist.</summary>
+        Task<City?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     }
 }

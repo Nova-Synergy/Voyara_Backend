@@ -1,4 +1,4 @@
-﻿
+
 using Voyara.Domain.Entities.Identity;
 using Voyara.Domain.Enums;
 using Voyara.SharedKernel.Entities;
@@ -113,6 +113,13 @@ public sealed class Trip : AggregateRoot
         DateOnly endDate,
         Visibility visibility = Visibility.Private)
     {
+        if (userId == Guid.Empty)
+        {
+            throw new ArgumentException("Trip user ID cannot be empty.", nameof(userId));
+        }
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+
         if (endDate < startDate)
         {
             throw new ArgumentException("Trip end date cannot precede start date.", nameof(endDate));
@@ -120,7 +127,7 @@ public sealed class Trip : AggregateRoot
 
         return new Trip(
             userId,
-            title ?? string.Empty,
+            title.Trim(),
             startDate,
             endDate,
             visibility);

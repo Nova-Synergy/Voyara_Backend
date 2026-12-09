@@ -4,10 +4,14 @@ using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Entities.Community;
 using Voyara.Domain.Entities.Culture_Rules;
 using Voyara.Domain.Entities.Identity;
+using Voyara.Domain.Entities.LocalInfo;
 using Voyara.Domain.Entities.Transportation;
-using Voyara.Domain.Entities.Moderation;
+using Voyara.Infrastructure.Persistence.Outbox;
+namespace Voyara.Infrastructure.Persistence;
 using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Entities.Localization;
+using Voyara.Domain.Entities.Moderation;
+using Voyara.Domain.Entities.TripAndJourney;
 
 using Voyara.Infrastructure.Persistence.Outbox;
 
@@ -75,11 +79,29 @@ public sealed class VoyaraDbContext : DbContext
     /// <summary>Cultural, legal and behavioral rule aggregates.</summary>
     public DbSet<LocalRule> LocalRules => Set<LocalRule>();
 
+    /// <summary>Safety guides shown to travellers.</summary>
+    public DbSet<SafetyGuide> SafetyGuides => Set<SafetyGuide>();
+
+    /// <summary>Embassy contacts by host country and represented nationality.</summary>
+    public DbSet<EmbassyContact> EmbassyContacts => Set<EmbassyContact>();
+
+    /// <summary>Awareness articles for travellers.</summary>
+    public DbSet<AwarenessArticle> AwarenessArticles => Set<AwarenessArticle>();
+
     /// <summary>Moderation reports filed by users.</summary>
     public DbSet<Report> Reports => Set<Report>();
 
     /// <summary>Append-only moderation audit records.</summary>
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    /// <summary>Tourist reviews of destinations (aggregate root: photos).</summary>
+    public DbSet<Review> Reviews => Set<Review>();
+
+    /// <summary>Destinations saved by users.</summary>
+    public DbSet<Favorite> Favorites => Set<Favorite>();
+
+    /// <summary>Places suggested by users (aggregate root: photos).</summary>
+    public DbSet<PlaceSuggestion> PlaceSuggestions => Set<PlaceSuggestion>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

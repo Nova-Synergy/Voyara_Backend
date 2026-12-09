@@ -36,7 +36,15 @@ public sealed class LogoutCommandHandler : IRequestHandler<LogoutCommand, Result
         if (user is not null)
         {
             user.RevokeRefreshToken(tokenHash, _dateTime.UtcNow);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            try
+            {
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (ConcurrencyConflictException)
+            {
+                // The token was revoked or rotated by a parallel request: the session is already over.
+            }
         }
 
         return Result.Success();

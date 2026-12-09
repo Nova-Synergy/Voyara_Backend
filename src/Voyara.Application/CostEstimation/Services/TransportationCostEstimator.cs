@@ -1,8 +1,11 @@
+using Voyara.Application.Currency;
+using Voyara.Application.Currency.Services;
 using Voyara.Application.DTOs;
 using Voyara.Domain.Entities.TripAndJourney;
 using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Transportation;
 using Voyara.Domain.ValueObjects;
+using Voyara.SharedKernel.Results;
 
 namespace Voyara.Application.CostEstimation.Services;
 
@@ -12,22 +15,30 @@ namespace Voyara.Application.CostEstimation.Services;
 public sealed class TransportationCostEstimator : ITransportationCostEstimator
 {
     private readonly ICityTransportRepository _cityTransportRepository;
+    private readonly ICurrencyConverter _currencyConverter;
 
     /// <summary>
     /// Initializes a new instance of <see cref="TransportationCostEstimator"/>.
     /// </summary>
-    public TransportationCostEstimator(ICityTransportRepository cityTransportRepository)
+    public TransportationCostEstimator(
+        ICityTransportRepository cityTransportRepository,
+        ICurrencyConverter currencyConverter)
     {
         _cityTransportRepository = cityTransportRepository;
+        _currencyConverter = currencyConverter;
     }
 
     /// <inheritdoc />
-    public async Task<CategoryCostEstimateResponse> EstimateAsync(
+    public async Task<Result<CategoryCostEstimateResponse>> EstimateAsync(
         Journey journey,
         string currency = "USD",
         CancellationToken cancellationToken = default)
     {
-        var (domainLines, range) = await CalculateDomainLinesAsync(journey, currency, cancellationToken);
+        var calculation = await CalculateDomainLinesAsync(journey, currency, cancellationToken);
+        if (calculation.IsFailure)
+            return Result.Failure<CategoryCostEstimateResponse>(calculation.Error);
+
+        var (domainLines, range) = calculation.Value;
 
         var lines = domainLines
             .Select(l => new CostLineResponse(
@@ -44,18 +55,18 @@ public sealed class TransportationCostEstimator : ITransportationCostEstimator
             total,
             range.Minimum.Amount,
             range.Maximum.Amount,
-            currency.ToUpperInvariant(),
+            range.Minimum.Currency,
             lines);
     }
 
     /// <inheritdoc />
-    public async Task<(IReadOnlyList<CostLine> Lines, CostRange Range)> CalculateDomainLinesAsync(
+    public async Task<Result<(IReadOnlyList<CostLine> Lines, CostRange Range)>> CalculateDomainLinesAsync(
         Journey journey,
         string currency = "USD",
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(journey);
-        var targetCurrency = string.IsNullOrWhiteSpace(currency) ? "USD" : currency.Trim().ToUpperInvariant();
+        var targetCurrency = string.IsNullOrWhiteSpace(currency) ? CurrencyCodes.Default : CurrencyCodes.Normalize(currency);
 
         var costLines = new List<CostLine>();
         decimal minTotal = 0;
@@ -72,7 +83,7 @@ public sealed class TransportationCostEstimator : ITransportationCostEstimator
             {
                 var (cost, minCost, maxCost, desc) = GetEstimatedModeCost(item.Transport, day.DayNumber);
 
-                var money = Money.Create(cost, targetCurrency);
+                var money = Money.Create(cost, CurrencyCodes.Default);
                 costLines.Add(new CostLine(CostCategory.Transportation, desc, money));
 
                 minTotal += minCost;
@@ -83,7 +94,7 @@ public sealed class TransportationCostEstimator : ITransportationCostEstimator
         // If journey has no stops, provide a nominal base estimate
         if (costLines.Count == 0)
         {
-            var baseMoney = Money.Create(0m, targetCurrency);
+            var baseMoney = Money.Create(0m, CurrencyCodes.Default);
             costLines.Add(new CostLine(
                 CostCategory.Transportation,
                 $"General transit estimate ({journey.TotalDays} days)",
@@ -92,11 +103,13 @@ public sealed class TransportationCostEstimator : ITransportationCostEstimator
             maxTotal = 0m;
         }
 
-        var minMoney = Money.Create(minTotal, targetCurrency);
-        var maxMoney = Money.Create(Math.Max(minTotal, maxTotal), targetCurrency);
+        var minMoney = Money.Create(minTotal, CurrencyCodes.Default);
+        var maxMoney = Money.Create(Math.Max(minTotal, maxTotal), CurrencyCodes.Default);
         var range = CostRange.Create(minMoney, maxMoney);
 
-        return (costLines.AsReadOnly(), range);
+        // The tariffs above are in the default currency; convert them to the requested one.
+        return await _currencyConverter.ConvertCostsAsync(
+            costLines.AsReadOnly(), range, targetCurrency, cancellationToken);
     }
 
     private static (decimal Nominal, decimal Min, decimal Max, string Description) GetEstimatedModeCost(

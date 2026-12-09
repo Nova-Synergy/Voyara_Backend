@@ -8,13 +8,15 @@ public sealed class CityRepository : ICityRepository
 {
     private readonly VoyaraDbContext _context;
 
-    public CityRepository(VoyaraDbContext Context)
+    public CityRepository(VoyaraDbContext context)
     {
-        _context = Context;
+        _context = context;
     }
 
-    public Task<bool> ExistsAsync(Guid cityId, CancellationToken cancellationToken = default)
+    public Task<City?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        return _context.Cities.AnyAsync(c => c.Id == cityId, cancellationToken);
+        return _context.Cities
+            .Include(city => city.Country)
+            .FirstOrDefaultAsync(city => city.Id == id, cancellationToken);
     }
 }

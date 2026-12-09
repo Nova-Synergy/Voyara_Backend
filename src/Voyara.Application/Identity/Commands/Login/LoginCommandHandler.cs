@@ -42,11 +42,12 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<A
         if (user is null)
         {
             // Spend the same time as a real verification so response timing does not reveal unknown e-mails.
-            _passwordHasher.Verify(request.Password, string.Empty);
+            _ = _passwordHasher.Verify(request.Password, string.Empty);
             return Result.Failure<AuthTokensResponse>(InvalidCredentials);
         }
 
-        if (!_passwordHasher.Verify(request.Password, user.PasswordHash))
+        var verification = _passwordHasher.Verify(request.Password, user.PasswordHash);
+        if (verification == PasswordVerificationOutcome.Failed)
         {
             return Result.Failure<AuthTokensResponse>(InvalidCredentials);
         }
@@ -55,6 +56,12 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<A
         {
             return Result.Failure<AuthTokensResponse>(
                 Error.Unauthenticated("Auth.AccountDeactivated", "This account is deactivated."));
+        }
+
+        if (verification == PasswordVerificationOutcome.SuccessRehashNeeded)
+        {
+            // Upgrade an outdated hash now that the raw password is known; persisted by the save below.
+            _userRepository.UpdatePasswordHash(user, _passwordHasher.Hash(request.Password));
         }
 
         var now = _dateTime.UtcNow;

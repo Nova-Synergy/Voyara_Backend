@@ -4,16 +4,24 @@ namespace Voyara.Application.Catalog.Commands.CreateDestination;
 
 public sealed class CreateDestinationCommandValidator : AbstractValidator<CreateDestinationCommand>
 {
+    private const int MaxVisitMinutes = 24 * 60;
+
     public CreateDestinationCommandValidator()
     {
-        RuleFor(x => x.CityId).GreaterThan(0);
-        RuleFor(x => x.CategoryId).NotEmpty();
-        RuleFor(x => x.EstimatedVisitMinutes).InclusiveBetween(1, 1440);
-        RuleFor(x => x.LanguageCode).NotEmpty().MaximumLength(10);
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
-        RuleFor(x => x.Description).MaximumLength(4000).When(x => x.Description is not null);
-        RuleFor(x => x.CultureNotes).MaximumLength(4000).When(x => x.CultureNotes is not null);
-        RuleFor(x => x.Latitude).InclusiveBetween(-90, 90);
-        RuleFor(x => x.Longitude).InclusiveBetween(-180, 180);
+        RuleFor(command => command.Name)
+            .NotEmpty()
+            .MaximumLength(200);
+        RuleFor(command => command.Description)
+            .MaximumLength(4000);
+        RuleFor(command => command.Latitude)
+            .InclusiveBetween(-90d, 90d);
+        RuleFor(command => command.Longitude)
+            .InclusiveBetween(-180d, 180d);
+        RuleFor(command => command.CityId)
+            .GreaterThan(0);
+        RuleFor(command => command.CategoryId)
+            .NotEmpty();
+        RuleFor(command => command.EstimatedVisitMinutes)
+            .InclusiveBetween(1, MaxVisitMinutes);
     }
 }

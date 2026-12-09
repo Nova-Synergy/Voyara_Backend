@@ -1,6 +1,7 @@
 using MediatR;
 using Voyara.Application.Abstractions;
 using Voyara.Application.CostEstimation.Services;
+using Voyara.Application.Currency;
 using Voyara.Application.DTOs;
 using Voyara.Domain.Entities.CostEstimation;
 using Voyara.Domain.Enums;
@@ -56,36 +57,45 @@ public sealed class GenerateCostEstimateCommandHandler
                 $"Journey '{request.JourneyId}' was not found."));
         }
 
-        var currency = string.IsNullOrWhiteSpace(request.Currency) ? "USD" : request.Currency.Trim().ToUpperInvariant();
+        var currency = string.IsNullOrWhiteSpace(request.Currency)
+            ? CurrencyCodes.Default
+            : CurrencyCodes.Normalize(request.Currency);
         var userId = _currentUser.UserId ?? Guid.NewGuid();
         var tripId = journey.TripId ?? journey.Id;
 
         // Calculate domain lines and ranges from each specialized estimator
-        var (transportLines, transportRange) = await _transportationEstimator.CalculateDomainLinesAsync(
+        var transportResult = await _transportationEstimator.CalculateDomainLinesAsync(
             journey,
             currency,
             cancellationToken);
+        if (transportResult.IsFailure)
+            return Result.Failure<CostEstimateResultResponse>(transportResult.Error);
 
-        var (accommodationLines, accommodationRange) = await _accommodationEstimator.CalculateDomainLinesAsync(
+        var (transportLines, transportRange) = transportResult.Value;
+
+        var accommodationResult = await _accommodationEstimator.CalculateDomainLinesAsync(
             journey,
             currency,
             request.LodgingTier,
             cancellationToken);
+        if (accommodationResult.IsFailure)
+            return Result.Failure<CostEstimateResultResponse>(accommodationResult.Error);
 
-        var (activitiesLines, activitiesRange) = await _activitiesEstimator.CalculateDomainLinesAsync(
+        var (accommodationLines, accommodationRange) = accommodationResult.Value;
+
+        var activitiesResult = await _activitiesEstimator.CalculateDomainLinesAsync(
             journey,
             currency,
             cancellationToken);
+        if (activitiesResult.IsFailure)
+            return Result.Failure<CostEstimateResultResponse>(activitiesResult.Error);
+
+        var (activitiesLines, activitiesRange) = activitiesResult.Value;
 
         var allLines = new List<CostLine>();
         allLines.AddRange(transportLines);
         allLines.AddRange(accommodationLines);
         allLines.AddRange(activitiesLines);
-
-        if (allLines.Count == 0)
-        {
-            allLines.Add(new CostLine(CostCategory.Miscellaneous, "General travel planning allowance", Money.Create(50m, currency)));
-        }
 
         var totalMin = transportRange.Minimum.Amount + accommodationRange.Minimum.Amount + activitiesRange.Minimum.Amount;
         var totalMax = transportRange.Maximum.Amount + accommodationRange.Maximum.Amount + activitiesRange.Maximum.Amount;

@@ -7,6 +7,7 @@ namespace Voyara.Application.CostEstimation.Queries.ConvertCostBreakdown;
 /// </summary>
 public sealed class ConvertCostBreakdownQueryValidator : AbstractValidator<ConvertCostBreakdownQuery>
 {
+    /// <summary>Creates the validator.</summary>
     public ConvertCostBreakdownQueryValidator()
     {
         RuleFor(x => x.JourneyId)
