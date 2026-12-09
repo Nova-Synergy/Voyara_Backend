@@ -120,3 +120,5 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
 
         run: python scripts/sonar_issues_sync.py
+
+        
