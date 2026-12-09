@@ -1,5 +1,4 @@
 
-
 name: SonarQube Issues Automation
 
 on:
@@ -8,67 +7,116 @@ on:
       - master
       - AhmedNabil-dev-patch-1
 
+  pull_request:
+    branches:
+      - master
+    types:
+      - opened
+      - synchronize
+      - reopened
+
   workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: read
   issues: write
 
 concurrency:
-  group: sonar-sync-${{ github.ref }}
-  cancel-in-progress: false
+  group: sonar-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  sonar-analysis-and-sync:
-    name: Analyze and Sync Issues
-    runs-on: ubuntu-latest
+
+  analyze:
+    name: Build and Analyze
+    runs-on: windows-latest
 
     steps:
+
+      # 1. Checkout
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # 2. Setup Java
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'zulu'
+
+      # 3. Setup .NET 8
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
+      # 4. Cache SonarQube packages
+      - name: Cache SonarQube
+        uses: actions/cache@v4
+        with:
+          path: ~\.sonar\cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: |
+            ${{ runner.os }}-sonar
+
+      # 5. Install SonarScanner
       - name: Install SonarScanner
+        shell: powershell
         run: |
           dotnet tool install --global dotnet-sonarscanner
-          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
+          "$env:USERPROFILE\.dotnet\tools" |
+            Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      # 6. Begin Analysis
       - name: Begin SonarQube Analysis
+        shell: powershell
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          dotnet sonarscanner begin \
-            /k:"${{ secrets.SONAR_PROJECT_KEY }}" \
-            /o:"${{ secrets.SONAR_ORGANIZATION }}" \
-            /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+          dotnet sonarscanner begin `
+            /k:"Nova-Synergy_Voyara_Backend" `
+            /o:"nova-synergy" `
+            /d:sonar.token="$env:SONAR_TOKEN"
 
-      - name: Restore Solution
-        run: dotnet restore Voyara.sln
-
+      # 7. Build Solution
       - name: Build Solution
-        run: dotnet build Voyara.sln --no-restore --configuration Release
+        run: dotnet build Voyara.sln --configuration Release
 
+      # 8. End Analysis
       - name: End SonarQube Analysis
+        shell: powershell
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          dotnet sonarscanner end \
-            /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+          dotnet sonarscanner end `
+            /d:sonar.token="$env:SONAR_TOKEN"
 
+      # 9. Setup Python
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Install Dependencies
-        run: pip install requests
+      # 10. Install dependencies
+      - name: Install Python Dependencies
+        run: python -m pip install "requests>=2.32,<3"
 
+      # 11. Sync SonarQube findings
       - name: Synchronize SonarQube Issues
+        if: >-
+          success() &&
+          github.ref == 'refs/heads/master' &&
+          github.event_name != 'pull_request'
+
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
+          SONAR_PROJECT_KEY: Nova-Synergy_Voyara_Backend
+
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+
         run: python scripts/sonar_issues_sync.py
