@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using Voyara.Domain.Enums;
@@ -20,7 +20,7 @@ namespace Voyara.Domain.Entities.Notifications;
 public sealed class NotificationTemplate : AuditableEntity
 {
     private static readonly Regex PlaceholderPattern =
-        new(@"\{([A-Za-z][A-Za-z0-9_]*)\}", RegexOptions.CultureInvariant);
+        new(@"\{([A-Za-z][A-Za-z0-9_]*)\}", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
     /// <summary>The notification type this template is used for.</summary>
     public NotificationType Type { get; private set; }
@@ -105,19 +105,27 @@ public sealed class NotificationTemplate : AuditableEntity
     {
         ArgumentNullException.ThrowIfNull(values);
 
-        var missing = PlaceholderPattern.Matches(Subject)
-            .Concat(PlaceholderPattern.Matches(Body))
-            .Select(match => match.Groups[1].Value)
-            .FirstOrDefault(name => !values.ContainsKey(name));
-
-        if (missing is not null)
+        try
         {
-            return Result.Failure<NotificationMessage>(NotificationTemplateErrors.MissingValue(missing));
+            var missing = PlaceholderPattern.Matches(Subject)
+                .Concat(PlaceholderPattern.Matches(Body))
+                .Select(match => match.Groups[1].Value)
+                .FirstOrDefault(name => !values.ContainsKey(name));
+
+            if (missing is not null)
+            {
+                return Result.Failure<NotificationMessage>(NotificationTemplateErrors.MissingValue(missing));
+            }
+
+            string Fill(string text) =>
+                PlaceholderPattern.Replace(text, match => values[match.Groups[1].Value]);
+
+            return NotificationMessage.Create(Fill(Subject), Fill(Body));
         }
-
-        string Fill(string text) =>
-            PlaceholderPattern.Replace(text, match => values[match.Groups[1].Value]);
-
-        return NotificationMessage.Create(Fill(Subject), Fill(Body));
+        catch (RegexMatchTimeoutException)
+        {
+            return Result.Failure<NotificationMessage>(
+                Error.Validation("NotificationTemplate.RenderTimeout", "Template rendering timed out."));
+        }
     }
 }

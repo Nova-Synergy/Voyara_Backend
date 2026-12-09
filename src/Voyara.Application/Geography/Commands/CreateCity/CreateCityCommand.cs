@@ -1,4 +1,4 @@
-﻿using Voyara.Application.Abstractions.Authorization;
+using Voyara.Application.Abstractions.Authorization;
 using Voyara.Application.Abstractions.Messaging;
 
 namespace Voyara.Application.Geography.Commands.CreateCity;
@@ -7,4 +7,4 @@ namespace Voyara.Application.Geography.Commands.CreateCity;
 public sealed record CreateCityCommand(
     int CountryId,
     double Latitude,
-    double Longitude) : ICommand<int>;
+    double Longitude) : ICommand<Guid>;

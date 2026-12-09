@@ -27,9 +27,7 @@ public sealed class GetCityTransportsQueryValidator : AbstractValidator<GetCityT
 
         RuleFor(x => x.Currency)
             .Must(currency =>
-                currency is null || (
-                    !string.IsNullOrWhiteSpace(currency) &&
-                 Regex.IsMatch(currency.Trim(), @"^[A-Za-z]{3}$")))
+                currency is null || IsValidCurrency(currency))
             .WithMessage("Currency must be a valid three-letter alphabetic code.");
 
         RuleFor(x => x.Currency)
@@ -38,5 +36,20 @@ public sealed class GetCityTransportsQueryValidator : AbstractValidator<GetCityT
             .When(x => x.MinCost.HasValue || x.MaxCost.HasValue)
             .WithMessage("Currency is required when filtering by cost.");
            
+    }
+
+    private static bool IsValidCurrency(string currency)
+    {
+        if (string.IsNullOrWhiteSpace(currency))
+            return false;
+
+        try
+        {
+            return Regex.IsMatch(currency.Trim(), @"^[A-Za-z]{3}$", RegexOptions.None, TimeSpan.FromSeconds(2));
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return false;
+        }
     }
 }

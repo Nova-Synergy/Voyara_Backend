@@ -11,11 +11,7 @@ public sealed class DestinationRepository : IDestinationRepository
     private readonly VoyaraDbContext _context;
 
     /// <summary>Creates the repository.</summary>
-    /// <param name="context">The database context.</param>
-    public DestinationRepository(VoyaraDbContext context)
-    {
-        _context = context;
-    }
+    public DestinationRepository(VoyaraDbContext context) => _context = context;
 
     /// <inheritdoc />
     public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
