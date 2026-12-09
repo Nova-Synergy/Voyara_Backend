@@ -11,10 +11,12 @@ using Voyara.Application.Localization.Queries.GetLanguageByCode;
 
 namespace Voyara.Api.Controllers.Localization;
 
+/// <summary>Admin endpoints for managing supported languages.</summary>
 [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
 [Route("api/v1/admin/languages")]
 public sealed class LanguagesController : BaseApiController
 {
+    /// <summary>Gets every supported language.</summary>
     [HttpGet]
     public async Task<IActionResult> GetAll(
         CancellationToken cancellationToken)
@@ -25,6 +27,7 @@ public sealed class LanguagesController : BaseApiController
         return HandleResult(result);
     }
 
+    /// <summary>Gets a language by code.</summary>
     [HttpGet("{code}")]
     public async Task<IActionResult> GetByCode(
         string code,
@@ -36,6 +39,7 @@ public sealed class LanguagesController : BaseApiController
         return HandleResult(result);
     }
 
+    /// <summary>Adds a language and returns its code.</summary>
     [HttpPost]
     public async Task<IActionResult> Create(
         CreateLanguageCommand command,
@@ -46,6 +50,7 @@ public sealed class LanguagesController : BaseApiController
         return HandleResult(result);
     }
 
+    /// <summary>Changes the name and writing direction of a language.</summary>
     [HttpPut("{code}")]
     public async Task<IActionResult> Update(
         string code,
@@ -64,6 +69,7 @@ public sealed class LanguagesController : BaseApiController
         return HandleResult(result);
     }
 
+    /// <summary>Removes a language that is not the default one and has no translations.</summary>
     [HttpDelete("{code}")]
     public async Task<IActionResult> Delete(
         string code,

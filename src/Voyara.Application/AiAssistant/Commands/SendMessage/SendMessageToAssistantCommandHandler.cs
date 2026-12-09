@@ -54,7 +54,7 @@ public sealed class SendMessageToAssistantCommandHandler
                 Error.NotFound("Conversation.NotFound", $"Conversation '{request.ConversationId}' was not found."));
         }
 
-        if (_currentUser.UserId.HasValue && conversation.UserId != _currentUser.UserId.Value)
+        if (!_currentUser.UserId.HasValue || conversation.UserId != _currentUser.UserId.Value)
         {
             return Result.Failure<MessageResponse>(
                 Error.Unauthorized("Conversation.Forbidden", "You do not have permission to access this conversation."));

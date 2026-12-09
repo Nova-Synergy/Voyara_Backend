@@ -7,6 +7,7 @@ namespace Voyara.Application.CostEstimation.Commands.GenerateCostEstimate;
 /// </summary>
 public sealed class GenerateCostEstimateCommandValidator : AbstractValidator<GenerateCostEstimateCommand>
 {
+    /// <summary>Creates the validator.</summary>
     public GenerateCostEstimateCommandValidator()
     {
         RuleFor(x => x.JourneyId)

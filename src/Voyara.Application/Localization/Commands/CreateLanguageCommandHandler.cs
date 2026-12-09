@@ -6,12 +6,14 @@ using Voyara.SharedKernel.Results;
 
 namespace Voyara.Application.Localization.Commands.CreateLanguage;
 
+/// <summary>Handles language creation.</summary>
 public sealed class CreateLanguageCommandHandler
     : IRequestHandler<CreateLanguageCommand, Result>
 {
     private readonly ILanguageRepository _languageRepository;
     private readonly IUnitOfWork _unitOfWork;
 
+    /// <summary>Creates the handler.</summary>
     public CreateLanguageCommandHandler(
         ILanguageRepository languageRepository,
         IUnitOfWork unitOfWork)

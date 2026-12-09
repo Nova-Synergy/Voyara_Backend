@@ -59,6 +59,7 @@ public sealed class CategoryRepository : ICategoryRepository
     {
         _context.Categories.Add(category);
     }
+
     public void Remove(Category category)
     {
         _context.Categories.Remove(category);

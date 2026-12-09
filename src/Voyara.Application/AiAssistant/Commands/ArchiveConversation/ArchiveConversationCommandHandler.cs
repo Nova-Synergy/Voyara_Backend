@@ -36,7 +36,7 @@ public sealed class ArchiveConversationCommandHandler : IRequestHandler<ArchiveC
                 Error.NotFound("Conversation.NotFound", $"Conversation '{request.ConversationId}' was not found."));
         }
 
-        if (_currentUser.UserId.HasValue && conversation.UserId != _currentUser.UserId.Value)
+        if (!_currentUser.UserId.HasValue || conversation.UserId != _currentUser.UserId.Value)
         {
             return Result.Failure(
                 Error.Unauthorized("Conversation.Forbidden", "You do not have permission to archive this conversation."));

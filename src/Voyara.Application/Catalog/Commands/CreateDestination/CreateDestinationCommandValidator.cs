@@ -4,6 +4,8 @@ namespace Voyara.Application.Catalog.Commands.CreateDestination;
 
 public sealed class CreateDestinationCommandValidator : AbstractValidator<CreateDestinationCommand>
 {
+    private const int MaxVisitMinutes = 24 * 60;
+
     public CreateDestinationCommandValidator()
     {
         RuleFor(x => x.CityId).NotEmpty();

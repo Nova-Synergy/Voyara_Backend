@@ -50,6 +50,13 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Identity
         }
 
         /// <inheritdoc />
+        public void UpdatePasswordHash(User user, string passwordHash)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash);
+            _context.Entry(user).Property(u => u.PasswordHash).CurrentValue = passwordHash;
+        }
+
+        /// <inheritdoc />
         public void Add(User user) => _context.Users.Add(user);
     }
 }
