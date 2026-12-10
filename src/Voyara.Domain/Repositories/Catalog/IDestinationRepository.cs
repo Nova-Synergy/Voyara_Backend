@@ -1,10 +1,14 @@
 using Voyara.Domain.Entities.Catalog;
-using Voyara.Domain.Enums;
 
-namespace Voyara.Domain.Repositories.Catalog
+namespace Voyara.Domain.Repositories.Catalog;
+
+/// <summary>
+/// Persistence contract for the Destination aggregate.
+/// </summary>
+public interface IDestinationRepository
 {
     /// <summary>
-    /// Persistence contract for the Destination aggregate (images, hours, exceptions, prices, translations).
+    /// Gets a tracked destination with its aggregate, city, and country loaded.
     /// </summary>
     public interface IDestinationRepository
     {

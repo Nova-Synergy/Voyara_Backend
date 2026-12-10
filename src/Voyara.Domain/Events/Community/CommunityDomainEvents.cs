@@ -62,7 +62,8 @@ public sealed record ReviewReportedDomainEvent(
     Guid EventId,
     DateTimeOffset OccurredOn,
     Guid ReviewId,
-    Guid ReporterId) : IDomainEvent;
+    Guid ReporterId,
+    Guid DestinationId) : IDomainEvent;
 
 /// <summary>Raised when a review is hidden from public view. Used to update the destination's rating.</summary>
 public sealed record ReviewHiddenDomainEvent(
