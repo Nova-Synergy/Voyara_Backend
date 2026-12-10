@@ -22,7 +22,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Community;
 /// <item>
 /// <description>
 /// Indexes on UserId, DestinationId, and Status for efficient query filtering,
-/// plus a composite index on (UserId, DestinationId) for review uniqueness checks.
+/// plus a composite index on (UserId, DestinationId) for queries filtering by both properties.
 /// </description>
 /// </item>
 /// <item>
@@ -32,8 +32,8 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Community;
 /// </item>
 /// <item>
 /// <description>
-/// Cascade delete behavior for owned ReviewPhoto entities, ensuring photos are removed
-/// when their parent review is deleted.
+/// Cascade delete behavior for ReviewPhoto entities when their parent review
+/// is physically deleted from the database.
 /// </description>
 /// </item>
 /// <item>
@@ -131,6 +131,7 @@ public sealed class ReviewConfiguration : IEntityTypeConfiguration<Review>
         builder.HasIndex(review => review.DestinationId);
         builder.HasIndex(review => review.Status);
 
+        // Supports queries that filter reviews by user and destination.
         builder.HasIndex(review => new
         {
             review.UserId,

@@ -1,6 +1,7 @@
 using Voyara.Application.DTOs;
 using Voyara.Domain.Entities.TripAndJourney;
 using Voyara.Domain.ValueObjects;
+using Voyara.SharedKernel.Results;
 
 namespace Voyara.Application.CostEstimation.Services;
 
@@ -16,7 +17,7 @@ public interface IActivitiesCostEstimator
     /// <param name="currency">The target ISO currency code (defaults to USD).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A <see cref="CategoryCostEstimateResponse"/> with itemized lines and estimated range.</returns>
-    Task<CategoryCostEstimateResponse> EstimateAsync(
+    Task<Result<CategoryCostEstimateResponse>> EstimateAsync(
         Journey journey,
         string currency = "USD",
         CancellationToken cancellationToken = default);
@@ -28,7 +29,7 @@ public interface IActivitiesCostEstimator
     /// <param name="currency">Target ISO currency code.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A tuple of domain cost lines and the estimated cost range.</returns>
-    Task<(IReadOnlyList<CostLine> Lines, CostRange Range)> CalculateDomainLinesAsync(
+    Task<Result<(IReadOnlyList<CostLine> Lines, CostRange Range)>> CalculateDomainLinesAsync(
         Journey journey,
         string currency = "USD",
         CancellationToken cancellationToken = default);

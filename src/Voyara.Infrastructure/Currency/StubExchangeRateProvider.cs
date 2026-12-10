@@ -3,7 +3,10 @@ using Voyara.SharedKernel.Results;
 
 namespace Voyara.Infrastructure.Currency;
 
-/// <summary>Stub FX provider with a few canned rates; returns a failure for unknown pairs.</summary>
+/// <summary>
+/// Offline development rates (not market rates), selected with "Currency:Provider": "Stub";
+/// returns a failure for unknown pairs.
+/// </summary>
 public sealed class StubExchangeRateProvider : IExchangeRateProvider
 {
     private static readonly IReadOnlyDictionary<string, decimal> Rates = new Dictionary<string, decimal>

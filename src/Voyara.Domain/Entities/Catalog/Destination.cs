@@ -55,7 +55,7 @@ namespace Voyara.Domain.Entities.Catalog
         /// <summary>
         /// Gets the identifier of the city the destination is located in.
         /// </summary>
-        public int CityId { get; private set; }
+        public Guid CityId { get; private set; }
 
         /// <summary>
         /// Gets the city the destination is located in.
@@ -117,7 +117,7 @@ namespace Voyara.Domain.Entities.Catalog
         /// <exception cref="ArgumentException">An argument is missing or out of range.</exception>
         public static Destination Create(
             GeoPoint location,
-            int cityId,
+            Guid cityId,
             Guid categoryId,
             int estimatedVisitMinutes,
             string languageCode,
@@ -147,8 +147,7 @@ namespace Voyara.Domain.Entities.Catalog
         /// Convenience factory method to construct a draft destination from name, description, and location.
         /// </summary>
         public static Destination Create(string name, string? description, GeoPoint location)
-            => Create(location, Guid.NewGuid(), Guid.NewGuid(), 60, "en", name, description, null);
-
+              => Create(location, Guid.NewGuid(), Guid.NewGuid(), 60, "en", name, description, null);
         // ------------------------------------------------------------------ lifecycle
 
         /// <summary>Makes a draft destination publicly visible.</summary>
@@ -187,7 +186,7 @@ namespace Voyara.Domain.Entities.Catalog
         }
 
         /// <summary>Places the destination in another city.</summary>
-        public void MoveToCity(int cityId)
+        public void MoveToCity(Guid cityId)
         {
             EnsureEditable();
             EnsureCityId(cityId);
@@ -424,9 +423,9 @@ namespace Voyara.Domain.Entities.Catalog
                 throw new InvalidOperationException("An archived destination cannot be modified.");
         }
 
-        private static void EnsureCityId(int cityId)
+        private static void EnsureCityId(Guid cityId)
         {
-            if (cityId <= 0)
+            if (cityId == Guid.Empty )
                 throw new ArgumentException("Identifier is required.", nameof(cityId));
         }
 
