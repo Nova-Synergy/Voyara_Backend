@@ -14,7 +14,7 @@ public static class CreateDestinationErrors
         Error.Validation("Destination.CategoryInactive", "The selected category is not active.");
 
     /// <summary>The city does not exist.</summary>
-    public static Error CityNotFound(int cityId) =>
+    public static Error CityNotFound(Guid cityId) =>
         Error.NotFound("Destination.CityNotFound", $"City '{cityId}' was not found.");
 
     /// <summary>The city, or the country it belongs to, is deactivated.</summary>

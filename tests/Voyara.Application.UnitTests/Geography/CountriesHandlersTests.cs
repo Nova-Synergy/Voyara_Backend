@@ -124,6 +124,9 @@ public sealed class CountriesHandlersTests
         public Task<Country?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
             => Task.FromResult(Countries.FirstOrDefault(c => c.Id == id));
 
+        public Task<Country?> GetByCityIdAsync(Guid cityId, CancellationToken cancellationToken = default)
+            => Task.FromResult(Countries.FirstOrDefault(c => c.Cities.Any(city => city.Id == cityId)));
+
         public Task<bool> ExistsByIsoCodeAsync(string isoCode, CancellationToken cancellationToken = default)
         {
             var normalized = isoCode.Trim().ToUpperInvariant();
@@ -144,5 +147,11 @@ public sealed class CountriesHandlersTests
             SaveCalls++;
             return Task.FromResult(1);
         }
+
+        public Task BeginTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task CommitTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task RollbackTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

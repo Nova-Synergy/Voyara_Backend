@@ -1,5 +1,5 @@
-﻿using MediatR;
-using Voyara.Application.DTOs;
+using MediatR;
+using Voyara.Domain.Entities.Localization;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.SharedKernel.Results;
 

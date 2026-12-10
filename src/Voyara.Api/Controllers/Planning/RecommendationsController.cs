@@ -23,7 +23,7 @@ public sealed class RecommendationsController : BaseApiController
     [HttpGet("destinations")]
     public async Task<IActionResult> GetDestinationRecommendations(
         [FromQuery] int limit = 5,
-        [FromQuery] int? cityId = null,
+        [FromQuery] Guid? cityId = null,
         [FromQuery] Guid? categoryId = null,
         CancellationToken cancellationToken = default)
         => HandleResult(await Sender.Send(
@@ -55,7 +55,7 @@ public sealed class RecommendationsController : BaseApiController
     [HttpGet("activities")]
     public async Task<IActionResult> GetActivityRecommendations(
         [FromQuery] int limit = 5,
-        [FromQuery] int? cityId = null,
+        [FromQuery] Guid? cityId = null,
         [FromQuery] Guid? categoryId = null,
         CancellationToken cancellationToken = default)
         => HandleResult(await Sender.Send(
