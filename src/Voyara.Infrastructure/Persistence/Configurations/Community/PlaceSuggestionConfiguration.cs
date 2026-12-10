@@ -23,7 +23,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Community;
 /// </item>
 /// <item>
 /// <description>
-/// GeoPoint storage as a PostGIS point using WGS84 coordinates with SRID 4326.
+/// GeoPoint storage as a SQL Server spatial point using WGS84 coordinates with SRID 4326.
 /// </description>
 /// </item>
 /// <item>
@@ -67,7 +67,7 @@ public sealed class PlaceSuggestionConfiguration
     /// </item>
     /// <item>
     /// <description>
-    /// GeoPoint conversion to PostGIS point with WGS84 coordinates and SRID 4326.
+    /// GeoPoint conversion to SQL Server spatial point with WGS84 coordinates and SRID 4326.
     /// </description>
     /// </item>
     /// <item>
@@ -122,7 +122,7 @@ public sealed class PlaceSuggestionConfiguration
         builder.Property(suggestion => suggestion.DecisionReason)
             .HasMaxLength(1000);
 
-        // Store GeoPoint as a PostGIS point using WGS84 coordinates.
+        // Store GeoPoint as a SQL Server spatial point using WGS84 coordinates.
         builder.Property(suggestion => suggestion.Location)
             .HasConversion(
                 location => new Point(

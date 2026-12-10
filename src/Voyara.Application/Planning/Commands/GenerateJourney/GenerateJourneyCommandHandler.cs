@@ -116,7 +116,7 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
                 journey.AddItem(
                     dayNumber,
                     destination.Id,
-                    destination.CityId != Guid.Empty ? destination.CityId : null,
+                    destination.CityId,
                     window.StartTime,
                     window.EndTime,
                     transport);

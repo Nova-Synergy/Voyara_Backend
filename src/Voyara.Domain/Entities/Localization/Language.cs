@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 
 namespace Voyara.Domain.Entities.Localization
 {
@@ -37,7 +37,7 @@ namespace Voyara.Domain.Entities.Localization
             ArgumentException.ThrowIfNullOrWhiteSpace(code);
 
             var normalizedCode = code.Trim().ToLowerInvariant();
-            if (normalizedCode.Length > 10 || !CodePattern.IsMatch(normalizedCode))
+            if (normalizedCode.Length > 10 || !IsValidCode(normalizedCode))
                 throw new ArgumentException("Language code must look like 'en', 'ar' or 'pt-br'.", nameof(code));
 
             return new Language { Code = normalizedCode, Name = NormalizeName(name), IsRtl = isRtl };
@@ -60,7 +60,19 @@ namespace Voyara.Domain.Entities.Localization
             return normalized;
         }
 
+        private static bool IsValidCode(string code)
+        {
+            try
+            {
+                return CodePattern.IsMatch(code);
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return false;
+            }
+        }
+
         private static readonly Regex CodePattern =
-            new("^[a-z]{2,3}(-[a-z0-9]{2,8})*$", RegexOptions.Compiled);
+            new("^[a-z]{2,3}(-[a-z0-9]{2,8})*$", RegexOptions.Compiled, TimeSpan.FromSeconds(2));
     }
 }

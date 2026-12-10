@@ -1,4 +1,4 @@
-﻿
+
 using Voyara.Domain.Entities.Community;
 
 namespace Voyara.Domain.Repositories.Community;
@@ -26,11 +26,23 @@ public interface IFavoriteRepository
     /// Retrieves all favorite entities associated with a specific user asynchronously.
     /// </summary>
     /// <param name="userId">The unique identifier of the user whose favorites are being retrieved.</param>
+    /// <param name="skip">The number of records to skip.</param>
+    /// <param name="take">The maximum number of records to return.</param>
     /// <param name="cancellationToken">A token to observe while waiting for the task to complete.</param>
     /// <returns>
     /// A task representing the asynchronous operation. The task result contains a read-only list of favorites associated with the specified user.
     /// </returns>
     Task<IReadOnlyList<Favorite>> GetByUserIdAsync(
+        Guid userId,
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default);
+
+
+    /// <summary>
+    /// Counts active favorites belonging to a user.
+    /// </summary>
+    Task<int> CountByUserIdAsync(
         Guid userId,
         CancellationToken cancellationToken = default);
 
