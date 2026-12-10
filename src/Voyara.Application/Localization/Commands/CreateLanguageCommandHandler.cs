@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Voyara.Application.Abstractions;
 using Voyara.Domain.Entities.Localization;
 using Voyara.Domain.Repositories.Localization;

@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 
 namespace Voyara.Application.Catalog.Commands.UpdateDestination;
 

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.Guides;
 using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Guides;
@@ -78,17 +78,16 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Guides
 
         public Task AcquireGuideLockAsync(Guid guideProfileId, CancellationToken cancellationToken = default)
         {
-            // This project runs on PostgreSQL (UseNpgsql, xmin concurrency tokens). The lock below is PostgreSQL-specific, so on any
-            // other provider fail with a clear message instead of a cryptic SQL error. SQL Server's equivalent would be
-            // sp_getapplock with @LockOwner = 'Transaction'.
-            if (!_context.Database.IsNpgsql())
+            // This project runs on SQL Server. The lock below uses sp_getapplock with @LockOwner = 'Transaction',
+            // so on any other provider fail with a clear message instead of a cryptic SQL error.
+            if (!_context.Database.IsSqlServer())
             {
                 throw new NotSupportedException(
-                    $"Per-guide locking uses PostgreSQL advisory locks and is not supported by provider '{_context.Database.ProviderName}'.");
+                    $"Per-guide locking uses SQL Server application locks and is not supported by provider '{_context.Database.ProviderName}'.");
             }
 
-            // The lock is transaction-scoped (pg_advisory_xact_lock): it is released only on commit/rollback of the
-            // current transaction. Outside a transaction it would be released immediately and protect nothing, so fail loudly.
+            // The lock is transaction-scoped: it is released only on commit/rollback of the current transaction.
+            // Outside a transaction it would fail or protect nothing, so fail loudly.
             if (_context.Database.CurrentTransaction is null)
             {
                 throw new InvalidOperationException(
@@ -97,7 +96,8 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Guides
 
             var key = $"voyara-guide:{guideProfileId:N}";
             return _context.Database.ExecuteSqlInterpolatedAsync(
-                $"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", cancellationToken);
+                $"EXEC sp_getapplock @Resource = {key}, @LockMode = 'Exclusive', @LockOwner = 'Transaction'",
+                cancellationToken);
         }
     }
 }

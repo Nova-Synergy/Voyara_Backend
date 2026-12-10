@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Voyara.Application.DTOs;
 using Voyara.Application.DTOs.Guides;
 using Voyara.Application.Guides;
@@ -204,5 +204,4 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Guides
             return new PagedResult<GuideRequestListItemDto>(items, total, page, pageSize);
         }
     }
-}
 }

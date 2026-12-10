@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Voyara.Application.Abstractions;
 using Voyara.Domain.Repositories.Geography;
 using Voyara.SharedKernel.Results;
@@ -6,7 +6,7 @@ using Voyara.SharedKernel.Results;
 namespace Voyara.Application.Geography.Commands.CreateCity;
 
 public sealed class CreateCityCommandHandler
-    : IRequestHandler<CreateCityCommand, Result<int>>
+    : IRequestHandler<CreateCityCommand, Result<Guid>>
 {
     private readonly ICountryRepository _countryRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -19,7 +19,7 @@ public sealed class CreateCityCommandHandler
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<Result<int>> Handle(
+    public async Task<Result<Guid>> Handle(
         CreateCityCommand request,
         CancellationToken cancellationToken)
     {
@@ -27,7 +27,7 @@ public sealed class CreateCityCommandHandler
 
         if (country is null)
         {
-            return Result.Failure<int>(
+            return Result.Failure<Guid>(
                 Error.NotFound(
                     "Country.NotFound",
                     $"Country with ID '{request.CountryId}' was not found."));

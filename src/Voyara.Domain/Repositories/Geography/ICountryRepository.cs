@@ -1,4 +1,4 @@
-﻿using Voyara.Domain.Entities.Geography;
+using Voyara.Domain.Entities.Geography;
 
 namespace Voyara.Domain.Repositories.Geography;
 

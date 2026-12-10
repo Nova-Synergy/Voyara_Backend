@@ -19,6 +19,7 @@ using Voyara.Infrastructure.Currency;
 using Voyara.Infrastructure.FileStorage;
 using Voyara.Infrastructure.Identity;
 using Voyara.Infrastructure.Notifications;
+using Voyara.Infrastructure.Recommendations;
 
 using Voyara.Infrastructure.Persistence;
 using Voyara.Infrastructure.Persistence.Interceptors;
@@ -69,9 +70,9 @@ public static class InfrastructureServiceExtensions
                     Microsoft.Extensions.Options.IOptions<DatabaseOptions>>()
                 .Value;
 
-            options.UseNpgsql(
+            options.UseSqlServer(
                     databaseOptions.ConnectionString,
-                    npgsql => npgsql.UseNetTopologySuite())
+                    sql => sql.UseNetTopologySuite())
                 .AddInterceptors(
                     sp.GetServices<SaveChangesInterceptor>().ToArray());
         });

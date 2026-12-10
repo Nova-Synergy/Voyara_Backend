@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Repositories.Geography;
 
@@ -19,4 +19,15 @@ public sealed class CityRepository : ICityRepository
             .Include(city => city.Country)
             .FirstOrDefaultAsync(city => city.Id == id, cancellationToken);
     }
+
+    public Task<City?> GetByIdWithCountryAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+        => _context.Cities
+            .AsNoTracking()
+            .Include(c => c.Country)
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
+    public Task<bool> ExistsAsync(Guid cityId, CancellationToken cancellationToken = default)
+        => _context.Cities.AnyAsync(c => c.Id == cityId, cancellationToken);
 }
