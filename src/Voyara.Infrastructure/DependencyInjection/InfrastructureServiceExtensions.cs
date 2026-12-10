@@ -12,6 +12,8 @@ using Voyara.Domain.Repositories.Community;
 using Voyara.Domain.Repositories.Culture_Rules;
 using Voyara.Domain.Repositories.Geography;
 using Voyara.Domain.Repositories.LocalInfo;
+using Voyara.Domain.Repositories.Community;
+using Voyara.Infrastructure.Persistence.Repositories.Community;
 using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
 using Voyara.Infrastructure.Ai;
 using Voyara.Infrastructure.Caching;
