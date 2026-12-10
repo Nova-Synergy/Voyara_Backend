@@ -77,14 +77,14 @@ public sealed class VoyaraDbContext : DbContext
     /// <summary>Cultural, legal and behavioral rule aggregates.</summary>
     public DbSet<LocalRule> LocalRules => Set<LocalRule>();
 
-    /// <summary>Safety guides shown to travellers.</summary>
+    /// <summary>Safety guides (ordered steps).</summary>
     public DbSet<SafetyGuide> SafetyGuides => Set<SafetyGuide>();
 
-    /// <summary>Embassy contacts by host country and represented nationality.</summary>
+    /// <summary>Embassy and consulate contacts.</summary>
     public DbSet<EmbassyContact> EmbassyContacts => Set<EmbassyContact>();
 
-    /// <summary>Awareness articles for travellers.</summary>
-    public DbSet<AwarenessArticle> AwarenessArticles => Set<AwarenessArticle>();
+    /// <summary>Emergency numbers of a country, a city or a destination.</summary>
+    public DbSet<EmergencyContact> EmergencyContacts => Set<EmergencyContact>();
 
     /// <summary>Moderation reports filed by users.</summary>
     public DbSet<Report> Reports => Set<Report>();
