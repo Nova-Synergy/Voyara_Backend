@@ -20,7 +20,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Geography
             builder.HasKey(x => x.Id);
 
             // Configures the IsoCode property (ISO 3166-1 alpha-2, for example EG).
-            builder.Property(x => x.IsCode)
+            builder.Property(x => x.IsoCode)
                 .HasColumnName("IsoCode")
                 .IsRequired()
                 .HasMaxLength(2)
@@ -66,7 +66,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Geography
             builder.HasQueryFilter(x => !x.IsDeleted);
 
             // Guarantees that ISO codes are unique. Soft-deleted rows do not block a new entry.
-            builder.HasIndex(x => x.IsCode)
+            builder.HasIndex(x => x.IsoCode)
                 .IsUnique()
                 .HasFilter("\"IsDeleted\" = false");
         }

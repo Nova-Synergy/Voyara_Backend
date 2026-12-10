@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Entities.Community;
 using Voyara.Domain.Entities.Culture_Rules;
@@ -10,7 +9,6 @@ using Voyara.Domain.Entities.LocalInfo;
 using Voyara.Domain.Entities.Moderation;
 using Voyara.Domain.Entities.Transportation;
 using Voyara.Domain.Entities.TripAndJourney;
-
 using Voyara.Infrastructure.Persistence.Outbox;
 
 namespace Voyara.Infrastructure.Persistence;
@@ -40,6 +38,8 @@ public sealed class VoyaraDbContext : DbContext
     /// <summary>Catalog destinations (reference aggregate).</summary>
     public DbSet<Country> Countries => Set<Country>();
 
+
+    /// <summary>Cities (children of the country aggregate).</summary>
     public DbSet<City> Cities => Set<City>();
 
     /// <summary>Catalog destinations (reference aggregate).</summary>
@@ -64,6 +64,10 @@ public sealed class VoyaraDbContext : DbContext
     public DbSet<SuggestionPhoto> SuggestionPhotos
         => Set<SuggestionPhoto>();
 
+    /// <summary>Trips planned by tourists (aggregate root).</summary>
+    public DbSet<Trip> Trips => Set<Trip>();
+
+    /// <summary>Destination categories.</summary>
     public DbSet<Category> Categories => Set<Category>();
     /// <summary>Transactional outbox messages.</summary>
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();

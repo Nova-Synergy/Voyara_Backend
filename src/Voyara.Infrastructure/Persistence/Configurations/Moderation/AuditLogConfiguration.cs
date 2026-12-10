@@ -41,7 +41,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Moderation;
 /// </item>
 /// <item>
 /// <description>
-/// JSON string storage for AuditDetails with validation and type safety using jsonb PostGIS type.</description>
+/// JSON string storage for AuditDetails with validation and type safety, kept in an nvarchar(max) column.</description>
 /// </item>
 /// <item>
 /// <description>
@@ -88,7 +88,7 @@ public sealed class AuditLogConfiguration
     /// </item>
     /// <item>
     /// <description>
-    /// JSON string storage for AuditDetails with validation and type safety using jsonb PostGIS type.</description>
+    /// JSON string storage for AuditDetails with validation and type safety, kept in an nvarchar(max) column.</description>
     /// </item>
     /// <item>
     /// <description>

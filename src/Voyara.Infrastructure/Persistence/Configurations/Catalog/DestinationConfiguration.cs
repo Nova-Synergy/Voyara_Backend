@@ -5,17 +5,15 @@ using Voyara.Domain.Entities.Catalog;
 namespace Voyara.Infrastructure.Persistence.Configurations.Catalog;
 
 /// <summary>
-/// Mapping for the Destination aggregate: status conversion, soft-delete filter,
-/// SQL Server row-version concurrency and GeoPoint-to-Point conversion.
+/// Mapping for the Destination aggregate root: status conversion, soft-delete filter, SQL Server row-version
+/// concurrency and GeoPoint-to-Point conversion. Its gallery, opening hours, opening exceptions, ticket prices and
+/// translations are composed by the destination.
 /// </summary>
 public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destination>
 {
-
-    /// <summary>
-    /// Represents the configuration for the Destination aggregate root.
-    /// Its gallery, opening hours, opening exceptions, ticket prices and translations are composed by the destination.
-    /// </summary>
-    public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destination>
+    /// <summary>Configures the Destination entity type.</summary>
+    /// <param name="builder">The builder used to configure the Destination entity type.</param>
+    public void Configure(EntityTypeBuilder<Destination> builder)
     {
         /// <summary>
         /// Configures the Destination entity type.
@@ -156,18 +154,111 @@ public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destinat
             .HasMaxLength(20)
             .IsRequired();
 
-            // Supports filtering destinations by status.
-            builder.HasIndex(x => x.Status);
+        // Configures the CityId property.
+        builder.Property(x => x.CityId)
+            .IsRequired();
 
-            // Supports browsing the destinations of a city by status.
-            builder.HasIndex(x => new
-            {
-                x.CityId,
-                x.Status
-            });
+        // Configures the CategoryId property.
+        builder.Property(x => x.CategoryId)
+            .IsRequired();
 
-        // Optimistic concurrency via SQL Server rowversion shadow column.
-        builder.Property<byte[]>("RowVersion").IsRowVersion();
+        // Configures the IsDeleted property.
+        builder.Property(x => x.IsDeleted)
+            .IsRequired();
+
+        // Configures the CreatedBy property.
+        builder.Property(x => x.CreatedBy)
+            .IsRequired(false)
+            .HasMaxLength(100);
+
+        // Configures the UpdatedBy property.
+        builder.Property(x => x.UpdatedBy)
+            .IsRequired(false)
+            .HasMaxLength(100);
+
+        // Configures optimistic concurrency through a SQL Server rowversion shadow column.
+        builder.Property<byte[]>("RowVersion")
+            .IsRowVersion();
+
+        // Soft-deleted destinations are hidden from every query.
+        builder.HasQueryFilter(x => !x.IsDeleted);
+
+        // Domain events are raised in memory and published through the outbox; they are never mapped.
+        builder.Ignore(x => x.DomainEvents);
+
+        // Configures the City relationship (a city that has destinations cannot be hard-deleted).
+        builder.HasOne(x => x.City)
+            .WithMany()
+            .HasForeignKey(x => x.CityId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Configures the Category relationship (a category that has destinations cannot be hard-deleted).
+        builder.HasOne(x => x.Category)
+            .WithMany()
+            .HasForeignKey(x => x.CategoryId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Configures the Images relationship.
+        builder.HasMany(x => x.Images)
+            .WithOne(x => x.Destination)
+            .HasForeignKey(x => x.DestinationId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.Images)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        // Configures the OpeningHours relationship.
+        builder.HasMany(x => x.OpeningHours)
+            .WithOne(x => x.Destination)
+            .HasForeignKey(x => x.DestinationId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.OpeningHours)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        // Configures the OpeningExceptions relationship.
+        builder.HasMany(x => x.OpeningExceptions)
+            .WithOne(x => x.Destination)
+            .HasForeignKey(x => x.DestinationId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.OpeningExceptions)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        // Configures the TicketPrices relationship.
+        builder.HasMany(x => x.TicketPrices)
+            .WithOne(x => x.Destination)
+            .HasForeignKey(x => x.DestinationId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.TicketPrices)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        // Configures the Translations relationship.
+        builder.HasMany(x => x.Translations)
+            .WithOne(x => x.Destination)
+            .HasForeignKey(x => x.DestinationId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.Translations)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        // Supports filtering destinations by status.
+        builder.HasIndex(x => x.Status);
+
+        // Supports browsing the destinations of a city by status.
+        builder.HasIndex(x => new
+        {
+            x.CityId,
+            x.Status
+        });
 
             // Supports spatial (nearby) queries.
             builder.HasIndex(x => x.Location);

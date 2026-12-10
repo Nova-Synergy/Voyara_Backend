@@ -32,7 +32,7 @@ public sealed class GetCountryByIdQueryHandler
 
         var response = new CountryDetailsResponse(
             country.Id,
-            country.IsCode,
+            country.IsoCode,
             country.DefaultCurrency,
             country.TimeZone,
             country.IsActive,

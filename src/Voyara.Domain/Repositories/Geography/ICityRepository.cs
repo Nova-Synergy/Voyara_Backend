@@ -8,6 +8,10 @@ namespace Voyara.Domain.Repositories.Geography;
 /// </summary>
 public interface ICityRepository
 {
+    /// <summary>Lists cities, optionally of one country and/or only active or inactive ones.</summary>
+    /// <param name="countryId">Only the cities of this country.</param>
+    /// <param name="isActive">Only active (true) or inactive (false) cities.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
     Task<IReadOnlyList<City>> GetAllAsync(
         int? countryId = null,
         bool? isActive = null,

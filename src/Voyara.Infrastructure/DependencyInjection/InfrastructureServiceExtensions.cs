@@ -1,12 +1,17 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
-
+using Voyara.Application.Abstractions.Identity;
 using Voyara.Application.Abstractions;
 using Voyara.Application.Administration.Users;
+using Voyara.Application.Currency;
+using Voyara.Application.Guides;
+using Voyara.Application.Moderation;
+using Voyara.Application.Transportation;
+using Voyara.Domain.Repositories.Administration;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.Community;
 using Voyara.Domain.Repositories.Culture_Rules;
@@ -32,10 +37,14 @@ using Voyara.Infrastructure.Persistence.Repositories.Community;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
 using Voyara.Infrastructure.Persistence.Repositories.Geography;
 using Voyara.Infrastructure.Persistence.Repositories.Identity;
+using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
-using Voyara.Infrastructure.Persistence.Repositories.Transportation;
+using Voyara.Infrastructure.Persistence.Repositories.Moderation;
+using Voyara.Infrastructure.Persistence.Repositories.Notifications;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
+using Voyara.Infrastructure.Persistence.Repository.Guides;
+using Voyara.Infrastructure.Persistence;
 using Voyara.Infrastructure.Recommendations;
 
 namespace Voyara.Infrastructure.DependencyInjection;
@@ -150,6 +159,48 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IGuideReadRepository, GuideReadRepository>();
         services.AddScoped<IGuideRoleGranter, GuideRoleGranter>();
 
+
+        // Identity and security
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddScoped<IInterestRepository, InterestRepository>();
+        services.AddScoped<ITouristProfileRepository, TouristProfileRepository>();
+        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
+
+        // Geography
+        services.AddScoped<ICountryRepository, CountryRepository>();
+
+        // Community
+        services.AddScoped<IReviewRepository, ReviewRepository>();
+        services.AddScoped<IFavoriteRepository, FavoriteRepository>();
+        services.AddScoped<IPlaceSuggestionRepository, PlaceSuggestionRepository>();
+
+        // Administration
+        services.AddScoped<IDashboardStatisticsRepository, DashboardStatisticsRepository>();
+
+        // Transportation read model
+        services.AddScoped<ICityTransportReadRepository, CityTransportReadRepository>();
+
+        // Guides
+        services.AddScoped<IGuideRequestRepository, GuideRequestRepository>();
+        services.AddScoped<IGuideRequestReadRepository, GuideRequestReadRepository>();
+        services.AddScoped<IGuideAvailabilityRepository, GuideAvailabilityRepository>();
+        services.AddScoped<IGuideExpertiseRepository, GuideExpertiseRepository>();
+        services.AddScoped<IGuideLanguageRepository, GuideLanguageRepository>();
+        services.AddScoped<IGuidePricingRepository, GuidePricingRepository>();
+        services.AddScoped<IGuideReviewRepository, GuideReviewRepository>();
+        services.AddScoped<IGuideSessionRepository, GuideSessionRepository>();
+        services.AddScoped<IGuideTimeOffRepository, GuideTimeOffRepository>();
+        services.AddScoped<IChatThreadRepository, ChatThreadRepository>();
+        services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
+
+        // Reporting and moderation (F29)
+        services.AddScoped<IReportRepository, ReportRepository>();
+        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+        services.AddScoped<IReportReadRepository, ReportReadRepository>();
+        services.AddScoped<IAuditLogReadRepository, AuditLogReadRepository>();
+        services.AddScoped<IReportTargetGateway, ReportTargetGateway>();
 
         services.AddScoped<IAdminUserReadRepository, AdminUserReadRepository>();
         services.AddScoped<IAdminUserStore, AdminUserStore>();

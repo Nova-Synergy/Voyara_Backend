@@ -1,4 +1,5 @@
-﻿using Voyara.Domain.Entities.Moderation;
+﻿using System.Text.Json;
+using Voyara.Domain.Entities.Moderation;
 
 namespace Voyara.Application.Moderation.DTOs;
 
@@ -12,6 +13,7 @@ namespace Voyara.Application.Moderation.DTOs;
 /// <param name="TargetId">The identifier of the affected entity or resource.</param>
 /// <param name="Timestamp">The timestamp when the action occurred.</param>
 /// <param name="DetailsJson">A JSON-formatted payload containing additional context about the action.</param>
+/// <param name="Details">The same payload as a JSON object, so clients do not have to parse <paramref name="DetailsJson"/>.</param>
 public sealed record AuditLogResponse(
     long Id,
     Guid ActorId,
@@ -19,7 +21,8 @@ public sealed record AuditLogResponse(
     string TargetType,
     string TargetId,
     DateTimeOffset Timestamp,
-    string DetailsJson)
+    string DetailsJson,
+    JsonElement Details)
 {
     /// <summary>
     /// Maps an <see cref="AuditLog"/> entity to an <see cref="AuditLogResponse"/> DTO.
@@ -35,6 +38,13 @@ public sealed record AuditLogResponse(
             auditLog.TargetType,
             auditLog.TargetId,
             auditLog.Timestamp,
-            auditLog.Details.Json);
+            auditLog.Details.Json,
+            ParseDetails(auditLog.Details.Json));
+    }
+
+    private static JsonElement ParseDetails(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.Clone();
     }
 }

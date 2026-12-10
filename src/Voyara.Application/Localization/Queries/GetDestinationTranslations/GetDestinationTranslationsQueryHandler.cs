@@ -35,6 +35,7 @@ public sealed class GetDestinationTranslationsQueryHandler
                     "Destination was not found."));
         }
 
-        return Result.Success(destination.Translations);
+        return Result.Success<IReadOnlyList<DestinationTranslationResponse>>(
+            destination.Translations.Select(DestinationTranslationResponse.From).ToList());
     }
 }
