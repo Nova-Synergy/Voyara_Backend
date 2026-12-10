@@ -52,7 +52,7 @@ public sealed class AddJourneyItemCommandHandler : IRequestHandler<AddJourneyIte
             ? parsedMode
             : TransportMode.Walking;
 
-        // City identifiers are integers; a destination always belongs to a city, so it provides the default.
+        // A destination always belongs to a city, so it provides the default.
         Guid? cityId = request.CityId ?? destination.CityId;
 
         var item = journey.AddItem(

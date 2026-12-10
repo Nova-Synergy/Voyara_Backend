@@ -16,8 +16,6 @@ using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.Community;
 using Voyara.Domain.Repositories.Culture_Rules;
 using Voyara.Domain.Repositories.Geography;
-using Voyara.Domain.Repositories.Guides;
-using Voyara.Domain.Repositories.Identity;
 using Voyara.Domain.Repositories.LocalInfo;
 using Voyara.Domain.Repositories.Localization;
 using Voyara.Domain.Repositories.Moderation;
@@ -30,6 +28,9 @@ using Voyara.Infrastructure.Currency;
 using Voyara.Infrastructure.FileStorage;
 using Voyara.Infrastructure.Identity;
 using Voyara.Infrastructure.Notifications;
+using Voyara.Infrastructure.Recommendations;
+
+using Voyara.Infrastructure.Persistence;
 using Voyara.Infrastructure.Persistence.Interceptors;
 using Voyara.Infrastructure.Persistence.Outbox;
 using Voyara.Infrastructure.Persistence.Repositories.Administration;
@@ -37,7 +38,6 @@ using Voyara.Infrastructure.Persistence.Repositories.Catalog;
 using Voyara.Infrastructure.Persistence.Repositories.Community;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
 using Voyara.Infrastructure.Persistence.Repositories.Geography;
-using Voyara.Infrastructure.Persistence.Repositories.Guides;
 using Voyara.Infrastructure.Persistence.Repositories.Identity;
 using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
@@ -85,7 +85,7 @@ public static class InfrastructureServiceExtensions
 
             options.UseSqlServer(
                     databaseOptions.ConnectionString,
-                    sqlServer => sqlServer.UseNetTopologySuite())
+                    sql => sql.UseNetTopologySuite())
                 .AddInterceptors(
                     sp.GetServices<SaveChangesInterceptor>().ToArray());
         });
@@ -94,6 +94,7 @@ public static class InfrastructureServiceExtensions
 
         // Catalog repositories
         services.AddScoped<IDestinationRepository, DestinationRepository>();
+        services.AddScoped<IPlaceSuggestionRepository, PlaceSuggestionRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICityRepository, CityRepository>();
 

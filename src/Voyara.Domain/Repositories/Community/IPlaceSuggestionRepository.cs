@@ -43,6 +43,18 @@ public interface IPlaceSuggestionRepository
         Guid userId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Retrieves a page of suggestions for administration, optionally filtered by status.</summary>
+    Task<IReadOnlyList<PlaceSuggestion>> SearchAsync(
+        SuggestionStatus? status,
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Counts active suggestions matching an optional status.</summary>
+    Task<int> CountAsync(
+        SuggestionStatus? status,
+        CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Retrieves place suggestions having the specified status.
     /// </summary>

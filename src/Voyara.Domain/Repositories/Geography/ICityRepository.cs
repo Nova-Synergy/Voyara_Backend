@@ -17,18 +17,9 @@ public interface ICityRepository
         bool? isActive = null,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Gets a city with its country, or null when it does not exist.</summary>
-    /// <param name="id">The city identifier.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    Task<City?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<City?> GetByIdWithCountryAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
 
-    /// <summary>Gets a city with its country, or null when it does not exist.</summary>
-    /// <param name="id">The city identifier.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    Task<City?> GetByIdWithCountryAsync(Guid id, CancellationToken cancellationToken = default);
-
-    /// <summary>Checks whether a city exists.</summary>
-    /// <param name="id">The city identifier.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> ExistsAsync(Guid cityId, CancellationToken cancellationToken = default);
 }

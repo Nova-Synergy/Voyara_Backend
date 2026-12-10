@@ -160,7 +160,8 @@ public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destinat
             x.Status
         });
 
-        // Supports browsing the destinations of a category.
-        builder.HasIndex(x => x.CategoryId);
+            // Supports spatial (nearby) queries.
+            builder.HasIndex(x => x.Location);
+        }
     }
 }

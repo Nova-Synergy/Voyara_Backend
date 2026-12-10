@@ -47,6 +47,9 @@ public sealed class CategoryRepository : ICategoryRepository
             .ToListAsync(cancellationToken);
     }
 
+    public Task<IReadOnlyList<Category>> GetAllAsync(CancellationToken cancellationToken = default)
+        => GetAllAsync(null, null, cancellationToken);
+
     public Task<bool> ExistsByCodeAsync(
         string code,
         CancellationToken cancellationToken = default)

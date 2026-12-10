@@ -147,8 +147,7 @@ namespace Voyara.Domain.Entities.Catalog
         /// Convenience factory method to construct a draft destination from name, description, and location.
         /// </summary>
         public static Destination Create(string name, string? description, GeoPoint location)
-            => Create(location, Guid.NewGuid(), Guid.NewGuid(), 60, "en", name, description, null);
-
+              => Create(location, Guid.NewGuid(), Guid.NewGuid(), 60, "en", name, description, null);
         // ------------------------------------------------------------------ lifecycle
 
         /// <summary>Makes a draft destination publicly visible.</summary>
@@ -426,7 +425,7 @@ namespace Voyara.Domain.Entities.Catalog
 
         private static void EnsureCityId(Guid cityId)
         {
-            if (cityId == Guid.Empty)
+            if (cityId == Guid.Empty )
                 throw new ArgumentException("Identifier is required.", nameof(cityId));
         }
 

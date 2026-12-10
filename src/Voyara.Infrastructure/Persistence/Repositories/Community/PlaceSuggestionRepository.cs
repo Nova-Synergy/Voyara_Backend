@@ -31,7 +31,7 @@ public sealed class PlaceSuggestionRepository
         return _context.PlaceSuggestions
             .Include(suggestion => suggestion.Photos)
             .FirstOrDefaultAsync(
-                suggestion => suggestion.Id == id,
+                suggestion => suggestion.Id == id && !suggestion.IsDeleted,
                 cancellationToken);
     }
 
@@ -45,7 +45,7 @@ public sealed class PlaceSuggestionRepository
         return await _context.PlaceSuggestions
             .AsNoTracking()
             .Include(suggestion => suggestion.Photos)
-            .Where(suggestion => suggestion.UserId == userId)
+            .Where(suggestion => suggestion.UserId == userId && !suggestion.IsDeleted)
             .OrderByDescending(suggestion => suggestion.CreatedAt)
             .Skip(skip)
             .Take(take)
@@ -59,8 +59,43 @@ public sealed class PlaceSuggestionRepository
     {
         return _context.PlaceSuggestions
             .CountAsync(
-                suggestion => suggestion.UserId == userId,
+                suggestion => suggestion.UserId == userId && !suggestion.IsDeleted,
                 cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PlaceSuggestion>> SearchAsync(
+        SuggestionStatus? status,
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _context.PlaceSuggestions
+            .AsNoTracking()
+            .Include(suggestion => suggestion.Photos)
+            .Where(suggestion => !suggestion.IsDeleted);
+
+        if (status.HasValue)
+            query = query.Where(suggestion => suggestion.Status == status.Value);
+
+        return await query
+            .OrderBy(suggestion => suggestion.CreatedAt)
+            .ThenBy(suggestion => suggestion.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<int> CountAsync(
+        SuggestionStatus? status,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _context.PlaceSuggestions.Where(suggestion => !suggestion.IsDeleted);
+        if (status.HasValue)
+            query = query.Where(suggestion => suggestion.Status == status.Value);
+
+        return query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -71,7 +106,7 @@ public sealed class PlaceSuggestionRepository
         return await _context.PlaceSuggestions
             .AsNoTracking()
             .Include(suggestion => suggestion.Photos)
-            .Where(suggestion => suggestion.Status == status)
+            .Where(suggestion => suggestion.Status == status && !suggestion.IsDeleted)
             .OrderBy(suggestion => suggestion.CreatedAt)
             .ToListAsync(cancellationToken);
     }

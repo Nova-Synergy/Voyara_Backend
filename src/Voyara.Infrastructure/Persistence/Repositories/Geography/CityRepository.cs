@@ -15,11 +15,7 @@ public sealed class CityRepository : ICityRepository
         _context = context;
     }
 
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<City>> GetAllAsync(
-        int? countryId = null,
-        bool? isActive = null,
-        CancellationToken cancellationToken = default)
+    public Task<City?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var query = _context.Cities.AsNoTracking().Include(city => city.Country).AsQueryable();
 
@@ -45,8 +41,16 @@ public sealed class CityRepository : ICityRepository
         => _context.Cities
             .Include(city => city.Country)
             .FirstOrDefaultAsync(city => city.Id == id, cancellationToken);
+    }
 
-    /// <inheritdoc />
-    public Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
-        => _context.Cities.AnyAsync(city => city.Id == id, cancellationToken);
+    public Task<City?> GetByIdWithCountryAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+        => _context.Cities
+            .AsNoTracking()
+            .Include(c => c.Country)
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
+    public Task<bool> ExistsAsync(Guid cityId, CancellationToken cancellationToken = default)
+        => _context.Cities.AnyAsync(c => c.Id == cityId, cancellationToken);
 }

@@ -1,4 +1,4 @@
-﻿namespace Voyara.Application.DTOs;
+namespace Voyara.Application.DTOs;
 
 public sealed record CityResponse(
     Guid Id,
