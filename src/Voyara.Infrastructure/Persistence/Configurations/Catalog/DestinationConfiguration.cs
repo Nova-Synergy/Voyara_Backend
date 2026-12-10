@@ -1,8 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using NetTopologySuite.Geometries;
 using Voyara.Domain.Entities.Catalog;
-using Voyara.Domain.ValueObjects;
 
 namespace Voyara.Infrastructure.Persistence.Configurations.Catalog;
 
@@ -85,8 +83,8 @@ public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destinat
                 .IsRequired(false)
                 .HasMaxLength(100);
 
-            // Configures optimistic concurrency through the PostgreSQL xmin system column.
-            builder.Property<uint>("xmin")
+            // Configures optimistic concurrency through a SQL Server rowversion column.
+            builder.Property<byte[]>("RowVersion")
                 .IsRowVersion();
 
             // Domain events are raised in memory and published through the outbox; they are never mapped.

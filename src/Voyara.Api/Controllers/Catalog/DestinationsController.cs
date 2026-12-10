@@ -5,6 +5,7 @@ using Voyara.Api.Contracts.Catalog;
 using Voyara.Api.Localization;
 using Voyara.Application.Catalog.Commands.CreateDestination;
 using Voyara.Application.Catalog.Queries.GetDestinationById;
+using Voyara.Application.Catalog.Queries.GetDestinationCoordinates;
 using Voyara.Application.Catalog.Queries.SearchDestinations;
 
 namespace Voyara.Api.Controllers.Catalog;
@@ -60,6 +61,14 @@ public sealed class DestinationsController : BaseApiController
 
         return HandleResult(result);
     }
+
+    /// <summary>Gets the map coordinates of a published destination.</summary>
+    [HttpGet("{id:guid}/coordinates")]
+    public async Task<IActionResult> GetCoordinates(
+        Guid id,
+        [FromQuery] string? language,
+        CancellationToken cancellationToken)
+        => HandleResult(await Sender.Send(new GetDestinationCoordinatesQuery(id, language), cancellationToken));
 
     /// <summary>Creates a new destination in Draft status.</summary>
     [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
