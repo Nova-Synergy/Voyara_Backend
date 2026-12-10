@@ -13,10 +13,7 @@ public sealed class ReviewRepository : IReviewRepository
 {
     private readonly VoyaraDbContext _context;
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ReviewRepository"/> class.
-    /// </summary>
-    /// <param name="context">The database context used for community persistence.</param>
+    /// <summary>Initializes the repository.</summary>
     public ReviewRepository(VoyaraDbContext context)
     {
         _context = context;
@@ -40,7 +37,6 @@ public sealed class ReviewRepository : IReviewRepository
         Guid userId,
         CancellationToken cancellationToken = default)
     {
-        // Tracking is required because the caller modifies the aggregate.
         return _context.Reviews
             .Include(review => review.Photos)
             .FirstOrDefaultAsync(
@@ -50,6 +46,7 @@ public sealed class ReviewRepository : IReviewRepository
                 cancellationToken);
     }
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Review>> GetByUserIdAsync(
         Guid userId,
         CancellationToken cancellationToken = default)
@@ -75,8 +72,8 @@ public sealed class ReviewRepository : IReviewRepository
             .Where(review => review.UserId == userId)
             .OrderByDescending(review => review.VisitDate)
             .ThenByDescending(review => review.Id)
-            .Skip(skip)
-            .Take(take)
+            .Skip(Math.Max(0, skip))
+            .Take(Math.Max(1, take))
             .ToListAsync(cancellationToken);
     }
 

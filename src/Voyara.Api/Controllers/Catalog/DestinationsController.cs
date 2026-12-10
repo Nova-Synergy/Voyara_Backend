@@ -7,6 +7,9 @@ using Voyara.Application.Catalog.Commands.CreateDestination;
 using Voyara.Application.Catalog.Queries.GetDestinationById;
 using Voyara.Application.Catalog.Queries.GetDestinationCoordinates;
 using Voyara.Application.Catalog.Queries.SearchDestinations;
+using Voyara.Application.Catalog.Queries.GetDestinationImages;
+using Voyara.Application.Catalog.Queries.GetDestinationRelatedInformation;
+using Voyara.Application.Community.Queries.GetDestinationReviews;
 
 namespace Voyara.Api.Controllers.Catalog;
 
@@ -36,10 +39,6 @@ public sealed class DestinationsController : BaseApiController
                 request.Page,
                 request.PageSize),
             cancellationToken));
-
-        var query = new SearchDestinationsQuery(searchTerm, page, pageSize, Request.GetPreferredLanguages(lang));
-        return HandleResult(await Sender.Send(query, cancellationToken));
-    }
 
     /// <summary>Gets a single destination by identifier, localized for the caller.</summary>
     /// <param name="id">Identifier of the destination.</param>
