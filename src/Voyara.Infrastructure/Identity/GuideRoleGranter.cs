@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using Voyara.Application.Abstractions.Authorization;
 using Voyara.Domain.Entities.Identity;
 using Voyara.Infrastructure.Persistence;

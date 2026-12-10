@@ -13,7 +13,15 @@ public sealed class DomainLifecycleTests
     public void Destination_ShouldEnforcePublishAndArchiveLifecycle()
     {
         var location = GeoPoint.Create(30.0444, 31.2357).Value;
-        var destination = Destination.Create("Egyptian Museum", "Historic museum", location);
+        var destination = Destination.Create(
+            location,
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            60,
+            "en",
+            "Egyptian Museum",
+            "Historic museum",
+            null);
 
         Assert.Equal(DestinationStatus.Draft, destination.Status);
         destination.Publish();

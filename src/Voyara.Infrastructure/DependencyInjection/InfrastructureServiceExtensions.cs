@@ -8,7 +8,9 @@ using StackExchange.Redis;
 using Voyara.Application.Abstractions;
 using Voyara.Application.Administration.Users;
 using Voyara.Domain.Repositories.Catalog;
+using Voyara.Domain.Repositories.Community;
 using Voyara.Domain.Repositories.Culture_Rules;
+using Voyara.Domain.Repositories.Geography;
 using Voyara.Domain.Repositories.LocalInfo;
 using Voyara.Domain.Repositories.Community;
 using Voyara.Infrastructure.Persistence.Repositories.Community;
@@ -19,13 +21,16 @@ using Voyara.Infrastructure.Currency;
 using Voyara.Infrastructure.FileStorage;
 using Voyara.Infrastructure.Identity;
 using Voyara.Infrastructure.Notifications;
+using Voyara.Infrastructure.Recommendations;
 
 using Voyara.Infrastructure.Persistence;
 using Voyara.Infrastructure.Persistence.Interceptors;
 using Voyara.Infrastructure.Persistence.Outbox;
 using Voyara.Infrastructure.Persistence.Repositories.Administration;
 using Voyara.Infrastructure.Persistence.Repositories.Catalog;
+using Voyara.Infrastructure.Persistence.Repositories.Community;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
+using Voyara.Infrastructure.Persistence.Repositories.Geography;
 using Voyara.Infrastructure.Persistence.Repositories.Identity;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
@@ -50,7 +55,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<INotificationPreferenceRepository, NotificationPreferenceRepository>();
         services.AddScoped<ILanguageRepository, LanguageRepository>();
-        services.AddScoped<IFavoriteRepository, FavoriteRepository>();
+        services.AddScoped<IReviewRepository, ReviewRepository>();
         services.AddOptions<DatabaseOptions>().Bind(configuration.GetSection(DatabaseOptions.SectionName));
         services.AddOptions<RedisOptions>().Bind(configuration.GetSection(RedisOptions.SectionName));
         services.AddOptions<FileStorageOptions>().Bind(configuration.GetSection(FileStorageOptions.SectionName));
@@ -68,9 +73,9 @@ public static class InfrastructureServiceExtensions
                     Microsoft.Extensions.Options.IOptions<DatabaseOptions>>()
                 .Value;
 
-            options.UseNpgsql(
+            options.UseSqlServer(
                     databaseOptions.ConnectionString,
-                    npgsql => npgsql.UseNetTopologySuite())
+                    sql => sql.UseNetTopologySuite())
                 .AddInterceptors(
                     sp.GetServices<SaveChangesInterceptor>().ToArray());
         });
@@ -79,6 +84,7 @@ public static class InfrastructureServiceExtensions
 
         // Catalog repositories
         services.AddScoped<IDestinationRepository, DestinationRepository>();
+        services.AddScoped<IPlaceSuggestionRepository, PlaceSuggestionRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICityRepository, CityRepository>();
 

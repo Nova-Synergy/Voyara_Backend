@@ -11,5 +11,5 @@ namespace Voyara.Application.Recommendations.Queries.GetActivityRecommendations;
 /// <param name="CategoryId">Optional category filter.</param>
 public sealed record GetActivityRecommendationsQuery(
     int Limit = 5,
-    int? CityId = null,
+    Guid? CityId = null,
     Guid? CategoryId = null) : IQuery<IReadOnlyList<ActivityRecommendationResponse>>;
