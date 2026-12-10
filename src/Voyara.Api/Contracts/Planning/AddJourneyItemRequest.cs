@@ -12,7 +12,7 @@ namespace Voyara.Api.Contracts.Planning;
 public sealed record AddJourneyItemRequest(
     int DayNumber,
     Guid DestinationId,
-    int? CityId,
+    Guid? CityId,
     TimeSpan? StartTime,
     TimeSpan? EndTime,
     string? Transport);

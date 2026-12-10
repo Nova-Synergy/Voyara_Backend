@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Voyara.Api.Contracts.Guide;
 using Voyara.Application.Guides.Commands.CreateGuideProfile;
 using Voyara.Application.Guides.Commands.SubmitGuideApplication;
 using Voyara.Application.Guides.Commands.UpdateGuideProfile;
@@ -93,5 +94,5 @@ namespace Voyara.Api.Controllers.Guides
         [Authorize]
         public async Task<IActionResult> Submit(CancellationToken cancellationToken)
             => HandleResult(await Sender.Send(new SubmitGuideApplicationCommand(), cancellationToken));
-
+    }
 }

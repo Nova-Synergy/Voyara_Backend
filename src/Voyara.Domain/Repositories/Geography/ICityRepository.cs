@@ -1,11 +1,10 @@
-﻿
 using Voyara.Domain.Entities.Geography;
 
 namespace Voyara.Domain.Repositories.Geography;
 
 /// <summary>
-/// Provides read-side access to cities.
-/// Cities are created and changed only through Country.
+/// Read-side lookups for <see cref="City"/>. Cities are created and changed only through
+/// <see cref="Country"/>, so this contract has no add/update operations.
 /// </summary>
 public interface ICityRepository
 {
@@ -14,10 +13,9 @@ public interface ICityRepository
         bool? isActive = null,
         CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Gets a city with its country, or null when it does not exist.
-    /// </summary>
-    Task<City?> GetByIdAsync(
+    Task<City?> GetByIdWithCountryAsync(
         Guid id,
         CancellationToken cancellationToken = default);
+
+    Task<bool> ExistsAsync(Guid cityId, CancellationToken cancellationToken = default);
 }

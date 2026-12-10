@@ -88,7 +88,7 @@ public sealed class CitiesHandlersTests
         public FakeCountryRepository(params Country[] countries)
             => _countries.AddRange(countries);
 
-        public Task<Country?> GetByCityIdAsync(int cityId, CancellationToken cancellationToken = default)
+        public Task<Country?> GetByCityIdAsync(Guid cityId, CancellationToken cancellationToken = default)
             => Task.FromResult(_countries.FirstOrDefault(c => c.Cities.Any(city => city.Id == cityId)));
 
         public Task<IReadOnlyList<Country>> GetAllAsync(bool? isActive = null, string? search = null, CancellationToken cancellationToken = default)
@@ -117,5 +117,11 @@ public sealed class CitiesHandlersTests
             SaveCalls++;
             return Task.FromResult(1);
         }
+
+        public Task BeginTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task CommitTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task RollbackTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

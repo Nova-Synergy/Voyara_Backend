@@ -5,6 +5,7 @@ using Voyara.Api.Contracts.Catalog;
 using Voyara.Api.Localization;
 using Voyara.Application.Catalog.Commands.CreateDestination;
 using Voyara.Application.Catalog.Queries.GetDestinationById;
+using Voyara.Application.Catalog.Queries.GetDestinationCoordinates;
 using Voyara.Application.Catalog.Queries.SearchDestinations;
 using Voyara.Application.Catalog.Queries.GetDestinationImages;
 using Voyara.Application.Catalog.Queries.GetDestinationRelatedInformation;
@@ -60,37 +61,13 @@ public sealed class DestinationsController : BaseApiController
         return HandleResult(result);
     }
 
-    /// <summary>Gets category, geography, opening hours, exceptions and ticket prices for a destination.</summary>
-    [HttpGet("{id:guid}/related-information")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetRelatedInformation(
+    /// <summary>Gets the map coordinates of a published destination.</summary>
+    [HttpGet("{id:guid}/coordinates")]
+    public async Task<IActionResult> GetCoordinates(
         Guid id,
+        [FromQuery] string? language,
         CancellationToken cancellationToken)
-        => HandleResult(await Sender.Send(
-            new GetDestinationRelatedInformationQuery(id),
-            cancellationToken));
-
-    /// <summary>Gets the ordered image gallery of a destination.</summary>
-    [HttpGet("{id:guid}/images")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetImages(
-        Guid id,
-        CancellationToken cancellationToken)
-        => HandleResult(await Sender.Send(
-            new GetDestinationImagesQuery(id),
-            cancellationToken));
-
-    /// <summary>Gets approved, paginated reviews for a destination.</summary>
-    [HttpGet("{id:guid}/reviews")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetReviews(
-        Guid id,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10,
-        CancellationToken cancellationToken = default)
-        => HandleResult(await Sender.Send(
-            new GetDestinationReviewsQuery(id, page, pageSize),
-            cancellationToken));
+        => HandleResult(await Sender.Send(new GetDestinationCoordinatesQuery(id, language), cancellationToken));
 
     /// <summary>Creates a new destination in Draft status.</summary>
     [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
@@ -98,12 +75,14 @@ public sealed class DestinationsController : BaseApiController
     public async Task<IActionResult> Create(CreateDestinationRequest request, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(
             new CreateDestinationCommand(
-                request.Name,
-                request.Description,
-                request.Latitude,
-                request.Longitude,
                 request.CityId,
                 request.CategoryId,
-                request.EstimatedVisitMinutes),
+                request.EstimatedVisitMinutes,
+                request.LanguageCode,
+                request.Name,
+                request.Description,
+                request.CultureNotes,
+                request.Latitude,
+                request.Longitude),
             cancellationToken));
 }

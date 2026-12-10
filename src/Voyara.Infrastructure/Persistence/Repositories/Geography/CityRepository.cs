@@ -1,4 +1,3 @@
-﻿
 using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Repositories.Geography;
@@ -14,34 +13,21 @@ public sealed class CityRepository : ICityRepository
         _context = context;
     }
 
-    public async Task<IReadOnlyList<City>> GetAllAsync(
-        int? countryId = null,
-        bool? isActive = null,
-        CancellationToken cancellationToken = default)
-    {
-        IQueryable<City> query = _context.Cities
-            .Include(city => city.Country)
-            .AsNoTracking();
-
-        if (countryId.HasValue)
-        {
-            query = query.Where(city => city.CountryId == countryId.Value);
-        }
-
-        if (isActive.HasValue)
-        {
-            query = query.Where(city => city.IsActive == isActive.Value);
-        }
-
-        return await query.ToListAsync(cancellationToken);
-    }
-
-    public Task<City?> GetByIdAsync(
-        Guid id,
-        CancellationToken cancellationToken = default)
+    public Task<City?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return _context.Cities
             .Include(city => city.Country)
             .FirstOrDefaultAsync(city => city.Id == id, cancellationToken);
     }
+
+    public Task<City?> GetByIdWithCountryAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+        => _context.Cities
+            .AsNoTracking()
+            .Include(c => c.Country)
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
+    public Task<bool> ExistsAsync(Guid cityId, CancellationToken cancellationToken = default)
+        => _context.Cities.AnyAsync(c => c.Id == cityId, cancellationToken);
 }
