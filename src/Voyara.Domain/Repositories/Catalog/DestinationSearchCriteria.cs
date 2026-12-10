@@ -26,7 +26,7 @@ public sealed record DestinationSearchCriteria
     public int? CountryId { get; init; }
 
     /// <summary>Restricts results to destinations in this city; null means any city.</summary>
-    public int? CityId { get; init; }
+    public Guid? CityId { get; init; }
 
     /// <summary>Restricts results to destinations of this category; null means any category.</summary>
     public Guid? CategoryId { get; init; }

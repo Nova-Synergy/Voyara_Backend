@@ -13,7 +13,7 @@ public sealed class CityRepository : ICityRepository
         _context = context;
     }
 
-    public Task<City?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+    public Task<City?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return _context.Cities
             .Include(city => city.Country)
