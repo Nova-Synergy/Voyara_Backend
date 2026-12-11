@@ -22,34 +22,9 @@ namespace Voyara.Api.Controllers.Moderation;
 public sealed class AdminReportsController : BaseApiController
 {
     /// <summary>Lists reports with optional filters and paging; newest first unless <c>oldestFirst</c> is set.</summary>
-/// <remarks>HTTP GET /api/v1/admin/reports. Requires authentication and administrator authorization.</remarks>
-/// <param name="status">Optional status value used to filter or select the requested data.</param>
-/// <param name="targetType">Optional target type value used to filter or select the requested data.</param>
-/// <param name="targetId">Identifier of the target associated with this operation.</param>
-/// <param name="reporterId">Identifier of the reporter associated with this operation.</param>
-/// <param name="reason">Explanation supplied for the requested rejection or moderation action.</param>
-/// <param name="actionTaken">Optional action taken value used to filter or select the requested data.</param>
-/// <param name="resolvedBy">Optional resolved by value used to filter or select the requested data.</param>
-/// <param name="createdFrom">Optional created from value used to filter or select the requested data.</param>
-/// <param name="createdTo">Optional created to value used to filter or select the requested data.</param>
-/// <param name="oldestFirst">Optional oldest first value used to filter or select the requested data.</param>
-/// <param name="page">One-based page number to return.</param>
-/// <param name="pageSize">Maximum number of items to include in a page.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-    /// <returns>The operation returns <c>200 OK</c> with a collection of report records on success.</returns>/// <returns>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-    /// <response code="200">The request succeeded and returned a collection of report records.</response>/// <response code="200">The request succeeded and returned the paged result&lt;report response&gt; data.</response>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="500">An unexpected server error occurred.</response>
     [HttpGet]
-    [ProducesResponseType(typeof(global::Voyara.Application.DTOs.PagedResult<global::Voyara.Application.Moderation.DTOs.ReportResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> List(
         [FromQuery] ReportStatus? status,
         [FromQuery] ReportTargetType? targetType,
@@ -71,66 +46,33 @@ public sealed class AdminReportsController : BaseApiController
             cancellationToken));
 
     /// <summary>Gets one report, including the moderation actions available on it right now.</summary>
-/// <remarks>HTTP GET /api/v1/admin/reports/{id:guid}. Requires authentication and administrator authorization.</remarks>
-/// <param name="id">Identifier of the report addressed by this operation.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-///     /// <returns>The operation returns <c>200 OK</c> with the report representation on success.</returns><returns>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-///     /// <response code="200">The request succeeded and returned the report representation.</response><response code="200">The request succeeded and returned the report data.</response>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="500">An unexpected server error occurred.</response>
     [HttpGet("{id:guid}")]
-    [ProducesResponseType(typeof(global::Voyara.Application.Moderation.DTOs.ReportResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new GetReportByIdQuery(id), cancellationToken));
 
+    /// <summary>Gets the history of a report in chronological order: who did what and when.</summary>
     [HttpGet("{id:guid}/audit")]
-    [ProducesResponseType(typeof(IReadOnlyList<global::Voyara.Application.Moderation.DTOs.AuditLogResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetAuditTrail(Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new GetReportAuditTrailQuery(id), cancellationToken));
 
     /// <summary>Starts investigating a report (<c>Reported → Investigation</c>).</summary>
-/// <remarks>HTTP POST /api/v1/admin/reports/{id:guid}/investigate. Requires authentication and administrator authorization.</remarks>
-/// <param name="id">Identifier of the investigate addressed by this operation.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
-/// <response code="500">An unexpected server error occurred.</response>
     [HttpPost("{id:guid}/investigate")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status409Conflict)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> StartInvestigation(Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new StartReportInvestigationCommand(id), cancellationToken));
 
-
+    /// <summary>
+    /// Takes a moderation action on the reported item and moves the report to <c>ActionTaken</c>.
+    /// Only allowed while the report is under investigation.
+    /// </summary>
     [HttpPost("{id:guid}/resolve")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status409Conflict)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Resolve(
         Guid id,
         [FromBody] ResolveReportRequest request,
@@ -138,45 +80,16 @@ public sealed class AdminReportsController : BaseApiController
         => HandleResult(await Sender.Send(new ResolveReportCommand(id, request.Action), cancellationToken));
 
     /// <summary>Records the outcome of an action and closes the report (<c>ActionTaken → Resolved</c>).</summary>
-/// <remarks>HTTP POST /api/v1/admin/reports/{id:guid}/outcome. Requires authentication and administrator authorization.</remarks>
-/// <param name="id">Identifier of the outcome addressed by this operation.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The res    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>ponse is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
-/// <response code="500">An unexpected server error occurred.</response>
     [HttpPost("{id:guid}/outcome")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status409Conflict)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> RecordOutcome(Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new RecordReportOutcomeCommand(id), cancellationToken));
 
     /// <summary>Dismisses a report that is under investigation without any action (<c>Investigation → Resolved</c>).</summary>
-/// <remarks>HTTP POST /api/v1/admin/reports/{id:guid}/dismiss. Requires authentication and administrator authorization.</remarks>
-/// <param name="id">Identifier of the dismis addressed by this operation.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
-/// <response code="500">An unexpected server error occurred.</response>
     [HttpPost("{id:guid}/dismiss")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status409Conflict)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Dismiss(Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new DismissReportCommand(id), cancellationToken));
 }

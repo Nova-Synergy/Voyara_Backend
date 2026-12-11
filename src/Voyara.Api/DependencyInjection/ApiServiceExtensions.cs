@@ -127,11 +127,23 @@ public static class ApiServiceExtensions
 
         services.AddSwaggerGen(options =>
         {
-            options.SwaggerDoc("v1", new OpenApiInfo { Title = "Voyara API", Version = "v1" });
-            options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "Voyara.Api.xml"), includeControllerXmlComments: true);
-            options.CustomSchemaIds(type => type.FullName!.Replace("+", "."));
-            options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "Voyara.Application.xml"));
-            options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "Voyara.Domain.xml"));
+            options.SwaggerDoc("v1", new OpenApiInfo
+            {
+                Title = "Voyara API",
+                Version = "v1"
+            });
+
+            // API contracts live in both Voyara.Api and Voyara.Application. Include each
+            // generated XML file so Swagger can render summaries for controllers and DTOs.
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                var xmlPath = Path.ChangeExtension(assembly.Location, ".xml");
+                if (File.Exists(xmlPath))
+                {
+                    options.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
+                }
+            }
+
             options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {
                 Name = "Authorization",

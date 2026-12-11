@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 using Voyara.Api.Authorization;
@@ -18,18 +18,9 @@ namespace Voyara.Api.Controllers.Localization;
 public sealed class LanguagesController : BaseApiController
 {
     /// <summary>Gets every supported language.</summary>
-/// <remarks>HTTP GET /api/v1/admin/languages. Requires authentication and administrator authorization.</remarks>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-    /// <returns>The operation returns <c>200 OK</c> with a collection of language records on success.</returns>/// <returns>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-    /// <response code="200">The request succeeded and returned a collection of language records.</response>/// <response code="200">The request succeeded and returned the i read only list&lt;language&gt; data.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="500">An unexpected server error occurred.</response>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<global::Voyara.Domain.Entities.Localization.Language>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(IReadOnlyList<LanguageResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetAll(
         CancellationToken cancellationToken)
     {
@@ -40,23 +31,10 @@ public sealed class LanguagesController : BaseApiController
     }
 
     /// <summary>Gets a language by code.</summary>
-/// <remarks>HTTP GET /api/v1/admin/languages/{code}. Requires authentication and administrator authorization.</remarks>
-/// <param name="code">Optional code value used to filter or select the requested data.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-///     /// <returns>The operation returns <c>200 OK</c> with the language representation on success.</returns><returns>The response is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-///     /// <response code="200">The request succeeded and returned the language representation.</response><response code="200">The request succeeded and returned the language data.</response>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="500">An unexpected server error occurred.</response>
     [HttpGet("{code}")]
-    [ProducesResponseType(typeof(global::Voyara.Domain.Entities.Localization.Language), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(LanguageResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetByCode(
         string code,
         CancellationToken cancellationToken)
@@ -68,21 +46,11 @@ public sealed class LanguagesController : BaseApiController
     }
 
     /// <summary>Adds a language and returns its code.</summary>
-/// <remarks>HTTP POST /api/v1/admin/languages. Requires authentication and administrator authorization.</remarks>
-/// <param name="command">Validated body containing the values required for this operation.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
-/// <response code="500">An unexpected server error occurred.</response>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status409Conflict)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Create(
         CreateLanguageCommand command,
         CancellationToken cancellationToken)
@@ -93,24 +61,11 @@ public sealed class LanguagesController : BaseApiController
     }
 
     /// <summary>Changes the name and writing direction of a language.</summary>
-/// <remarks>HTTP PUT /api/v1/admin/languages/{code}. Requires authentication and administrator authorization.</remarks>
-/// <param name="code">Value for code used by this operation.</param>
-/// <param name="command">Validated body containing the values required for this operation.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
-/// <response code="500">An unexpected server error occurred.</response>
     [HttpPut("{code}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status409Conflict)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Update(
         string code,
         UpdateLanguageCommand command,
@@ -129,22 +84,11 @@ public sealed class LanguagesController : BaseApiController
     }
 
     /// <summary>Removes a language that is not the default one and has no translations.</summary>
-/// <remarks>HTTP DELETE /api/v1/admin/languages/{code}. Requires authentication and administrator authorization.</remarks>
-/// <param name="code">Value for code used by this operation.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
-/// <response code="500">An unexpected server error occurred.</response>
     [HttpDelete("{code}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status409Conflict)]
-    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Delete(
         string code,
         CancellationToken cancellationToken)
