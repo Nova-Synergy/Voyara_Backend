@@ -6,8 +6,8 @@ using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 using Voyara.Application.Abstractions.Identity;
 using Voyara.Application.Abstractions;
-using Voyara.Application.Abstractions.Identity;
 using Voyara.Application.Administration.Users;
+using Voyara.Application.CultureRules;
 using Voyara.Application.Currency;
 using Voyara.Application.Guides;
 using Voyara.Application.Moderation;
@@ -48,7 +48,6 @@ using Voyara.Infrastructure.Persistence.Repositories.Community;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
 using Voyara.Infrastructure.Persistence.Repositories.Guides;
 using Voyara.Infrastructure.Persistence.Repositories.Identity;
-using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Moderation;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
@@ -100,6 +99,7 @@ public static class InfrastructureServiceExtensions
 
         // Catalog & Geography repositories
         services.AddScoped<IDestinationRepository, DestinationRepository>();
+        services.AddScoped<IDestinationMapReader, DestinationMapReader>();
         services.AddScoped<IPlaceSuggestionRepository, PlaceSuggestionRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICityRepository, CityRepository>();
@@ -181,6 +181,8 @@ public static class InfrastructureServiceExtensions
 
         services.AddScoped<IOutboxProcessor, OutboxProcessor>();
         services.AddScoped<ILocalRuleRepository, LocalRuleRepository>();
+        services.AddScoped<IRuleScopeLookup, RuleScopeLookup>();
+        services.AddScoped<ILocalRuleReader, LocalRuleReader>();
         services.AddScoped<ISafetyGuideRepository, SafetyGuideRepository>();
         services.AddScoped<IEmbassyContactRepository, EmbassyContactRepository>();
         services.AddScoped<IAwarenessArticleRepository, AwarenessArticleRepository>();
