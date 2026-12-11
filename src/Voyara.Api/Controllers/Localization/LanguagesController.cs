@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 using Voyara.Api.Authorization;
 using Voyara.Api.Controllers;
+using Voyara.Application.DTOs;
 using Voyara.Application.Localization.Commands.CreateLanguage;
 using Voyara.Application.Localization.Commands.UpdateLanguage;
 using Voyara.Application.Localization.Commands.DeleteLanguage;
@@ -18,6 +19,8 @@ public sealed class LanguagesController : BaseApiController
 {
     /// <summary>Gets every supported language.</summary>
     [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyList<LanguageResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetAll(
         CancellationToken cancellationToken)
     {
@@ -29,6 +32,9 @@ public sealed class LanguagesController : BaseApiController
 
     /// <summary>Gets a language by code.</summary>
     [HttpGet("{code}")]
+    [ProducesResponseType(typeof(LanguageResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetByCode(
         string code,
         CancellationToken cancellationToken)
@@ -41,6 +47,10 @@ public sealed class LanguagesController : BaseApiController
 
     /// <summary>Adds a language and returns its code.</summary>
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Create(
         CreateLanguageCommand command,
         CancellationToken cancellationToken)
@@ -52,6 +62,10 @@ public sealed class LanguagesController : BaseApiController
 
     /// <summary>Changes the name and writing direction of a language.</summary>
     [HttpPut("{code}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Update(
         string code,
         UpdateLanguageCommand command,
@@ -71,6 +85,10 @@ public sealed class LanguagesController : BaseApiController
 
     /// <summary>Removes a language that is not the default one and has no translations.</summary>
     [HttpDelete("{code}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Delete(
         string code,
         CancellationToken cancellationToken)

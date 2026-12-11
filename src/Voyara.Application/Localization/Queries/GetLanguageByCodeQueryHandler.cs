@@ -1,13 +1,13 @@
 ﻿using MediatR;
+using Voyara.Application.DTOs;
 using Voyara.Domain.Repositories.Localization;
 using Voyara.SharedKernel.Results;
-using Voyara.Domain.Entities.Localization;
 
 namespace Voyara.Application.Localization.Queries.GetLanguageByCode;
 
 /// <summary>Handles single language lookups.</summary>
 public sealed class GetLanguageByCodeQueryHandler
-    : IRequestHandler<GetLanguageByCodeQuery, Result<Language>>
+    : IRequestHandler<GetLanguageByCodeQuery, Result<LanguageResponse>>
 {
     private readonly ILanguageRepository _repository;
 
@@ -18,7 +18,7 @@ public sealed class GetLanguageByCodeQueryHandler
     }
 
     /// <inheritdoc />
-    public async Task<Result<Language>> Handle(
+    public async Task<Result<LanguageResponse>> Handle(
         GetLanguageByCodeQuery request,
         CancellationToken cancellationToken)
     {
@@ -27,12 +27,15 @@ public sealed class GetLanguageByCodeQueryHandler
 
         if (language is null)
         {
-            return Result.Failure<Language>(
+            return Result.Failure<LanguageResponse>(
                 Error.NotFound(
                     "Language.NotFound",
                     $"Language '{request.Code}' was not found."));
         }
 
-        return language;
+        return new LanguageResponse(
+            language.Code,
+            language.Name,
+            language.IsRtl);
     }
 }

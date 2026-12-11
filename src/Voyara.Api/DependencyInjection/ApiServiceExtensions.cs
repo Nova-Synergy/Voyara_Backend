@@ -74,11 +74,13 @@ public static class ApiServiceExtensions
                     NameClaimType = "sub",
                     RoleClaimType = JwtTokenService.RoleClaimType
                 };
+
                 options.Events = new JwtBearerEvents
                 {
                     OnMessageReceived = context =>
                     {
                         var accessToken = context.Request.Query["access_token"];
+
                         if (!string.IsNullOrEmpty(accessToken)
                             && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
                         {
@@ -92,30 +94,45 @@ public static class ApiServiceExtensions
 
         services.AddAuthorization(AuthorizationPolicies.Register);
 
-        var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+        // CORS Configuration
+        var allowedOrigins = configuration
+            .GetSection("Cors:AllowedOrigins")
+            .Get<string[]>() ?? [];
+
+        if (allowedOrigins.Length == 0)
+        {
+            throw new InvalidOperationException(
+                "Cors:AllowedOrigins must contain at least one allowed frontend origin.");
+        }
+
         services.AddCors(options =>
         {
             options.AddPolicy(DefaultCorsPolicy, policy =>
             {
-                if (allowedOrigins.Length > 0)
-                {
-                    policy.WithOrigins(allowedOrigins)
-                        .AllowAnyHeader()
-                        .AllowAnyMethod()
-                        .AllowCredentials();
-                }
+                policy
+                    .WithOrigins(allowedOrigins)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .AllowCredentials();
             });
         });
 
         services.AddSignalR();
+
         services.AddHealthChecks()
             .AddCheck<DatabaseHealthCheck>("database", failureStatus: HealthStatus.Unhealthy)
             .AddCheck<RedisHealthCheck>("redis", failureStatus: HealthStatus.Degraded);
 
         services.AddEndpointsApiExplorer();
+
         services.AddSwaggerGen(options =>
         {
-            options.SwaggerDoc("v1", new OpenApiInfo { Title = "Voyara API", Version = "v1" });
+            options.SwaggerDoc("v1", new OpenApiInfo
+            {
+                Title = "Voyara API",
+                Version = "v1"
+            });
+
             options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {
                 Name = "Authorization",
@@ -125,6 +142,7 @@ public static class ApiServiceExtensions
                 In = ParameterLocation.Header,
                 Description = "Enter a JWT issued for the Voyara API."
             });
+
             options.AddSecurityRequirement(new OpenApiSecurityRequirement
             {
                 {

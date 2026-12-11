@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Contracts.Offline;
 using Voyara.Api.Contracts.Planning;
 using Voyara.Api.Localization;
+using Voyara.Application.DTOs;
 using Voyara.Application.CostEstimation.Commands.GenerateCostEstimate;
 using Voyara.Application.CostEstimation.Queries.ConvertCostBreakdown;
 using Voyara.Application.CostEstimation.Queries.EstimateAccommodationCost;
@@ -34,6 +35,9 @@ public sealed class JourneysController : BaseApiController
     /// <param name="id">The unique identifier of the journey.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(JourneyResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new GetJourneyByIdQuery(id), cancellationToken));
 
@@ -43,6 +47,9 @@ public sealed class JourneysController : BaseApiController
     /// <param name="id">The unique identifier of the journey to validate.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpGet("{id:guid}/validate")]
+    [ProducesResponseType(typeof(JourneyValidationResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Validate(Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new ValidateJourneyQuery(id), cancellationToken));
 
@@ -52,6 +59,9 @@ public sealed class JourneysController : BaseApiController
     /// <param name="request">The journey generation parameters.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpPost("generate")]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Generate(
         [FromBody] GenerateJourneyRequest request,
         CancellationToken cancellationToken)
@@ -75,6 +85,10 @@ public sealed class JourneysController : BaseApiController
     /// <param name="request">Target day number and order.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpPut("{id:guid}/items/{itemId:guid}/move")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> MoveItem(
         Guid id,
         Guid itemId,
@@ -91,6 +105,10 @@ public sealed class JourneysController : BaseApiController
     /// <param name="request">Stop details (destination, day number, time window, transport).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpPost("{id:guid}/items")]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> AddItem(
         Guid id,
         [FromBody] AddJourneyItemRequest request,
@@ -113,6 +131,9 @@ public sealed class JourneysController : BaseApiController
     /// <param name="itemId">The unique identifier of the stop to remove.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpDelete("{id:guid}/items/{itemId:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> RemoveItem(
         Guid id,
         Guid itemId,
@@ -126,6 +147,10 @@ public sealed class JourneysController : BaseApiController
     /// <param name="request">Update parameters.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Update(
         Guid id,
         [FromBody] UpdateJourneyRequest request,
@@ -139,6 +164,10 @@ public sealed class JourneysController : BaseApiController
     /// <param name="request">Customization instruction.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpPost("{id:guid}/customize")]
+    [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Customize(
         Guid id,
         [FromBody] CustomizeJourneyRequest request,
@@ -152,6 +181,9 @@ public sealed class JourneysController : BaseApiController
     /// <param name="currency">Optional currency code (defaults to USD).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpGet("{id:guid}/cost/transportation")]
+    [ProducesResponseType(typeof(CategoryCostEstimateResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> EstimateTransportationCost(
         Guid id,
         [FromQuery] string? currency,
@@ -166,6 +198,9 @@ public sealed class JourneysController : BaseApiController
     /// <param name="tier">Optional lodging tier (e.g. Budget, Standard, Luxury).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpGet("{id:guid}/cost/accommodation")]
+    [ProducesResponseType(typeof(CategoryCostEstimateResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> EstimateAccommodationCost(
         Guid id,
         [FromQuery] string? currency,
@@ -180,6 +215,9 @@ public sealed class JourneysController : BaseApiController
     /// <param name="currency">Optional currency code (defaults to USD).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpGet("{id:guid}/cost/activities")]
+    [ProducesResponseType(typeof(CategoryCostEstimateResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> EstimateActivitiesCost(
         Guid id,
         [FromQuery] string? currency,
@@ -193,6 +231,10 @@ public sealed class JourneysController : BaseApiController
     /// <param name="request">Optional estimation preferences (currency and lodging tier).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpPost("{id:guid}/cost-estimate")]
+    [ProducesResponseType(typeof(CostEstimateResultResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GenerateCostEstimate(
         Guid id,
         [FromBody] GenerateCostEstimateRequest? request,
@@ -208,6 +250,9 @@ public sealed class JourneysController : BaseApiController
     /// <param name="currency">Optional target currency code; a stored estimate keeps its currency when omitted.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpGet("{id:guid}/cost-breakdown")]
+    [ProducesResponseType(typeof(JourneyCostBreakdownResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetCostBreakdown(
         Guid id,
         [FromQuery] string? currency,
@@ -221,6 +266,10 @@ public sealed class JourneysController : BaseApiController
     /// <param name="targetCurrency">The ISO currency code to convert into (e.g. EUR, GBP).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpGet("{id:guid}/cost-breakdown/convert")]
+    [ProducesResponseType(typeof(ConvertedCostBreakdownResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> ConvertCostBreakdown(
         Guid id,
         [FromQuery] string targetCurrency,
@@ -234,6 +283,9 @@ public sealed class JourneysController : BaseApiController
     /// <param name="filter">What to keep; also carries the preferred language.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     [HttpGet("{id:guid}/offline-package")]
+    [ProducesResponseType(typeof(OfflinePackageResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetOfflinePackage(
         Guid id,
         [FromQuery] OfflineFilterRequest filter,
