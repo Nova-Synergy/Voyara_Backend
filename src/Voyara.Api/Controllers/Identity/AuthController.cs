@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Contracts.Identity;
 using Voyara.Api.RateLimiting;
+using Voyara.Application.DTOs;
 using Voyara.Application.Identity.Commands.Login;
 using Voyara.Application.Identity.Commands.Logout;
 using Voyara.Application.Identity.Commands.RefreshAccessToken;
@@ -17,6 +19,10 @@ public sealed class AuthController : BaseApiController
 {
     /// <summary>Registers a new tourist account.</summary>
     [HttpPost("register")]
+    [ProducesResponseType(typeof(RegisteredUserResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Register(RegisterRequest request, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(
@@ -30,16 +36,28 @@ public sealed class AuthController : BaseApiController
 
     /// <summary>Logs in with e-mail and password and returns an access/refresh token pair.</summary>
     [HttpPost("login")]
+    [ProducesResponseType(typeof(AuthTokensResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new LoginCommand(request.Email, request.Password), cancellationToken));
 
     /// <summary>Exchanges a refresh token for a new token pair (the old refresh token is revoked).</summary>
     [HttpPost("refresh")]
+    [ProducesResponseType(typeof(AuthTokensResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Refresh(RefreshTokenRequest request, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new RefreshAccessTokenCommand(request.RefreshToken), cancellationToken));
 
     /// <summary>Ends the session by revoking its refresh token.</summary>
     [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Logout(LogoutRequest request, CancellationToken cancellationToken)
     {
         var result = await Sender.Send(new LogoutCommand(request.RefreshToken), cancellationToken);

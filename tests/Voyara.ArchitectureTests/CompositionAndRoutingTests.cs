@@ -49,7 +49,8 @@ public sealed class CompositionAndRoutingTests
             ["Jwt:SigningKey"] = new string('k', 40),
             ["Jwt:Issuer"] = "Voyara",
             ["Jwt:Audience"] = "Voyara",
-            ["Ai:Provider"] = "Stub"
+            ["Ai:Provider"] = "Stub",
+            ["Cors:AllowedOrigins:0"] = "https://localhost"
         });
 
         builder.Services.AddApplication();
@@ -85,6 +86,19 @@ public sealed class CompositionAndRoutingTests
 
         var swagger = scope.ServiceProvider.GetRequiredService<ISwaggerProvider>().GetSwagger("v1");
         Assert.NotEmpty(swagger.Paths);
+
+        var categoryListResponse = swagger.Paths["/api/v1/admin/categories"]
+            .Operations[Microsoft.OpenApi.Models.OperationType.Get]
+            .Responses["200"]
+            .Content["application/json"].Schema;
+        Assert.Equal("array", categoryListResponse.Type);
+        Assert.Equal("CategoryResponse", categoryListResponse.Items.Reference.Id);
+
+        var categoryResponse = swagger.Paths["/api/v1/admin/categories/{id}"]
+            .Operations[Microsoft.OpenApi.Models.OperationType.Get]
+            .Responses["200"]
+            .Content["application/json"].Schema;
+        Assert.Equal("CategoryResponse", categoryResponse.Reference.Id);
     }
 
     [Fact]
