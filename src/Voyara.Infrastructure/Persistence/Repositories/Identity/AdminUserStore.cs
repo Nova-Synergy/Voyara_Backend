@@ -24,6 +24,7 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Identity
             _context.Set<User>()
                 .Include(u => u.Roles)
                 .Include(u => u.RefreshTokens)
+                .AsSingleQuery()
                 .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
 
         public Task<Role?> FindRoleByNameAsync(string roleName, CancellationToken cancellationToken = default) =>

@@ -13,4 +13,4 @@ builder.Services.AddHostedService<Worker>();
 builder.Services.AddHostedService<GuideRequestExpirationWorker>();
 
 var host = builder.Build();
-host.Run();
+await host.RunAsync();

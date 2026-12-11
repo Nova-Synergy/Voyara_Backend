@@ -12,7 +12,7 @@ namespace Voyara.Api.Contracts.Moderation;
 public sealed record SubmitReportRequest(
 
  [property: JsonRequired] ReportTargetType TargetType,
-   
-    [Required]Guid TargetId,
+
+  [property: JsonRequired] Guid TargetId,
     string Reason,
     string? Comment = null);

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using Voyara.Domain.Enums;
 
 namespace Voyara.Api.Contracts.SafetyEmergency;
@@ -15,10 +16,10 @@ public sealed record UpdateEmbassyContactRequest(string Name, string PhoneNumber
 
 /// <summary>Request body for creating an emergency contact. <c>ScopeId</c> is an int for countries and cities and a Guid for destinations.</summary>
 public sealed record CreateEmergencyContactRequest(
-   
-    [Required] EmergencyType Type,
-    [Required] ScopeType ScopeType, string ScopeId, string Name, string PhoneNumber, string? Notes);
+
+   [property: JsonRequired] EmergencyType Type,
+   [property: JsonRequired]  ScopeType ScopeType, string ScopeId, string Name, string PhoneNumber, string? Notes);
 
 /// <summary>Request body for changing an emergency contact. The scope never changes.</summary>
 public sealed record UpdateEmergencyContactRequest(
-    [Required]EmergencyType Type, string Name, string PhoneNumber, string? Notes);
+    [property: JsonRequired] EmergencyType Type, string Name, string PhoneNumber, string? Notes);

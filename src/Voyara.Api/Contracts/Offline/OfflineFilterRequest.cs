@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using Voyara.Application.OfflineInformation;
 
 namespace Voyara.Api.Contracts.Offline;
@@ -13,8 +14,8 @@ public sealed class OfflineFilterRequest
     public string[]? RuleTypes { get; set; }
 
     /// <summary>Keeps only official rules.</summary>
-    
-    [Required]
+
+    [property: JsonRequired]
     public bool OfficialRulesOnly { get; set; }
 
     /// <summary>Keeps only embassies that represent this nationality (two-letter code).</summary>

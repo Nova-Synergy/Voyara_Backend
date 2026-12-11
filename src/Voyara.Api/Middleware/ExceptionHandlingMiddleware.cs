@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
@@ -8,8 +9,8 @@ using Voyara.Application.Abstractions;
 namespace Voyara.Api.Middleware;
 
 /// <summary>
-/// Global exception handler converting unhandled exceptions into ProblemDetails responses;
-/// internal details are hidden outside the development environment.
+/// Global exception handler converting unhandled exceptions into ProblemDetails responses.
+/// Internal details are hidden outside the development environment.
 /// </summary>
 public sealed class ExceptionHandlingMiddleware
 {
@@ -17,7 +18,33 @@ public sealed class ExceptionHandlingMiddleware
     private readonly ILogger<ExceptionHandlingMiddleware> _logger;
     private readonly IHostEnvironment _environment;
 
-    /// <summary>Creates the middleware.</summary>
+    private static readonly Action<ILogger, string, string, Exception?>
+        RequestCancelledLogger = LoggerMessage.Define<string, string>(
+            LogLevel.Information,
+            new EventId(1, nameof(RequestCancelledLogger)),
+            "Request cancelled by client while processing {Method} {Path}");
+
+    private static readonly Action<ILogger, string, string, Exception?>
+        ConcurrencyConflictLogger = LoggerMessage.Define<string, string>(
+            LogLevel.Warning,
+            new EventId(2, nameof(ConcurrencyConflictLogger)),
+            "Concurrency conflict while processing {Method} {Path}");
+
+    private static readonly Action<ILogger, string, string, Exception?>
+        UniqueConstraintConflictLogger = LoggerMessage.Define<string, string>(
+            LogLevel.Warning,
+            new EventId(3, nameof(UniqueConstraintConflictLogger)),
+            "Unique constraint conflict while processing {Method} {Path}");
+
+    private static readonly Action<ILogger, string, string, Exception?>
+        UnhandledExceptionLogger = LoggerMessage.Define<string, string>(
+            LogLevel.Error,
+            new EventId(4, nameof(UnhandledExceptionLogger)),
+            "Unhandled exception while processing {Method} {Path}");
+
+    /// <summary>
+    /// Creates the middleware.
+    /// </summary>
     public ExceptionHandlingMiddleware(
         RequestDelegate next,
         ILogger<ExceptionHandlingMiddleware> logger,
@@ -28,33 +55,40 @@ public sealed class ExceptionHandlingMiddleware
         _environment = environment;
     }
 
-    /// <summary>Invokes the middleware.</summary>
+    /// <summary>
+    /// Invokes the middleware.
+    /// </summary>
     public async Task InvokeAsync(HttpContext context)
     {
         try
         {
             await _next(context);
         }
-        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        catch (OperationCanceledException)
+            when (context.RequestAborted.IsCancellationRequested)
         {
-            _logger.LogInformation(
-                "Request cancelled by client while processing {Method} {Path}",
+            RequestCancelledLogger(
+                _logger,
                 context.Request.Method,
-                context.Request.Path);
+                context.Request.Path.Value ?? string.Empty,
+                null);
 
             if (!context.Response.HasStarted)
             {
                 context.Response.StatusCode = 499;
             }
         }
-        catch (Exception exception) when (exception is ConcurrencyConflictException or DbUpdateConcurrencyException)
+        catch (Exception exception)
+            when (exception is ConcurrencyConflictException
+                or DbUpdateConcurrencyException)
         {
-            // Another request changed the same row first (for example accept vs. cancel vs. expiry).
-            _logger.LogWarning(
-                exception,
-                "Concurrency conflict while processing {Method} {Path}",
+            // Another request changed the same row first.
+            ConcurrencyConflictLogger(
+                _logger,
                 context.Request.Method,
-                context.Request.Path);
+                context.Request.Path.Value ?? string.Empty,
+                exception);
+
             await WriteConflictAsync(
                 context,
                 "The resource was modified by another request. Reload it and try again.",
@@ -62,11 +96,12 @@ public sealed class ExceptionHandlingMiddleware
         }
         catch (UniqueConstraintViolationException exception)
         {
-            _logger.LogWarning(
-                exception,
-                "Unique constraint conflict while processing {Method} {Path}",
+            UniqueConstraintConflictLogger(
+                _logger,
                 context.Request.Method,
-                context.Request.Path);
+                context.Request.Path.Value ?? string.Empty,
+                exception);
+
             await WriteConflictAsync(
                 context,
                 "A record with the same unique value already exists.",
@@ -74,16 +109,20 @@ public sealed class ExceptionHandlingMiddleware
         }
         catch (Exception exception)
         {
-            _logger.LogError(
-                exception,
-                "Unhandled exception while processing {Method} {Path}",
+            UnhandledExceptionLogger(
+                _logger,
                 context.Request.Method,
-                context.Request.Path);
+                context.Request.Path.Value ?? string.Empty,
+                exception);
+
             await WriteProblemAsync(context, exception);
         }
     }
 
-    private static async Task WriteConflictAsync(HttpContext context, string detail, string errorCode)
+    private static async Task WriteConflictAsync(
+        HttpContext context,
+        string detail,
+        string errorCode)
     {
         if (context.Response.HasStarted)
         {
@@ -99,6 +138,7 @@ public sealed class ExceptionHandlingMiddleware
             Detail = detail,
             Instance = context.Request.Path
         };
+
         problemDetails.Extensions["errorCode"] = errorCode;
 
         await context.Response.WriteAsJsonAsync(
@@ -108,7 +148,9 @@ public sealed class ExceptionHandlingMiddleware
             CancellationToken.None);
     }
 
-    private async Task WriteProblemAsync(HttpContext context, Exception exception)
+    private async Task WriteProblemAsync(
+        HttpContext context,
+        Exception exception)
     {
         if (context.Response.HasStarted)
         {

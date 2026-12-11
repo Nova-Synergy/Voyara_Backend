@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Voyara.Api.Contracts.Transportation;
 
@@ -11,13 +12,13 @@ namespace Voyara.Api.Contracts.Transportation;
 /// <param name="OperatingHours">Free-text operating hours (required, up to 200 characters).</param>
 /// <param name="SafetyInfo">Optional safety tips (up to 2000 characters).</param>
 public sealed record CreateCityTransportRequest(
-   
-    [Required] Guid CityId,
- 
-    [Required]   int TransportTypeId,
+
+   [property: JsonRequired] Guid CityId,
+
+   [property: JsonRequired] int TransportTypeId,
     string Description,
-    
-    [Required]decimal ApproxCost,
+
+   [property: JsonRequired] decimal ApproxCost,
     string Currency,
     string OperatingHours,
     string? SafetyInfo);

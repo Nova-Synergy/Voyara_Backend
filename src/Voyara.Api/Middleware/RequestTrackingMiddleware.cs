@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security.Claims;
+using Microsoft.Extensions.Logging;
 using Serilog.Context;
 
 namespace Voyara.Api.Middleware;
@@ -8,7 +9,7 @@ namespace Voyara.Api.Middleware;
 /// Tracks every incoming HTTP request with a correlation ID, execution timing,
 /// client/user metadata, and structured Serilog enrichment.
 /// </summary>
-public sealed class RequestTrackingMiddleware
+public sealed partial class RequestTrackingMiddleware
 {
     private const string CorrelationHeader = "X-Correlation-ID";
 
@@ -27,7 +28,8 @@ public sealed class RequestTrackingMiddleware
     }
 
     /// <summary>
-    /// Processes the HTTP request, enriches Serilog's <see cref="LogContext"/>, and logs request lifecycle details.
+    /// Processes the HTTP request, enriches Serilog's <see cref="LogContext"/>,
+    /// and logs request lifecycle details.
     /// </summary>
     public async Task InvokeAsync(HttpContext context)
     {
@@ -59,8 +61,8 @@ public sealed class RequestTrackingMiddleware
         using (LogContext.PushProperty("RequestMethod", method))
         using (LogContext.PushProperty("RequestPath", path))
         {
-            _logger.LogInformation(
-                "HTTP {Method} {Path}{QueryString} started | CorrelationId: {CorrelationId} | ClientIp: {ClientIp}",
+            LogRequestStarted(
+                _logger,
                 method,
                 path,
                 queryString,
@@ -82,20 +84,23 @@ public sealed class RequestTrackingMiddleware
             finally
             {
                 var elapsedMs = Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds;
+
                 var statusCode = unhandledException is not null
                     ? StatusCodes.Status500InternalServerError
                     : context.Response.StatusCode;
+
                 var userId = ResolveUserId(context);
 
                 using (LogContext.PushProperty("UserId", userId))
                 using (LogContext.PushProperty("StatusCode", statusCode))
                 using (LogContext.PushProperty("ElapsedMs", elapsedMs))
                 {
-                    if (unhandledException is not null || statusCode >= StatusCodes.Status500InternalServerError)
+                    if (unhandledException is not null ||
+                        statusCode >= StatusCodes.Status500InternalServerError)
                     {
-                        _logger.LogError(
+                        LogRequestFailed(
+                            _logger,
                             unhandledException,
-                            "HTTP {Method} {Path}{QueryString} responded {StatusCode} in {ElapsedMs:0.00} ms | CorrelationId: {CorrelationId} | UserId: {UserId}",
                             method,
                             path,
                             queryString,
@@ -106,8 +111,8 @@ public sealed class RequestTrackingMiddleware
                     }
                     else if (statusCode >= StatusCodes.Status400BadRequest)
                     {
-                        _logger.LogWarning(
-                            "HTTP {Method} {Path}{QueryString} responded {StatusCode} in {ElapsedMs:0.00} ms | CorrelationId: {CorrelationId} | UserId: {UserId}",
+                        LogRequestWarning(
+                            _logger,
                             method,
                             path,
                             queryString,
@@ -118,8 +123,8 @@ public sealed class RequestTrackingMiddleware
                     }
                     else
                     {
-                        _logger.LogInformation(
-                            "HTTP {Method} {Path}{QueryString} responded {StatusCode} in {ElapsedMs:0.00} ms | CorrelationId: {CorrelationId} | UserId: {UserId}",
+                        LogRequestCompleted(
+                            _logger,
                             method,
                             path,
                             queryString,
@@ -133,14 +138,70 @@ public sealed class RequestTrackingMiddleware
         }
     }
 
+    [LoggerMessage(
+        EventId = 1001,
+        Level = LogLevel.Information,
+        Message = "HTTP {Method} {Path}{QueryString} started | CorrelationId: {CorrelationId} | ClientIp: {ClientIp}")]
+    private static partial void LogRequestStarted(
+        ILogger logger,
+        string method,
+        string path,
+        string queryString,
+        string correlationId,
+        string clientIp);
+
+    [LoggerMessage(
+        EventId = 1002,
+        Level = LogLevel.Error,
+        Message = "HTTP {Method} {Path}{QueryString} responded {StatusCode} in {ElapsedMs:0.00} ms | CorrelationId: {CorrelationId} | UserId: {UserId}")]
+    private static partial void LogRequestFailed(
+        ILogger logger,
+        Exception? exception,
+        string method,
+        string path,
+        string queryString,
+        int statusCode,
+        double elapsedMs,
+        string correlationId,
+        string userId);
+
+    [LoggerMessage(
+        EventId = 1003,
+        Level = LogLevel.Warning,
+        Message = "HTTP {Method} {Path}{QueryString} responded {StatusCode} in {ElapsedMs:0.00} ms | CorrelationId: {CorrelationId} | UserId: {UserId}")]
+    private static partial void LogRequestWarning(
+        ILogger logger,
+        string method,
+        string path,
+        string queryString,
+        int statusCode,
+        double elapsedMs,
+        string correlationId,
+        string userId);
+
+    [LoggerMessage(
+        EventId = 1004,
+        Level = LogLevel.Information,
+        Message = "HTTP {Method} {Path}{QueryString} responded {StatusCode} in {ElapsedMs:0.00} ms | CorrelationId: {CorrelationId} | UserId: {UserId}")]
+    private static partial void LogRequestCompleted(
+        ILogger logger,
+        string method,
+        string path,
+        string queryString,
+        int statusCode,
+        double elapsedMs,
+        string correlationId,
+        string userId);
+
     private static string ResolveCorrelationId(HttpContext context)
     {
         if (context.Request.Headers.TryGetValue(CorrelationHeader, out var headerValue)
             && !string.IsNullOrWhiteSpace(headerValue))
         {
-            var sanitized = new string(headerValue.ToString()
-                .Where(c => !char.IsControl(c))
-                .ToArray())
+            var sanitized = new string(
+                headerValue.ToString()
+                    .Where(c => !char.IsControl(c))
+                    .ToArray())
                 .Trim();
 
             if (sanitized.Length > 0)
@@ -155,13 +216,16 @@ public sealed class RequestTrackingMiddleware
     private static string MaskSensitivePathSegments(string path)
     {
         const string sharedSegment = "/trips/shared/";
+
         var idx = path.IndexOf(sharedSegment, StringComparison.OrdinalIgnoreCase);
+
         if (idx < 0)
         {
             return path;
         }
 
         var prefixEnd = idx + sharedSegment.Length;
+
         return string.Concat(path.AsSpan(0, prefixEnd), "***");
     }
 
@@ -173,14 +237,19 @@ public sealed class RequestTrackingMiddleware
         }
 
         var parts = new List<string>(query.Count);
+
         foreach (var (key, values) in query)
         {
-            var isSensitive = key.Equals("access_token", StringComparison.OrdinalIgnoreCase)
+            var isSensitive =
+                key.Equals("access_token", StringComparison.OrdinalIgnoreCase)
                 || key.Equals("token", StringComparison.OrdinalIgnoreCase)
                 || key.Equals("refreshToken", StringComparison.OrdinalIgnoreCase)
                 || key.Equals("password", StringComparison.OrdinalIgnoreCase);
 
-            var displayValue = isSensitive ? "[REDACTED]" : Uri.EscapeDataString(values.ToString());
+            var displayValue = isSensitive
+                ? "[REDACTED]"
+                : Uri.EscapeDataString(values.ToString());
+
             parts.Add($"{Uri.EscapeDataString(key)}={displayValue}");
         }
 
@@ -190,6 +259,7 @@ public sealed class RequestTrackingMiddleware
     private static string ResolveUserId(HttpContext context)
     {
         var user = context.User;
+
         if (user?.Identity?.IsAuthenticated != true)
         {
             return "anonymous";

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Voyara.Api.Contracts.Planning;
 
@@ -12,10 +13,10 @@ namespace Voyara.Api.Contracts.Planning;
 /// <param name="EndTime">Optional scheduled end time.</param>
 /// <param name="Transport">Optional transportation mode name (defaults to "Walking").</param>
 public sealed record AddJourneyItemRequest(
-   
-    [Required] int DayNumber,
-    
-    [Required]Guid DestinationId,
+
+   [property: JsonRequired] int DayNumber,
+
+    [property: JsonRequired] Guid DestinationId,
     Guid? CityId,
     TimeSpan? StartTime,
     TimeSpan? EndTime,

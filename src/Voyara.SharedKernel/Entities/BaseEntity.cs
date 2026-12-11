@@ -5,13 +5,10 @@ namespace Voyara.SharedKernel.Entities;
 /// </summary>
 public abstract class BaseEntity
 {
-    /// <summary>Unique identifier of the entity.</summary>
+    /// <summary>
+    /// Unique identifier of the entity.
+    /// </summary>
     public Guid Id { get; protected set; } = Guid.NewGuid();
-
-    public static bool operator ==(BaseEntity? left, BaseEntity? right) =>
-        left is null ? right is null : left.Equals(right);
-
-    public static bool operator !=(BaseEntity? left, BaseEntity? right) => !(left == right);
 
     /// <inheritdoc />
     public override bool Equals(object? obj)
@@ -25,5 +22,6 @@ public abstract class BaseEntity
     }
 
     /// <inheritdoc />
-    public override int GetHashCode() => Id.GetHashCode() * 31 + GetType().GetHashCode();
+    public override int GetHashCode()
+        => Id.GetHashCode() * 31 + GetType().GetHashCode();
 }

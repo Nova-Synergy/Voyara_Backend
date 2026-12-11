@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Voyara.Api.Contracts.Planning;
 
@@ -8,5 +9,5 @@ namespace Voyara.Api.Contracts.Planning;
 /// <param name="TargetDayNumber">The 1-based target day number.</param>
 /// <param name="NewOrder">The desired 1-based sort order within the target day.</param>
 public sealed record MoveJourneyItemRequest(
-    [Required]int TargetDayNumber, 
-    [Required]int NewOrder);
+   [property: JsonRequired] int TargetDayNumber,
+   [property: JsonRequired] int NewOrder);
