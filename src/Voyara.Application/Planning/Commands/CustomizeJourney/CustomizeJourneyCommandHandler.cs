@@ -1,5 +1,6 @@
 using MediatR;
 using Voyara.Application.Abstractions;
+using Voyara.Application.Planning.Services;
 using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.SharedKernel.Results;
 
@@ -12,6 +13,7 @@ public sealed class CustomizeJourneyCommandHandler : IRequestHandler<CustomizeJo
 {
     private readonly IJourneyRepository _journeyRepository;
     private readonly IAiProvider _aiProvider;
+    private readonly IJourneyAccessAuthorizer _authorizer;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
@@ -20,10 +22,12 @@ public sealed class CustomizeJourneyCommandHandler : IRequestHandler<CustomizeJo
     public CustomizeJourneyCommandHandler(
         IJourneyRepository journeyRepository,
         IAiProvider aiProvider,
+        IJourneyAccessAuthorizer authorizer,
         IUnitOfWork unitOfWork)
     {
         _journeyRepository = journeyRepository;
         _aiProvider = aiProvider;
+        _authorizer = authorizer;
         _unitOfWork = unitOfWork;
     }
 
@@ -38,12 +42,18 @@ public sealed class CustomizeJourneyCommandHandler : IRequestHandler<CustomizeJo
                 $"Journey '{request.JourneyId}' was not found."));
         }
 
+        var auth = await _authorizer.AuthorizeAsync(journey, allowPublicRead: false, cancellationToken);
+        if (auth.IsFailure)
+        {
+            return Result.Failure<string>(auth.Error);
+        }
+
         var prompt = $"The user requested the following customization for their {journey.TotalDays}-day itinerary titled '{journey.Title}': \"{request.Instruction}\". Provide a concise, helpful summary of the adjustments applied.";
 
         string aiResponse;
         try
         {
-            aiResponse = await _aiProvider.GetCompletionAsync(prompt, cancellationToken);
+            aiResponse = (await _aiProvider.GetCompletionAsync(prompt, cancellationToken)).Content;
         }
         catch
         {

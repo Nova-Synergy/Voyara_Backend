@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Contracts.Identity;
+using Voyara.Api.RateLimiting;
 using Voyara.Application.Identity.Commands.Login;
 using Voyara.Application.Identity.Commands.Logout;
 using Voyara.Application.Identity.Commands.RefreshAccessToken;
@@ -10,6 +11,7 @@ namespace Voyara.Api.Controllers.Identity;
 
 /// <summary>Anonymous authentication endpoints: registration, login, token rotation and logout.</summary>
 [AllowAnonymous]
+[DistributedRateLimit("auth", permitLimit: 20, windowSeconds: 60)]
 [Route("api/v1/auth")]
 public sealed class AuthController : BaseApiController
 {

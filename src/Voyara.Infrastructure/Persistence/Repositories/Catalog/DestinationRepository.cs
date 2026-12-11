@@ -17,7 +17,35 @@ public sealed class DestinationRepository : IDestinationRepository
     public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
         => _context.Destinations
             .Include(d => d.Translations)
+            .Include(d => d.Images)
+            .Include(d => d.OpeningHours)
+            .Include(d => d.OpeningExceptions)
+            .Include(d => d.TicketPrices)
             .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Destination>> GetByIdsAsync(
+        IReadOnlyList<Guid> ids,
+        CancellationToken cancellationToken = default)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        return await _context.Destinations
+            .AsNoTracking()
+            .Include(d => d.Category)
+            .Include(d => d.City)
+                .ThenInclude(c => c.Country)
+            .Include(d => d.Translations)
+            .Include(d => d.Images)
+            .Include(d => d.OpeningHours)
+            .Include(d => d.OpeningExceptions)
+            .Include(d => d.TicketPrices)
+            .Where(d => ids.Contains(d.Id))
+            .ToListAsync(cancellationToken);
+    }
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Destination>> SearchAsync(
@@ -26,82 +54,61 @@ public sealed class DestinationRepository : IDestinationRepository
         int skip,
         int take,
         CancellationToken cancellationToken = default)
-        => await WithAggregate(Filter(searchTerm, status))
-            .AsNoTracking()
+    {
+        var query = BuildSearchQuery(searchTerm, status);
+
+        return await query
+            .Include(d => d.Translations)
             .OrderByDescending(d => d.PopularityScore)
-            .ThenByDescending(d => d.AverageRating)
             .ThenBy(d => d.Id)
-            .Skip(skip)
-            .Take(take)
+            .Skip(Math.Max(0, skip))
+            .Take(Math.Max(1, take))
             .ToListAsync(cancellationToken);
+    }
 
     /// <inheritdoc />
-    public Task<int> CountAsync(
-        string? searchTerm,
-        DestinationStatus? status,
-        CancellationToken cancellationToken = default)
-        => Filter(searchTerm, status).CountAsync(cancellationToken);
-
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<Destination>> GetByIdsAsync(
-        IReadOnlyCollection<Guid> ids,
+    public async Task<IReadOnlyList<Destination>> SearchAsync(
+        DestinationSearchCriteria criteria,
+        int skip,
+        int take,
         CancellationToken cancellationToken = default)
     {
-        var query = _context.Destinations
-            .AsNoTracking()
+        ArgumentNullException.ThrowIfNull(criteria);
+
+        var query = ApplyOrdering(BuildCriteriaQuery(criteria), criteria);
+
+        return await query
             .Include(d => d.Translations)
-            .AsQueryable();
+            .Include(d => d.Images)
+            .Skip(Math.Max(0, skip))
+            .Take(Math.Max(1, take))
+            .ToListAsync(cancellationToken);
+    }
 
     /// <inheritdoc />
     public void Add(Destination destination) => _context.Destinations.Add(destination);
 
-    private IQueryable<Destination> Filter(string? searchTerm, DestinationStatus? status)
+    /// <inheritdoc />
+    public Task<int> CountAsync(string? searchTerm, DestinationStatus? status, CancellationToken cancellationToken = default)
+        => BuildSearchQuery(searchTerm, status).CountAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public Task<int> CountAsync(DestinationSearchCriteria criteria, CancellationToken cancellationToken = default)
     {
-        if (criteria.Status is { } status)
-        {
-            query = query.Where(destination => destination.Status == status);
+        ArgumentNullException.ThrowIfNull(criteria);
+        return BuildCriteriaQuery(criteria).CountAsync(cancellationToken);
+    }
 
-            // Public visibility rule: a published destination is only listed in an active city of an active country.
-            if (status == DestinationStatus.Published)
-            {
-                query = query.Where(destination => destination.City.IsActive && destination.City.Country.IsActive);
-            }
-        }
-
-        // A destination without any translation has no displayable name, so it is never listed
-        // (publishing requires a translation, this only guards against inconsistent data).
-        query = query.Where(destination => destination.Translations.Any());
-
-        var text = criteria.Text?.Trim();
-        if (!string.IsNullOrEmpty(text))
-        {
-            var term = searchTerm.Trim().ToLowerInvariant();
-            query = query.Where(d => d.Translations.Any(t =>
-                t.Name.ToLower().Contains(term)
-                || (t.Description != null && t.Description.ToLower().Contains(term))));
-        }
-
-        var results = await query
-            .OrderBy(d => d.Translations.Select(t => t.Name).FirstOrDefault())
-            .Skip(Math.Max(0, skip))
-            .Take(Math.Max(1, take))
-            .ToListAsync(cancellationToken);
-
-        // Location and category filters combine with AND (a city outside the requested country yields no results).
-        if (criteria.CountryId is { } countryId)
-        {
-            query = query.Where(destination => destination.City.CountryId == countryId);
-        }
+    private IQueryable<Destination> BuildSearchQuery(string? searchTerm, DestinationStatus? status)
+    {
+        var query = _context.Destinations.AsNoTracking();
 
         if (status is not null)
-            query = query.Where(d => d.Status == status);
-
-        if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            query = query.Where(destination => destination.AverageRating >= minRating);
+            query = query.Where(d => d.Status == status);
         }
 
-        if (criteria is { MaxPrice: { } maxPrice, Currency: { } currency })
+        if (!string.IsNullOrWhiteSpace(searchTerm))
         {
             var term = searchTerm.Trim().ToLowerInvariant();
             query = query.Where(d => d.Translations.Any(t =>
@@ -112,14 +119,84 @@ public sealed class DestinationRepository : IDestinationRepository
         return query;
     }
 
-    // Translations are ordered so that the "first available translation" fallback is deterministic.
-    private static IQueryable<Destination> WithAggregate(IQueryable<Destination> query)
-        => query
-            .Include(d => d.Category)
-            .Include(d => d.Translations.OrderBy(t => t.LanguageCode))
-            .Include(d => d.Images.OrderBy(i => i.SortOrder))
-            .Include(d => d.OpeningHours)
-            .Include(d => d.OpeningExceptions)
-            .Include(d => d.TicketPrices)
-            .AsSplitQuery();
+    private IQueryable<Destination> BuildCriteriaQuery(DestinationSearchCriteria criteria)
+    {
+        var query = _context.Destinations.AsNoTracking();
+
+        if (criteria.Status is not null)
+        {
+            query = query.Where(d => d.Status == criteria.Status);
+            if (criteria.Status == DestinationStatus.Published)
+            {
+                query = query.Where(d => d.City.IsActive && d.City.Country.IsActive);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(criteria.Text))
+        {
+            var term = criteria.Text.Trim().ToLowerInvariant();
+            query = query.Where(d => d.Translations.Any(t =>
+                t.Name.ToLower().Contains(term)
+                || (t.Description != null && t.Description.ToLower().Contains(term))));
+        }
+
+        if (criteria.CountryId.HasValue)
+        {
+            query = query.Where(d => d.City.CountryId == criteria.CountryId.Value);
+        }
+
+        if (criteria.CityId.HasValue)
+        {
+            query = query.Where(d => d.CityId == criteria.CityId.Value);
+        }
+
+        if (criteria.CategoryId.HasValue)
+        {
+            query = query.Where(d => d.CategoryId == criteria.CategoryId.Value);
+        }
+
+        if (criteria.MinRating.HasValue)
+        {
+            query = query.Where(d => d.AverageRating >= criteria.MinRating.Value);
+        }
+
+        if (criteria.MaxPrice.HasValue && !string.IsNullOrWhiteSpace(criteria.Currency))
+        {
+            var currency = criteria.Currency.Trim().ToUpperInvariant();
+            var maxPrice = criteria.MaxPrice.Value;
+            query = query.Where(d => d.TicketPrices.Any(p =>
+                p.Price.Currency == currency && p.Price.Amount <= maxPrice));
+        }
+
+        return query;
+    }
+
+    private static IQueryable<Destination> ApplyOrdering(IQueryable<Destination> query, DestinationSearchCriteria criteria)
+    {
+        var descending = criteria.EffectiveSortDirection == SortDirection.Descending;
+
+        return criteria.SortBy switch
+        {
+            DestinationSortBy.Rating => descending
+                ? query.OrderByDescending(d => d.AverageRating).ThenByDescending(d => d.ReviewCount).ThenBy(d => d.Id)
+                : query.OrderBy(d => d.AverageRating).ThenBy(d => d.ReviewCount).ThenBy(d => d.Id),
+            DestinationSortBy.Newest => descending
+                ? query.OrderByDescending(d => d.CreatedAt).ThenBy(d => d.Id)
+                : query.OrderBy(d => d.CreatedAt).ThenBy(d => d.Id),
+            DestinationSortBy.Name => descending
+                ? query.OrderByDescending(d =>
+                        d.Translations.Where(t => t.LanguageCode == criteria.LanguageCode).Select(t => t.Name).FirstOrDefault()
+                        ?? d.Translations.Where(t => t.LanguageCode == DestinationSearchCriteria.DefaultLanguageCode).Select(t => t.Name).FirstOrDefault()
+                        ?? d.Translations.OrderBy(t => t.LanguageCode).Select(t => t.Name).FirstOrDefault())
+                    .ThenBy(d => d.Id)
+                : query.OrderBy(d =>
+                        d.Translations.Where(t => t.LanguageCode == criteria.LanguageCode).Select(t => t.Name).FirstOrDefault()
+                        ?? d.Translations.Where(t => t.LanguageCode == DestinationSearchCriteria.DefaultLanguageCode).Select(t => t.Name).FirstOrDefault()
+                        ?? d.Translations.OrderBy(t => t.LanguageCode).Select(t => t.Name).FirstOrDefault())
+                    .ThenBy(d => d.Id),
+            _ => descending
+                ? query.OrderByDescending(d => d.PopularityScore).ThenBy(d => d.Id)
+                : query.OrderBy(d => d.PopularityScore).ThenBy(d => d.Id)
+        };
+    }
 }

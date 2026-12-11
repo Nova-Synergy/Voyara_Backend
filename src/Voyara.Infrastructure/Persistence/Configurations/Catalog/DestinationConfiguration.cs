@@ -12,13 +12,6 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Catalog;
 /// </summary>
 public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destination>
 {
-
-    /// <summary>
-    /// Represents the configuration for the Destination aggregate root.
-    /// Its gallery, opening hours, opening exceptions, ticket prices and translations are composed by the destination.
-    /// </summary>
-    public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destination>
-    {
         /// <summary>
         /// Configures the Destination entity type.
         /// </summary>
@@ -171,8 +164,7 @@ public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destinat
         // Optimistic concurrency via SQL Server rowversion shadow column.
         builder.Property<byte[]>("RowVersion").IsRowVersion();
 
-            // Supports spatial (nearby) queries.
-            builder.HasIndex(x => x.Location);
+            // Supports spatial (nearby) queries via a spatial index (requires SPATIAL syntax).
+            // builder.HasIndex(x => x.Location).IsSpatial();
         }
     }
-}

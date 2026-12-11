@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,8 +9,12 @@ namespace Voyara.Domain.ValueObjects
 {
     public sealed class CostRange : ValueObject
     {
-        public Money Minimum { get; }
-        public Money Maximum { get; }
+        public Money Minimum { get; private set; } = null!;
+        public Money Maximum { get; private set; } = null!;
+
+        private CostRange()
+        {
+        }
 
         private CostRange(Money minimum, Money maximum)
         {

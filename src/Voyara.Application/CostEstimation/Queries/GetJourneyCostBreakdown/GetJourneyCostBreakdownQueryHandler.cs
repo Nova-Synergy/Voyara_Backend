@@ -3,6 +3,7 @@ using Voyara.Application.CostEstimation.Services;
 using Voyara.Application.Currency;
 using Voyara.Application.Currency.Services;
 using Voyara.Application.DTOs;
+using Voyara.Application.Planning.Services;
 using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.SharedKernel.Results;
@@ -24,6 +25,7 @@ public sealed class GetJourneyCostBreakdownQueryHandler
     private readonly IAccommodationCostEstimator _accommodationEstimator;
     private readonly IActivitiesCostEstimator _activitiesEstimator;
     private readonly ICurrencyConverter _currencyConverter;
+    private readonly IJourneyAccessAuthorizer _authorizer;
 
     /// <summary>
     /// Initializes a new instance of <see cref="GetJourneyCostBreakdownQueryHandler"/>.
@@ -33,13 +35,15 @@ public sealed class GetJourneyCostBreakdownQueryHandler
         ITransportationCostEstimator transportationEstimator,
         IAccommodationCostEstimator accommodationEstimator,
         IActivitiesCostEstimator activitiesEstimator,
-        ICurrencyConverter currencyConverter)
+        ICurrencyConverter currencyConverter,
+        IJourneyAccessAuthorizer authorizer)
     {
         _journeyRepository = journeyRepository;
         _transportationEstimator = transportationEstimator;
         _accommodationEstimator = accommodationEstimator;
         _activitiesEstimator = activitiesEstimator;
         _currencyConverter = currencyConverter;
+        _authorizer = authorizer;
     }
 
     /// <inheritdoc />
@@ -53,6 +57,12 @@ public sealed class GetJourneyCostBreakdownQueryHandler
             return Result.Failure<JourneyCostBreakdownResponse>(Error.NotFound(
                 "Journey.NotFound",
                 $"Journey '{request.JourneyId}' was not found."));
+        }
+
+        var auth = await _authorizer.AuthorizeAsync(journey, allowPublicRead: true, cancellationToken);
+        if (auth.IsFailure)
+        {
+            return Result.Failure<JourneyCostBreakdownResponse>(auth.Error);
         }
 
         var requestedCurrency = CurrencyCodes.Normalize(request.Currency);

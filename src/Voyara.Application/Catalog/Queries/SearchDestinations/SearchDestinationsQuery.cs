@@ -27,7 +27,7 @@ public sealed record SearchDestinationsQuery(
     string? SearchTerm,
     string? LanguageCode,
     int? CountryId,
-    int? CityId,
+    Guid? CityId,
     Guid? CategoryId,
     double? MinRating,
     decimal? MaxPrice,

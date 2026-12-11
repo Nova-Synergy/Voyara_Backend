@@ -6,8 +6,12 @@ namespace Voyara.Domain.ValueObjects;
 /// <summary>Monetary amount paired with a three-letter ISO 4217 currency code.</summary>
 public sealed class Money : ValueObject
 {
-    public decimal Amount { get; }
-    public string Currency { get; }
+    public decimal Amount { get; private set; }
+    public string Currency { get; private set; } = string.Empty;
+
+    private Money()
+    {
+    }
 
     private Money(decimal amount, string currency)
     {

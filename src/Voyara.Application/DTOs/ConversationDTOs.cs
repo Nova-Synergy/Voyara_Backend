@@ -18,7 +18,7 @@ public sealed record SendMessageRequest(string Content);
 /// <param name="Id">Unique message identifier.</param>
 /// <param name="Role">Author role (User, Assistant, System).</param>
 /// <param name="Content">Textual content payload.</param>
-/// <param name="TokensUsed">Tokens consumed by this turn.</param>
+/// <param name="TokensUsed">Provider-reported tokens consumed by this turn; zero when the provider omits usage.</param>
 /// <param name="CreatedAt">Message timestamp in UTC.</param>
 public sealed record MessageResponse(
     long Id,
@@ -70,7 +70,7 @@ public sealed record ConversationDetailResponse(
 /// <param name="Limit">Maximum number of recommendation items to return (default: 3).</param>
 public sealed record RequestRecommendationPromptRequest(
     string? Prompt,
-    int? CityId,
+    Guid? CityId,
     Guid? CategoryId,
     int Limit = 3);
 

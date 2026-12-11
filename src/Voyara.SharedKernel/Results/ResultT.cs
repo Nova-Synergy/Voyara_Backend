@@ -1,8 +1,11 @@
+using System.Text.Json.Serialization;
+
 namespace Voyara.SharedKernel.Results;
 
 /// <summary>
 /// Result of an operation that produces a value and can fail with an expected business error.
 /// </summary>
+[JsonConverter(typeof(ResultJsonConverterFactory))]
 public sealed class Result<TValue> : Result
 {
     private readonly TValue? _value;

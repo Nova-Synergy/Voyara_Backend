@@ -36,10 +36,6 @@ public sealed class DestinationsController : BaseApiController
                 request.PageSize),
             cancellationToken));
 
-        var query = new SearchDestinationsQuery(searchTerm, page, pageSize, Request.GetPreferredLanguages(lang));
-        return HandleResult(await Sender.Send(query, cancellationToken));
-    }
-
     /// <summary>Gets a single destination by identifier, localized for the caller.</summary>
     /// <param name="id">Identifier of the destination.</param>
     /// <param name="lang">Preferred language; takes priority over the Accept-Language header.</param>

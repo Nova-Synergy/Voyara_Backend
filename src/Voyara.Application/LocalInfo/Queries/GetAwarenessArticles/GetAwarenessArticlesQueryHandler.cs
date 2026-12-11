@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Voyara.Application.DTOs;
 using Voyara.Domain.Repositories.LocalInfo;
 using Voyara.SharedKernel.Results;
@@ -40,7 +40,7 @@ public sealed class GetAwarenessArticlesQueryHandler
                 article.Source,
                 article.Status,
                 article.LastReviewedAt,
-                article.CreatedAt,
+                article.CreatedAt ?? DateTimeOffset.UtcNow,
                 article.UpdatedAt))
             .ToList();
 

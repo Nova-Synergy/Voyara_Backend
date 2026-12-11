@@ -41,14 +41,30 @@ public sealed class CreateTripCommandHandler : IRequestHandler<CreateTripCommand
                 "User must be authenticated to create a trip."));
         }
 
+        Journey? linkedJourney = null;
         if (request.JourneyId.HasValue)
         {
-            var journeyExists = await _journeyRepository.ExistsAsync(request.JourneyId.Value, cancellationToken);
-            if (!journeyExists)
+            linkedJourney = await _journeyRepository.GetByIdAsync(request.JourneyId.Value, cancellationToken);
+            if (linkedJourney is null)
             {
                 return Result.Failure<Guid>(Error.NotFound(
                     "Journey.NotFound",
                     $"Journey '{request.JourneyId.Value}' was not found."));
+            }
+
+            if (linkedJourney.UserId.HasValue && linkedJourney.UserId.Value != userId && !_currentUser.IsInRole("Admin"))
+            {
+                return Result.Failure<Guid>(Error.Unauthorized(
+                    "Journey.Forbidden",
+                    "You do not have permission to attach this journey."));
+            }
+
+            var existingTrip = await _tripRepository.GetByJourneyIdAsync(linkedJourney.Id, cancellationToken);
+            if (existingTrip is not null && existingTrip.UserId != userId && !_currentUser.IsInRole("Admin"))
+            {
+                return Result.Failure<Guid>(Error.Unauthorized(
+                    "Journey.Forbidden",
+                    "You do not have permission to attach this journey."));
             }
         }
 
@@ -59,9 +75,14 @@ public sealed class CreateTripCommandHandler : IRequestHandler<CreateTripCommand
             request.EndDate,
             request.Visibility);
 
-        if (request.JourneyId.HasValue)
+        if (linkedJourney is not null)
         {
-            trip.AttachJourney(request.JourneyId.Value);
+            trip.AttachJourney(linkedJourney.Id);
+            linkedJourney.AttachToTrip(trip.Id);
+            if (!linkedJourney.UserId.HasValue)
+            {
+                linkedJourney.AssignOwner(userId);
+            }
         }
 
         _tripRepository.Add(trip);

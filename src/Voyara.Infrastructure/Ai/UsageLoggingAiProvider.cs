@@ -3,7 +3,7 @@ using Voyara.Application.Abstractions;
 
 namespace Voyara.Infrastructure.Ai;
 
-/// <summary>Decorator recording AI usage (prompt size) for observability and billing groundwork.</summary>
+/// <summary>Decorator recording provider-reported AI usage for observability.</summary>
 public sealed class UsageLoggingAiProvider : IAiProvider
 {
     private readonly IAiProvider _inner;
@@ -17,13 +17,14 @@ public sealed class UsageLoggingAiProvider : IAiProvider
     }
 
     /// <inheritdoc />
-    public async Task<string> GetCompletionAsync(string prompt, CancellationToken cancellationToken = default)
+    public async Task<AiCompletion> GetCompletionAsync(string prompt, CancellationToken cancellationToken = default)
     {
         var completion = await _inner.GetCompletionAsync(prompt, cancellationToken);
         _logger.LogInformation(
             "AI usage: prompt {PromptLength} chars, completion {CompletionLength} chars",
             prompt.Length,
-            completion.Length);
+            completion.Content.Length);
+        _logger.LogInformation("AI provider-reported token usage: {TokensUsed}", completion.TokensUsed);
         return completion;
     }
 }

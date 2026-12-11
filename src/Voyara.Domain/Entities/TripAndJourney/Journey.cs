@@ -24,6 +24,12 @@ public sealed class Journey : AggregateRoot
     public Guid? TripId { get; private set; }
 
     /// <summary>
+    /// Gets the identifier of the tourist user who owns this journey, if known directly.
+    /// </summary>
+    /// <value>The optional owner <see cref="Guid"/>.</value>
+    public Guid? UserId { get; private set; }
+
+    /// <summary>
     /// Gets the title or name of the journey itinerary.
     /// </summary>
     /// <value>A descriptive title string.</value>
@@ -63,12 +69,13 @@ public sealed class Journey : AggregateRoot
     {
     }
 
-    private Journey(string title, int totalDays, bool generatedByAI, Guid? tripId = null)
+    private Journey(string title, int totalDays, bool generatedByAI, Guid? tripId = null, Guid? userId = null)
     {
         Title = title;
         TotalDays = Math.Max(1, totalDays);
         GeneratedByAI = generatedByAI;
         TripId = tripId;
+        UserId = userId;
         Status = JourneyStatus.Draft;
 
         for (int i = 1; i <= TotalDays; i++)
@@ -84,9 +91,34 @@ public sealed class Journey : AggregateRoot
     /// <param name="totalDays">Total number of itinerary days (must be at least 1).</param>
     /// <param name="generatedByAI">Whether this journey was synthesized by AI.</param>
     /// <param name="tripId">Optional identifier of the parent trip.</param>
+    /// <param name="userId">Optional identifier of the owning user.</param>
     /// <returns>A new <see cref="Journey"/> aggregate initialized with sequential days.</returns>
-    public static Journey Create(string title, int totalDays, bool generatedByAI = false, Guid? tripId = null) =>
-        new(title ?? string.Empty, totalDays, generatedByAI, tripId);
+    public static Journey Create(string title, int totalDays, bool generatedByAI = false, Guid? tripId = null, Guid? userId = null) =>
+        new(title ?? string.Empty, totalDays, generatedByAI, tripId, userId);
+
+    /// <summary>
+    /// Associates this journey with a parent trip.
+    /// </summary>
+    /// <param name="tripId">The identifier of the parent trip.</param>
+    public void AttachToTrip(Guid tripId)
+    {
+        if (tripId != Guid.Empty)
+        {
+            TripId = tripId;
+        }
+    }
+
+    /// <summary>
+    /// Assigns an owning user to this journey if not already assigned.
+    /// </summary>
+    /// <param name="userId">The identifier of the owning user.</param>
+    public void AssignOwner(Guid userId)
+    {
+        if (userId != Guid.Empty)
+        {
+            UserId = userId;
+        }
+    }
 
     /// <summary>
     /// Adds a destination stop to a specified day in the journey.
@@ -102,7 +134,7 @@ public sealed class Journey : AggregateRoot
     public JourneyItem AddItem(
         int dayNumber,
         Guid destinationId,
-        int? cityId = null,
+        Guid? cityId = null,
         TimeSpan? startTime = null,
         TimeSpan? endTime = null,
         TransportMode transport = TransportMode.Walking)

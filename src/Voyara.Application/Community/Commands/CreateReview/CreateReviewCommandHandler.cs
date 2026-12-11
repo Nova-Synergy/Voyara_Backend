@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Voyara.Application.Abstractions;
 using Voyara.Application.Abstractions.Authorization;
 using Voyara.Domain.Entities.Community;
@@ -21,7 +21,6 @@ namespace Voyara.Application.Community.Commands.CreateReview;
 /// Commits changes to the database and returns the created review's Id wrapped in a successful Result.
 /// </para>
 /// </remarks>
-[AuthorizeRequest(Roles.Tourist)]
 public sealed class CreateReviewCommandHandler
     : IRequestHandler<CreateReviewCommand, Result<Guid>>
 {

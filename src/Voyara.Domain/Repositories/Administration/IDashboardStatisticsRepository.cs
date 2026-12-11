@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -36,7 +36,7 @@ namespace Voyara.Domain.Repositories.Administration
             CancellationToken cancellationToken = default);
 
         /// <summary>Number of destinations per city, keyed by city id.</summary>
-        Task<IReadOnlyDictionary<int, int>> GetDestinationsByCityAsync(
+        Task<IReadOnlyDictionary<Guid, int>> GetDestinationsByCityAsync(
             CancellationToken cancellationToken = default);
 
         /// <summary>Number of trips in every <see cref="TripStatus"/>.</summary>

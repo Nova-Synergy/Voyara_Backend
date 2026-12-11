@@ -39,7 +39,7 @@ public sealed class CityTransportConfiguration : IEntityTypeConfiguration<CityTr
         // One entry per city and transport type. Soft-deleted rows do not block a new entry.
         builder.HasIndex(c => new { c.CityId, c.TransportTypeId })
             .IsUnique()
-            .HasFilter("\"IsDeleted\" = false");
+            .HasFilter("[IsDeleted] = 0");
 
         // Parts of the aggregate, each mapped in its own configuration class.
         builder.OwnsMany(c => c.Routes, TransportRouteConfiguration.Configure);

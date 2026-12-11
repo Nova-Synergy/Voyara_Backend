@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Voyara.Application.DTOs;
 using Voyara.Domain.Repositories.Geography;
 using Voyara.SharedKernel.Results;
@@ -33,7 +33,7 @@ public sealed class GetCityByIdQueryHandler
         var response = new CityDetailsResponse(
             city.Id,
             city.CountryId,
-            city.Country.IsCode,
+            city.Country.IsoCode,
             city.Latitude,
             city.Longitude,
             city.IsActive);

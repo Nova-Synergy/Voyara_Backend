@@ -1,5 +1,5 @@
 using MediatR;
-using Voyara.Domain.Entities.Localization;
+using Voyara.Application.DTOs;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.SharedKernel.Results;
 
@@ -35,6 +35,11 @@ public sealed class GetDestinationTranslationsQueryHandler
                     "Destination was not found."));
         }
 
-        return Result.Success(destination.Translations);
+        IReadOnlyList<DestinationTranslationResponse> translations = destination.Translations
+            .OrderBy(t => t.LanguageCode)
+            .Select(DestinationTranslationResponse.From)
+            .ToList();
+
+        return Result.Success(translations);
     }
 }

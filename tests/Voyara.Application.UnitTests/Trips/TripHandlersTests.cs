@@ -90,6 +90,9 @@ public sealed class TripHandlersTests
         public Task<Trip?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
             => Task.FromResult(Trips.FirstOrDefault(t => t.Id == id));
 
+        public Task<Trip?> GetByJourneyIdAsync(Guid journeyId, CancellationToken cancellationToken = default)
+            => Task.FromResult(Trips.FirstOrDefault(t => t.JourneyId == journeyId || t.Journey?.Id == journeyId));
+
         public Task<IReadOnlyList<Trip>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyList<Trip>>(Trips.Where(t => t.UserId == userId).ToList());
 

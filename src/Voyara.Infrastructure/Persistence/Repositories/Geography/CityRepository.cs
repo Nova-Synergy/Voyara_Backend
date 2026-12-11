@@ -13,12 +13,34 @@ public sealed class CityRepository : ICityRepository
         _context = context;
     }
 
-    public Task<City?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<City>> GetAllAsync(
+        int? countryId = null,
+        bool? isActive = null,
+        CancellationToken cancellationToken = default)
     {
-        return _context.Cities
-            .Include(city => city.Country)
-            .FirstOrDefaultAsync(city => city.Id == id, cancellationToken);
+        var query = _context.Cities.AsNoTracking();
+
+        if (countryId.HasValue)
+        {
+            query = query.Where(c => c.CountryId == countryId.Value);
+        }
+
+        if (isActive.HasValue)
+        {
+            query = query.Where(c => c.IsActive == isActive.Value);
+        }
+
+        return await query
+            .OrderBy(c => c.Id)
+            .ToListAsync(cancellationToken);
     }
+
+    public Task<City?> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+        => _context.Cities
+            .Include(c => c.Country)
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
     public Task<City?> GetByIdWithCountryAsync(
         Guid id,

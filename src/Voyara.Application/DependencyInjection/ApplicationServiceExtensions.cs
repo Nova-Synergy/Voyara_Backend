@@ -38,6 +38,7 @@ public static class ApplicationServiceExtensions
         services.AddMapster();
 
         services.AddScoped<IJourneyConstraintValidator, JourneyConstraintValidator>();
+        services.AddScoped<IJourneyAccessAuthorizer, JourneyAccessAuthorizer>();
         services.AddScoped<ITransportationCostEstimator, TransportationCostEstimator>();
         services.AddScoped<IAccommodationCostEstimator, AccommodationCostEstimator>();
         services.AddScoped<IActivitiesCostEstimator, ActivitiesCostEstimator>();

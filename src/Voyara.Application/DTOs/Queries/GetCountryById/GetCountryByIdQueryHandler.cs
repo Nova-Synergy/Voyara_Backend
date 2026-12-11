@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Voyara.Application.DTOs;
 using Voyara.Domain.Repositories.Geography;
 using Voyara.SharedKernel.Results;
@@ -32,7 +32,7 @@ public sealed class GetCountryByIdQueryHandler
 
         var response = new CountryDetailsResponse(
             country.Id,
-            country.IsCode,
+            country.IsoCode,
             country.DefaultCurrency,
             country.TimeZone,
             country.IsActive,

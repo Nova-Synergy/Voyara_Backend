@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.git/
+.vs/
+TestResults/
+**/TestResults/
+work/
+outputs/
+*.user
+*.suo

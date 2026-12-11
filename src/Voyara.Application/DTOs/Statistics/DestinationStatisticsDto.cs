@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,6 +18,6 @@ namespace Voyara.Application.DTOs.Statistics
         IReadOnlyDictionary<DestinationStatus, int> ByStatus,
         int NewLast30Days,
         IReadOnlyDictionary<string, int> ByCategory,
-        IReadOnlyDictionary<int, int> ByCityId);
+        IReadOnlyDictionary<Guid, int> ByCityId);
 
 }

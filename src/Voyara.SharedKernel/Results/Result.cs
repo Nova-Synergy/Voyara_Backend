@@ -1,8 +1,11 @@
+using System.Text.Json.Serialization;
+
 namespace Voyara.SharedKernel.Results;
 
 /// <summary>
 /// Result of an operation that can fail with an expected business error instead of an exception.
 /// </summary>
+[JsonConverter(typeof(ResultJsonConverterFactory))]
 public class Result
 {
     private static readonly Result SuccessResult = new(true, Error.None);

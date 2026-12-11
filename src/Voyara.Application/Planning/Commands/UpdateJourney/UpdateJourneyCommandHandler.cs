@@ -1,5 +1,6 @@
 using MediatR;
 using Voyara.Application.Abstractions;
+using Voyara.Application.Planning.Services;
 using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.SharedKernel.Results;
@@ -12,6 +13,7 @@ namespace Voyara.Application.Planning.Commands.UpdateJourney;
 public sealed class UpdateJourneyCommandHandler : IRequestHandler<UpdateJourneyCommand, Result>
 {
     private readonly IJourneyRepository _journeyRepository;
+    private readonly IJourneyAccessAuthorizer _authorizer;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
@@ -19,9 +21,11 @@ public sealed class UpdateJourneyCommandHandler : IRequestHandler<UpdateJourneyC
     /// </summary>
     public UpdateJourneyCommandHandler(
         IJourneyRepository journeyRepository,
+        IJourneyAccessAuthorizer authorizer,
         IUnitOfWork unitOfWork)
     {
         _journeyRepository = journeyRepository;
+        _authorizer = authorizer;
         _unitOfWork = unitOfWork;
     }
 
@@ -34,6 +38,12 @@ public sealed class UpdateJourneyCommandHandler : IRequestHandler<UpdateJourneyC
             return Result.Failure(Error.NotFound(
                 "Journey.NotFound",
                 $"Journey '{request.JourneyId}' was not found."));
+        }
+
+        var auth = await _authorizer.AuthorizeAsync(journey, allowPublicRead: false, cancellationToken);
+        if (auth.IsFailure)
+        {
+            return auth;
         }
 
         if (!string.IsNullOrWhiteSpace(request.Title))

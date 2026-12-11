@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using Voyara.Application.Abstractions;
 
 namespace Voyara.Api.Middleware;
 
@@ -35,7 +35,19 @@ public sealed class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
-        catch (DbUpdateConcurrencyException exception)
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            _logger.LogInformation(
+                "Request cancelled by client while processing {Method} {Path}",
+                context.Request.Method,
+                context.Request.Path);
+
+            if (!context.Response.HasStarted)
+            {
+                context.Response.StatusCode = 499;
+            }
+        }
+        catch (Exception exception) when (exception is ConcurrencyConflictException or DbUpdateConcurrencyException)
         {
             // Another request changed the same row first (for example accept vs. cancel vs. expiry).
             _logger.LogWarning(
@@ -43,7 +55,22 @@ public sealed class ExceptionHandlingMiddleware
                 "Concurrency conflict while processing {Method} {Path}",
                 context.Request.Method,
                 context.Request.Path);
-            await WriteConflictAsync(context);
+            await WriteConflictAsync(
+                context,
+                "The resource was modified by another request. Reload it and try again.",
+                "General.ConcurrencyConflict");
+        }
+        catch (UniqueConstraintViolationException exception)
+        {
+            _logger.LogWarning(
+                exception,
+                "Unique constraint conflict while processing {Method} {Path}",
+                context.Request.Method,
+                context.Request.Path);
+            await WriteConflictAsync(
+                context,
+                "A record with the same unique value already exists.",
+                "General.UniqueConstraintViolation");
         }
         catch (Exception exception)
         {
@@ -56,7 +83,7 @@ public sealed class ExceptionHandlingMiddleware
         }
     }
 
-    private static async Task WriteConflictAsync(HttpContext context)
+    private static async Task WriteConflictAsync(HttpContext context, string detail, string errorCode)
     {
         if (context.Response.HasStarted)
         {
@@ -69,10 +96,10 @@ public sealed class ExceptionHandlingMiddleware
         {
             Status = StatusCodes.Status409Conflict,
             Title = "Conflict",
-            Detail = "The resource was modified by another request. Reload it and try again.",
+            Detail = detail,
             Instance = context.Request.Path
         };
-        problemDetails.Extensions["errorCode"] = "General.ConcurrencyConflict";
+        problemDetails.Extensions["errorCode"] = errorCode;
 
         await context.Response.WriteAsJsonAsync(
             problemDetails,
