@@ -17,8 +17,18 @@ public sealed class DestinationReviewsController : BaseApiController
     /// <param name="page">The one-based page number.</param>
     /// <param name="pageSize">The number of reviews per page.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+/// <remarks>HTTP GET . No authentication is required.</remarks>
+    /// <returns>The operation returns <c>200 OK</c> with a collection of public review records on success.</returns>/// <returns>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
+    /// <response code="200">The request succeeded and returned a collection of public review records.</response>/// <response code="200">The request succeeded and returned the paged result&lt;public review response&gt; data.</response>
+/// <response code="400">The request body or query values are invalid or fail application validation.</response>
+/// <response code="404">The requested resource could not be found.</response>
+/// <response code="500">An unexpected server error occurred.</response>
     [HttpGet]
     [AllowAnonymous]
+    [ProducesResponseType(typeof(global::Voyara.Application.DTOs.PagedResult<global::Voyara.Application.Community.DTOs.PublicReviewResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetDestinationReviews(
         [FromRoute] Guid destinationId,
         [FromQuery] int page = 1,

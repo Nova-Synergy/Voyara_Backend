@@ -4,6 +4,8 @@ namespace Voyara.Api.Contracts.Community;
 public sealed record UpdatePlaceSuggestionRequest(
     string Name,
     string Description,
-    double Latitude,
-    double Longitude,
+    
+    [Required]double Latitude,
+    
+    [Required]double Longitude,
     string Reason);

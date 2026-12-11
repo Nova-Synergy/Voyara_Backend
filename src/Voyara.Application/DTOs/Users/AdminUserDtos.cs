@@ -8,6 +8,13 @@ using Voyara.Domain.Enums;
 namespace Voyara.Application.DTOs.Users
 {
     /// <summary>Admin user list entry (FR-UMG-01). Never carries authentication data.</summary>
+    /// <param name="Id">User identifier.</param>
+    /// <param name="FullName">User's full name.</param>
+    /// <param name="Email">User's email address.</param>
+    /// <param name="IsActive">Whether the account is active.</param>
+    /// <param name="EmailConfirmed">Whether the email address is confirmed.</param>
+    /// <param name="Roles">Roles assigned to the user.</param>
+    /// <param name="CreatedAt">When the user account was created.</param>
     /// <param name="Nationality">Two-letter nationality code; null for users without a tourist profile.</param>
     public sealed record AdminUserListItemDto(
         Guid Id,
@@ -20,6 +27,13 @@ namespace Voyara.Application.DTOs.Users
         string? Nationality);
 
     /// <summary>Admin view of a user's profile (FR-UMG-02). Never carries authentication data.</summary>
+    /// <param name="Id">User identifier.</param>
+    /// <param name="FullName">User's full name.</param>
+    /// <param name="Email">User's email address.</param>
+    /// <param name="IsActive">Whether the account is active.</param>
+    /// <param name="EmailConfirmed">Whether the email address is confirmed.</param>
+    /// <param name="Roles">Roles assigned to the user.</param>
+    /// <param name="CreatedAt">When the user account was created.</param>
     /// <param name="Nationality">Two-letter nationality code; null for users without a tourist profile.</param>
     /// <param name="PreferredLanguage">Tourist profile language; null for users without a tourist profile.</param>
     /// <param name="Budget">Tourist profile budget level; null for users without a tourist profile.</param>

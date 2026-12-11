@@ -8,7 +8,10 @@
 /// <param name="Text">The written review content describing the user's experience.</param>
 /// <param name="VisitDate">The date the user visited the destination.</param>
 public sealed record CreateReviewRequest(
-    Guid DestinationId,
-    int Rating,
+    
+    [Required]Guid DestinationId,
+    
+    [Required]int Rating,
     string Text,
-    DateOnly VisitDate);
+    
+    [Required]DateOnly VisitDate);

@@ -12,6 +12,8 @@ public sealed class OfflineFilterRequest
     public string[]? RuleTypes { get; set; }
 
     /// <summary>Keeps only official rules.</summary>
+    
+    [Required]
     public bool OfficialRulesOnly { get; set; }
 
     /// <summary>Keeps only embassies that represent this nationality (two-letter code).</summary>

@@ -9,11 +9,8 @@ using Voyara.Domain.Entities.Identity;
 using Voyara.Domain.Entities.LocalInfo;
 using Voyara.Domain.Entities.Transportation;
 using Voyara.Domain.Entities.Geography;
-using Voyara.Domain.Entities.Identity;
 using Voyara.Domain.Entities.Localization;
-using Voyara.Domain.Entities.LocalInfo;
 using Voyara.Domain.Entities.Moderation;
-using Voyara.Domain.Entities.Transportation;
 using Voyara.Domain.Entities.TripAndJourney;
 using Voyara.Infrastructure.Persistence.Outbox;
 

@@ -2,11 +2,16 @@
 {
     /// <summary>Body of the create guide request endpoint. The tourist is taken from the access token, never from the body.</summary>
     public sealed record CreateGuideRequestRequest(
-        Guid GuideProfileId,
-        DateOnly Date,
-        TimeOnly StartTime,
-        int DurationHours,
-        int PartySize,
+      
+    [Required]  Guid GuideProfileId,
+      
+    [Required]  DateOnly Date,
+       
+    [Required] TimeOnly StartTime,
+       
+    [Required] int DurationHours,
+      
+    [Required]  int PartySize,
         string PreferredLanguage,
         string? SpecialRequirements);
 

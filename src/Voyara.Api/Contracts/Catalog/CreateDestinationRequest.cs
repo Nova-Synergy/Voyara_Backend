@@ -2,12 +2,17 @@ namespace Voyara.Api.Contracts.Catalog;
 
 /// <summary>Request body for creating a destination.</summary>
 public sealed record CreateDestinationRequest(
-    Guid CityId,
-    Guid CategoryId,
-    int EstimatedVisitMinutes,
+   
+    [Required] Guid CityId,
+   
+    [Required] Guid CategoryId,
+    
+    [Required]int EstimatedVisitMinutes,
     string LanguageCode,
     string Name,
     string? Description,
     string? CultureNotes,
-    double Latitude,
-    double Longitude);
+    
+    [Required]double Latitude,
+    
+    [Required]double Longitude);

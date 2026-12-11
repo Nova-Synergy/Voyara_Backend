@@ -23,7 +23,7 @@ public sealed class CachingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
             return cached;
         }
 
-        var response = await next();
+        var response = await next(cancellationToken);
 
         if (response is Result { IsSuccess: true })
         {

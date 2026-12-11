@@ -18,7 +18,7 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
     {
         if (!_validators.Any())
         {
-            return await next();
+            return await next(cancellationToken);
         }
 
         var failures = new List<FluentValidation.Results.ValidationFailure>();
@@ -40,6 +40,6 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
             return PipelineResultFactory.CreateFailure<TResponse>(error);
         }
 
-        return await next();
+        return await next(cancellationToken);
     }
 }
