@@ -91,17 +91,6 @@ public sealed class AdminReportsController : BaseApiController
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new GetReportByIdQuery(id), cancellationToken));
 
-    /// <summary>Gets the history of a report in chronological order: who did what and when.</summary>
-/// <remarks>HTTP GET /api/v1/admin/reports/{id:guid}/audit. Requires authentication and administrator authorization.</remarks>
-/// <param name="id">Identifier of the audit addressed by this operation.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with a collection of audit log records on success.</returns>urns>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned a collection of audit log records.</response>ponse code="200">The request succeeded and returned the i read only list&lt;audit log response&gt; data.</response>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="500">An unexpected server error occurred.</response>
     [HttpGet("{id:guid}/audit")]
     [ProducesResponseType(typeof(IReadOnlyList<global::Voyara.Application.Moderation.DTOs.AuditLogResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -116,8 +105,6 @@ public sealed class AdminReportsController : BaseApiController
 /// <remarks>HTTP POST /api/v1/admin/reports/{id:guid}/investigate. Requires authentication and administrator authorization.</remarks>
 /// <param name="id">Identifier of the investigate addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the new resource identifier.</response>e code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -135,22 +122,7 @@ public sealed class AdminReportsController : BaseApiController
     public async Task<IActionResult> StartInvestigation(Guid id, CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new StartReportInvestigationCommand(id), cancellationToken));
 
-    /// <summary>
-    /// Takes a moderation action on the reported item and moves the report to <c>ActionTaken</c>.
-    /// Only allowed while the report is under investigation.
-    /// </summary>
-/// <remarks>HTTP POST /api/v1/admin/reports/{id:guid}/resolve. Requires authentication and administrator authorization.</remarks>
-/// <param name="id">Identifier of the resolve addressed by this operation.</param>
-/// <param name="request">Validated body containing the values required for this operation.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns> response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response co    /// <response code="200">The request succeeded and returned the new resource identifier.</response>de="200">The request succeeded and returned the data data.</response>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
-/// <response code="500">An unexpected server error occurred.</response>
+
     [HttpPost("{id:guid}/resolve")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -170,7 +142,6 @@ public sealed class AdminReportsController : BaseApiController
 /// <param name="id">Identifier of the outcome addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
 /// <returns>The res    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>ponse is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="    /// <response code="200">The request succeeded and returned the new resource identifier.</response>200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -192,8 +163,6 @@ public sealed class AdminReportsController : BaseApiController
 /// <remarks>HTTP POST /api/v1/admin/reports/{id:guid}/dismiss. Requires authentication and administrator authorization.</remarks>
 /// <param name="id">Identifier of the dismis addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The respons    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>e is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="200"    /// <response code="200">The request succeeded and returned the new resource identifier.</response>>The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>

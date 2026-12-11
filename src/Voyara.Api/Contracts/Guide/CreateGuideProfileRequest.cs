@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Voyara.Application.DTOs.Guide;
 
 namespace Voyara.Api.Contracts.Guide

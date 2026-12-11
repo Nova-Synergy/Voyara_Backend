@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Voyara.Api.Contracts.Planning;
 
 /// <summary>

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Voyara.Application.OfflineInformation;
 
 namespace Voyara.Api.Contracts.Offline;

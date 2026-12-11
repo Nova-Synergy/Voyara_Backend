@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Voyara.Api.Contracts.Community;
 
 /// <summary>Updated details for a pending place suggestion.</summary>

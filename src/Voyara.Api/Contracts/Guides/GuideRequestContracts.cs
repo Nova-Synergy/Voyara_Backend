@@ -1,4 +1,6 @@
-﻿namespace Voyara.Api.Contracts.Guides
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Voyara.Api.Contracts.Guides
 {
     /// <summary>Body of the create guide request endpoint. The tourist is taken from the access token, never from the body.</summary>
     public sealed record CreateGuideRequestRequest(

@@ -43,7 +43,11 @@ public static class GeoMath
     public static double NormalizeLongitude(double longitude)
     {
         var wrapped = ((longitude + 180) % 360 + 360) % 360 - 180;
-        return wrapped == -180 && longitude > 0 ? 180 : wrapped;
+       const double epsilon = 1e-10;
+
+      return Math.Abs(wrapped - (-180)) < epsilon && longitude > 0
+        ? 180
+        : wrapped;
     }
 
     private static double ToRadians(double degrees) => degrees * Math.PI / 180.0;

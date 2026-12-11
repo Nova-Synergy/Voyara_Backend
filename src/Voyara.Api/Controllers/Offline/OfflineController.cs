@@ -72,8 +72,6 @@ public sealed class OfflineController : BaseApiController
     /// <param name="filter">What to keep; also carries the preferred language.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
 /// <remarks>HTTP GET /api/v1/offline/package. No authentication is required.</remarks>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the offline package representation on success.</returns>urns>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the offline package representation.</response>ponse code="200">The request succeeded and returned the offline package data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="500">An unexpected server error occurred.</response>
     [HttpGet("package")]

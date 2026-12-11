@@ -69,8 +69,6 @@ public sealed class CitiesController : BaseApiController
 /// <remarks>HTTP POST /api/v1/admin/cities. Requires authentication and administrator authorization.</remarks>
 /// <param name="command">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>urns>The response is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the new resource identifier.</response>ponse code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -93,8 +91,6 @@ public sealed class CitiesController : BaseApiController
 /// <param name="id">Identifier of the city addressed by this operation.</param>
 /// <param name="command">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>>The response is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the new resource identifier.</response>e code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -124,8 +120,6 @@ public sealed class CitiesController : BaseApiController
 /// <remarks>HTTP PATCH /api/v1/admin/cities/{id:guid}/activate. Requires authentication and administrator authorization.</remarks>
 /// <param name="id">Identifier of the activate addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns> response is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response co    /// <response code="200">The request succeeded and returned the new resource identifier.</response>de="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -150,8 +144,6 @@ public sealed class CitiesController : BaseApiController
 /// <param name="id">Identifier of the deactivate addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
 /// <returns>The res    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>ponse is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="    /// <response code="200">The request succeeded and returned the new resource identifier.</response>200">The request succeeded and returned the data data.</response>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
 /// <response code="404">The requested resource could not be found.</response>

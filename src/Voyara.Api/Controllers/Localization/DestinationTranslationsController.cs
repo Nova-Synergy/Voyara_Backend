@@ -72,8 +72,6 @@ public sealed class DestinationTranslationsController : BaseApiController
 /// <param name="languageCode">Language code identifying the translation.</param>
 /// <param name="command">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>urns>The response is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the new resource identifier.</response>ponse code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="404">The requested resource could not be found.</response>
 /// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
@@ -107,8 +105,6 @@ public sealed class DestinationTranslationsController : BaseApiController
 /// <param name="destinationId">Identifier of the destination addressed by the request.</param>
 /// <param name="languageCode">Language code identifying the translation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>>The response is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the new resource identifier.</response>e code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="404">The requested resource could not be found.</response>
 /// <response code="409">The operation conflicts with the current resource state or a unique value.</response>

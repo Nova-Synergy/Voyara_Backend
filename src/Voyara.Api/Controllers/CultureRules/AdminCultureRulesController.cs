@@ -72,8 +72,6 @@ public sealed class AdminCultureRulesController : BaseApiController
 /// <param name="kind">Rule collection key; accepted values are culture, customs, and local-rules.</param>
 /// <param name="request">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the resource identifier on success.</returns>urns>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the resource identifier.</response>ponse code="200">The request succeeded and returned the guid data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
 /// <response code="500">An unexpected server error occurred.</response>
@@ -95,8 +93,6 @@ public sealed class AdminCultureRulesController : BaseApiController
 /// <param name="id">Identifier of the AdminCultureRulesController addressed by this operation.</param>
 /// <param name="request">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the new resource identifier.</response>e code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="404">The requested resource could not be found.</response>
 /// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
@@ -118,8 +114,6 @@ public sealed class AdminCultureRulesController : BaseApiController
 /// <param name="languageCode">Language code identifying the translation.</param>
 /// <param name="request">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns> response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response co    /// <response code="200">The request succeeded and returned the new resource identifier.</response>de="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="404">The requested resource could not be found.</response>
 /// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
@@ -142,7 +136,6 @@ public sealed class AdminCultureRulesController : BaseApiController
 /// <param name="languageCode">Language code identifying the translation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
 /// <returns>The res    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>ponse is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="    /// <response code="200">The request succeeded and returned the new resource identifier.</response>200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="404">The requested resource could not be found.</response>
 /// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
@@ -162,8 +155,6 @@ public sealed class AdminCultureRulesController : BaseApiController
 /// <param name="kind">Rule collection key; accepted values are culture, customs, and local-rules.</param>
 /// <param name="id">Identifier of the review addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The respons    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>e is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="200"    /// <response code="200">The request succeeded and returned the new resource identifier.</response>>The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="404">The requested resource could not be found.</response>
 /// <response code="409">The operation conflicts with the current resource state or a unique value.</response>

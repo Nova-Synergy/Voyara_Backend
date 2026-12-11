@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Voyara.Api.Contracts.Transportation;
 
 /// <summary>Request body to change the details of a city transport. City and transport type cannot change.</summary>
@@ -8,7 +10,8 @@ namespace Voyara.Api.Contracts.Transportation;
 /// <param name="SafetyInfo">Optional safety tips (up to 2000 characters).</param>
 public sealed record UpdateCityTransportRequest(
     string Description,
-    decimal ApproxCost,
+  
+    [Required]  decimal ApproxCost,
     string Currency,
     string OperatingHours,
     string? SafetyInfo);

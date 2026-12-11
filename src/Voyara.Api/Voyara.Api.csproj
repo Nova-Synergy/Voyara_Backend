@@ -1,8 +1,9 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Voyara.Api</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <UserSecretsId>0ecb61e7-ee8b-46c3-9d65-4af6dce55ae3</UserSecretsId>
   </PropertyGroup>
     <PropertyGroup>
     <Nullable>enable</Nullable>

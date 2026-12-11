@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Voyara.Api.Contracts.Transportation;
 
 /// <summary>Request body to create the transport information of one transport type in one city.</summary>
@@ -9,10 +11,13 @@ namespace Voyara.Api.Contracts.Transportation;
 /// <param name="OperatingHours">Free-text operating hours (required, up to 200 characters).</param>
 /// <param name="SafetyInfo">Optional safety tips (up to 2000 characters).</param>
 public sealed record CreateCityTransportRequest(
-    Guid CityId,
-    int TransportTypeId,
+   
+    [Required] Guid CityId,
+ 
+    [Required]   int TransportTypeId,
     string Description,
-    decimal ApproxCost,
+    
+    [Required]decimal ApproxCost,
     string Currency,
     string OperatingHours,
     string? SafetyInfo);

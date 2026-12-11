@@ -1,4 +1,6 @@
-﻿namespace Voyara.Api.Contracts.Community;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Voyara.Api.Contracts.Community;
 
 /// <summary>
 /// Request to update an existing destination review.

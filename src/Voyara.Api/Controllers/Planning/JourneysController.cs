@@ -81,8 +81,6 @@ public sealed class JourneysController : BaseApiController
     /// <param name="request">The journey generation parameters.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP POST /api/v1/Journeys/generate. Requires authentication.</remarks>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the resource identifier on success.</returns>urns>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the resource identifier.</response>ponse code="200">The request succeeded and returned the guid data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -118,8 +116,6 @@ public sealed class JourneysController : BaseApiController
     /// <param name="request">Target day number and order.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP PUT /api/v1/Journeys/{id:guid}/items/{itemId:guid}/move. Requires authentication.</remarks>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the new resource identifier.</response>e code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -150,8 +146,6 @@ public sealed class JourneysController : BaseApiController
     /// <param name="request">Stop details (destination, day number, time window, transport).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP POST /api/v1/Journeys/{id:guid}/items. Requires authentication.</remarks>
-/// <returns>The    /// <returns>The operation returns <c>200 OK</c> with the resource identifier on success.</returns> response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response co    /// <response code="200">The request succeeded and returned the resource identifier.</response>de="200">The request succeeded and returned the guid data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -188,8 +182,6 @@ public sealed class JourneysController : BaseApiController
     /// <param name="itemId">The unique identifier of the stop to remove.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP DELETE /api/v1/Journeys/{id:guid}/items/{itemId:guid}. Requires authentication.</remarks>
-/// <returns>The res    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>ponse is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="    /// <response code="200">The request succeeded and returned the new resource identifier.</response>200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -217,8 +209,6 @@ public sealed class JourneysController : BaseApiController
     /// <param name="request">Update parameters.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP PUT /api/v1/Journeys/{id:guid}. Requires authentication.</remarks>
-/// <returns>The respons    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>e is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="200"    /// <response code="200">The request succeeded and returned the new resource identifier.</response>>The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -323,22 +313,12 @@ public sealed class JourneysController : BaseApiController
         [FromQuery] string? tier,
         CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new EstimateAccommodationCostQuery(id, currency, tier), cancellationToken));
+   
 
-    /// <summary>
-    /// Calculates activities and tickets cost estimates for a journey itinerary.
-    /// </summary>
-    /// <param name="id">The unique identifier of the journey.</param>
-    /// <param name="currency">Optional currency code (defaults to USD).</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-/// <remarks>HTTP GET /api/v1/Journeys/{id:guid}/cost/activities. Requires authentication.</remarks>
-/// <returns>The response is <c>200 OK</    /// <returns>The operation returns <c>200 OK</c> with the category cost estimate representation on success.</returns>c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="200">The request suc    /// <response code="200">The request succeeded and returned the category cost estimate representation.</response>ceeded and returned the category cost estimate data.</response>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="500">An unexpected server error occurred.</response>
-    [HttpGet("{id:guid}/cost/activities")]
+
+
+
+[HttpGet("{id:guid}/cost/activities")]
     [ProducesResponseType(typeof(global::Voyara.Application.DTOs.CategoryCostEstimateResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]

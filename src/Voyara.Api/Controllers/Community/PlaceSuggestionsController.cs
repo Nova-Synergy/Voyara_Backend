@@ -63,8 +63,6 @@ public sealed class PlaceSuggestionsController : BaseApiController
 /// <remarks>HTTP POST /api/v1/place-suggestions. Requires authentication and tourist authorization.</remarks>
 /// <param name="request">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <ret    /// <returns>The operation returns <c>201 Created</c> with the new resource identifier on success.</returns>urns>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="201">The resource was created and the new resource identifier is returned.</response>ponse code="201">The resource was created and its identifier is returned.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -93,8 +91,6 @@ public sealed class PlaceSuggestionsController : BaseApiController
 /// <param name="id">Identifier of the place-suggestion addressed by this operation.</param>
 /// <param name="request">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the new resource identifier.</response>e code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -121,7 +117,6 @@ public sealed class PlaceSuggestionsController : BaseApiController
 /// <param name="id">Identifier of the place-suggestion addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
 /// <returns>The    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns> response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response co    /// <response code="200">The request succeeded and returned the new resource identifier.</response>de="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>

@@ -60,8 +60,6 @@ public sealed class AdminSafetyGuidesController : BaseApiController
 /// <remarks>HTTP POST /api/v1/admin/safety-guides. Requires authentication and administrator authorization.</remarks>
 /// <param name="request">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the resource identifier on success.</returns>urns>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the resource identifier.</response>ponse code="200">The request succeeded and returned the guid data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -82,8 +80,6 @@ public sealed class AdminSafetyGuidesController : BaseApiController
 /// <param name="id">Identifier of the safety-guide addressed by this operation.</param>
 /// <param name="request">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the new resource identifier.</response>e code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -105,9 +101,6 @@ public sealed class AdminSafetyGuidesController : BaseApiController
 /// <remarks>HTTP DELETE /api/v1/admin/safety-guides/{id:guid}. Requires authentication and administrator authorization.</remarks>
 /// <param name="id">Identifier of the safety-guide addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns> response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response co    /// <response code="200">The request succeeded and returned the new resource identifier.</response>de="200">The request succeeded and returned the data data.</response>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
 /// <response code="404">The requested resource could not be found.</response>
@@ -137,8 +130,6 @@ public sealed class AdminEmbassyContactsController : BaseApiController
 /// <param name="page">One-based page number to return.</param>
 /// <param name="pageSize">Maximum number of items to include in a page.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The res    /// <returns>The operation returns <c>200 OK</c> with a collection of embassy contact records on success.</returns>ponse is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="    /// <response code="200">The request succeeded and returned a collection of embassy contact records.</response>200">The request succeeded and returned the paged result&lt;embassy contact response&gt; data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -158,8 +149,6 @@ public sealed class AdminEmbassyContactsController : BaseApiController
 /// <remarks>HTTP GET /api/v1/admin/embassies/{id:guid}. Requires authentication and administrator authorization.</remarks>
 /// <param name="id">Identifier of the embassy addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The respons    /// <returns>The operation returns <c>200 OK</c> with the embassy contact representation on success.</returns>e is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="200"    /// <response code="200">The request succeeded and returned the embassy contact representation.</response>>The request succeeded and returned the embassy contact data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -253,22 +242,7 @@ public sealed class AdminEmbassyContactsController : BaseApiController
 [Route("api/v1/admin/emergency-contacts")]
 public sealed class AdminEmergencyContactsController : BaseApiController
 {
-    /// <summary>Lists emergency contacts with optional filters. Pages start at 1.</summary>
-/// <remarks>HTTP GET /api/v1/admin/emergency-contacts. Requires authentication and administrator authorization.</remarks>
-/// <param name="type">Optional type used to filter or classify the requested record.</param>
-/// <param name="scopeType">Scope category used to identify the city, country, or destination.</param>
-/// <param name="scopeId">Identifier of the city, country, or destination associated with the scope.</param>
-/// <param name="page">One-based page number to return.</param>
-/// <param name="pageSize">Maximum number of items to include in a page.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The response is <c>200 OK</    /// <returns>The operation returns <c>200 OK</c> with a collection of emergency contact records on success.</returns>c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="200">The request suc    /// <response code="200">The request succeeded and returned a collection of emergency contact records.</response>ceeded and returned the paged result&lt;emergency contact response&gt; data.</response>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
-/// <response code="401">Authentication is required to access this endpoint.</response>
-/// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
-/// <response code="404">The requested resource could not be found.</response>
-/// <response code="500">An unexpected server error occurred.</response>
-    [HttpGet]
+  [HttpGet]
     [ProducesResponseType(typeof(global::Voyara.Application.DTOs.PagedResult<global::Voyara.Application.SafetyEmergency.EmergencyContactResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]

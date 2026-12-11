@@ -61,8 +61,6 @@ public sealed class TouristProfileController : BaseApiController
     /// <summary>Lists the interests the tourist can choose from.</summary>
 /// <remarks>HTTP GET /api/v1/profile/interests. Requires authentication and tourist authorization.</remarks>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with a collection of interest records on success.</returns>urns>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned a collection of interest records.</response>ponse code="200">The request succeeded and returned the i read only list&lt;interest response&gt; data.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
 /// <response code="500">An unexpected server error occurred.</response>
@@ -78,8 +76,6 @@ public sealed class TouristProfileController : BaseApiController
 /// <remarks>HTTP PUT /api/v1/profile/preferences. Requires authentication and tourist authorization.</remarks>
 /// <param name="request">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the tourist profile representation on success.</returns>>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the tourist profile representation.</response>e code="200">The request succeeded and returned the tourist profile data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -102,8 +98,6 @@ public sealed class TouristProfileController : BaseApiController
     /// <summary>Streams the stored profile image of the current tourist.</summary>
 /// <remarks>HTTP GET /api/v1/profile/photo. Requires authentication and tourist authorization.</remarks>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The    /// <returns>The operation returns <c>200 OK</c> with image file content on success.</returns> response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response co    /// <response code="200">The request succeeded and returned image file content.</response>de="200">The request succeeded and returned the requested image file.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
 /// <response code="500">An unexpected server error occurred.</response>
@@ -128,7 +122,6 @@ public sealed class TouristProfileController : BaseApiController
 /// <param name="file">Image file uploaded for the authenticated user profile.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
 /// <returns>The res    /// <returns>The operation returns <c>200 OK</c> with the requested text value on success.</returns>ponse is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="    /// <response code="200">The request succeeded and returned the requested text value.</response>200">The request succeeded and returned the string data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -155,8 +148,6 @@ public sealed class TouristProfileController : BaseApiController
     /// <summary>Removes the profile image of the current tourist.</summary>
 /// <remarks>HTTP DELETE /api/v1/profile/photo. Requires authentication and tourist authorization.</remarks>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The respons    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>e is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="200"    /// <response code="200">The request succeeded and returned the new resource identifier.</response>>The request succeeded and returned the data data.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
 /// <response code="409">The operation conflicts with the current resource state or a unique value.</response>

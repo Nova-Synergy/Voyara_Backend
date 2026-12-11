@@ -73,8 +73,6 @@ public sealed class TripsController : BaseApiController
     /// <param name="request">Trip creation details.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP POST /api/v1/Trips. Requires authentication.</remarks>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the resource identifier on success.</returns>urns>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the resource identifier.</response>ponse code="200">The request succeeded and returned the guid data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -106,8 +104,6 @@ public sealed class TripsController : BaseApiController
     /// <param name="request">The updated trip information.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP PUT /api/v1/Trips/{id:guid}. Requires authentication.</remarks>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the new resource identifier.</response>e code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -143,8 +139,6 @@ public sealed class TripsController : BaseApiController
     /// <param name="request">Optional expiration timestamp.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP POST /api/v1/Trips/{id:guid}/share. Requires authentication.</remarks>
-/// <returns>The    /// <returns>The operation returns <c>200 OK</c> with the trip share representation on success.</returns> response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response co    /// <response code="200">The request succeeded and returned the trip share representation.</response>de="200">The request succeeded and returned the trip share data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -172,8 +166,6 @@ public sealed class TripsController : BaseApiController
     /// <param name="token">The token string to revoke.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP DELETE /api/v1/Trips/{id:guid}/shares/{token}. Requires authentication.</remarks>
-/// <returns>The res    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>ponse is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="    /// <response code="200">The request succeeded and returned the new resource identifier.</response>200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -200,8 +192,6 @@ public sealed class TripsController : BaseApiController
     /// <param name="id">The unique identifier of the trip to delete.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP DELETE /api/v1/Trips/{id:guid}. Requires authentication.</remarks>
-/// <returns>The respons    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>e is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="200"    /// <response code="200">The request succeeded and returned the new resource identifier.</response>>The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>

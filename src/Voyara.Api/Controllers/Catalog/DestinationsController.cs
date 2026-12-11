@@ -84,8 +84,6 @@ public sealed class DestinationsController : BaseApiController
 /// <param name="id">Identifier of the coordinate addressed by this operation.</param>
 /// <param name="language">Language code used to select localized content.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the destination coordinates representation on success.</returns>urns>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the destination coordinates representation.</response>ponse code="200">The request succeeded and returned the destination coordinates data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="404">The requested resource could not be found.</response>
 /// <response code="500">An unexpected server error occurred.</response>
@@ -104,8 +102,6 @@ public sealed class DestinationsController : BaseApiController
 /// <remarks>HTTP POST /api/v1/Destinations. Requires authentication and administrator authorization.</remarks>
 /// <param name="request">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the resource identifier on success.</returns>>The response is <c>200 OK</c> and contains a paged collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the resource identifier.</response>e code="200">The request succeeded and returned the guid data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>

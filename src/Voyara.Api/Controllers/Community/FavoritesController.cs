@@ -81,8 +81,6 @@ public sealed class FavoritesController : BaseApiController
     /// <param name="pageSize">The number of items per page. Defaults to 10.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
 /// <remarks>HTTP GET /api/v1/favorites. Requires authentication and tourist authorization.</remarks>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with a collection of favorite records on success.</returns>urns>The response is <c>200 OK</c> and contains the requested identifier on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned a collection of favorite records.</response>ponse code="200">The request succeeded and returned the paged result&lt;favorite response&gt; data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>

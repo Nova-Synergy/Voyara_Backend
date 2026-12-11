@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Voyara.Api.Contracts.Community;
 
 /// <summary>Tourist supplied details for a proposed place.</summary>

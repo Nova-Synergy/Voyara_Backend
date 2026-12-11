@@ -50,8 +50,6 @@ public sealed class CurrenciesController : BaseApiController
     /// <param name="to">Target currency.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
 /// <remarks>HTTP GET /api/v1/currencies/rates. Requires authentication.</remarks>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the exchange rate representation on success.</returns>urns>The response is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the exchange rate representation.</response>ponse code="200">The request succeeded and returned the exchange rate data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -75,8 +73,6 @@ public sealed class CurrenciesController : BaseApiController
     /// <param name="to">Target currency.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
 /// <remarks>HTTP GET /api/v1/currencies/convert. Requires authentication.</remarks>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the currency conversion representation on success.</returns>>The response is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the currency conversion representation.</response>e code="200">The request succeeded and returned the currency conversion data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>

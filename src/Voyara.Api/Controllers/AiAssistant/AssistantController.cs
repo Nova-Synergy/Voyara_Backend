@@ -89,8 +89,6 @@ public sealed class AssistantController : BaseApiController
     /// <param name="id">The conversation identifier.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP GET /api/v1/Assistant/conversations/{id:guid}. Requires authentication.</remarks>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the conversation detail representation on success.</returns>urns>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the conversation detail representation.</response>ponse code="200">The request succeeded and returned the conversation detail data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -122,8 +120,6 @@ public sealed class AssistantController : BaseApiController
     /// <param name="maxDestinations">Maximum number of catalog destinations to include (default: 5).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP GET /api/v1/Assistant/conversations/{id:guid}/context. Requires authentication.</remarks>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the ai conversation context representation on success.</returns>>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the ai conversation context representation.</response>e code="200">The request succeeded and returned the ai conversation context data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -157,7 +153,6 @@ public sealed class AssistantController : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP POST /api/v1/Assistant/conversations/{id:guid}/messages. Requires authentication.</remarks>
 /// <returns>The    /// <returns>The operation returns <c>200 OK</c> with the message representation on success.</returns> response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response co    /// <response code="200">The request succeeded and returned the message representation.</response>de="200">The request succeeded and returned the message data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -191,7 +186,6 @@ public sealed class AssistantController : BaseApiController
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP POST /api/v1/Assistant/conversations/{id:guid}/archive. Requires authentication.</remarks>
 /// <returns>The res    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>ponse is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="    /// <response code="200">The request succeeded and returned the new resource identifier.</response>200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -224,8 +218,6 @@ public sealed class AssistantController : BaseApiController
     /// <param name="request">Optional recommendation filters and inquiry prompt.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP POST /api/v1/Assistant/conversations/{id:guid}/recommendations. Requires authentication.</remarks>
-/// <returns>The respons    /// <returns>The operation returns <c>200 OK</c> with the conversational recommendation representation on success.</returns>e is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="200"    /// <response code="200">The request succeeded and returned the conversational recommendation representation.</response>>The request succeeded and returned the conversational recommendation data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>

@@ -73,8 +73,6 @@ public sealed class CountriesController : BaseApiController
 /// <remarks>HTTP PATCH /api/v1/admin/countries/{id:int}/activate. Requires authentication and administrator authorization.</remarks>
 /// <param name="id">Identifier of the activate addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>urns>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the new resource identifier.</response>ponse code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -98,8 +96,6 @@ public sealed class CountriesController : BaseApiController
 /// <remarks>HTTP PATCH /api/v1/admin/countries/{id:int}/deactivate. Requires authentication and administrator authorization.</remarks>
 /// <param name="id">Identifier of the deactivate addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the new resource identifier on success.</returns>>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the new resource identifier.</response>e code="200">The request succeeded and returned the data data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -123,8 +119,6 @@ public sealed class CountriesController : BaseApiController
 /// <param name="isActive">Optional filter that selects active or inactive records.</param>
 /// <param name="search">Optional text used to filter matching records.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns>The    /// <returns>The operation returns <c>200 OK</c> with a collection of country records on success.</returns> response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response co    /// <response code="200">The request succeeded and returned a collection of country records.</response>de="200">The request succeeded and returned the i read only list&lt;country response&gt; data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
@@ -147,8 +141,7 @@ public sealed class CountriesController : BaseApiController
 /// <param name="id">Identifier of the country addressed by this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
 /// <returns>The res    /// <returns>The operation returns <c>200 OK</c> with the country details representation on success.</returns>ponse is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <response code="    /// <response code="200">The request succeeded and returned the country details representation.</response>200">The request succeeded and returned the country details data.</response>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
+
 /// <response code="401">Authentication is required to access this endpoint.</response>
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
 /// <response code="404">The requested resource could not be found.</response>

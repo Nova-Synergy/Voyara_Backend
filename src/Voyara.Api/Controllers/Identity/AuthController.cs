@@ -70,10 +70,7 @@ public sealed class AuthController : BaseApiController
     /// <summary>Exchanges a refresh token for a new token pair (the old refresh token is revoked).</summary>
 /// <remarks>HTTP POST /api/v1/auth/refresh. No authentication is required.</remarks>
 /// <param name="request">Validated body containing the values required for this operation.</param>
-/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with the auth tokens representation on success.</returns>urns>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned the auth tokens representation.</response>ponse code="200">The request succeeded and returned the auth tokens data.</response>
-/// <response code="400">The request body or query values are invalid or fail application validation.</response>
+/// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>/// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
 /// <response code="429">The request quota for this client has been exceeded.</response>
 /// <response code="503">The shared rate-limit service is temporarily unavailable.</response>
@@ -92,8 +89,6 @@ public sealed class AuthController : BaseApiController
 /// <remarks>HTTP POST /api/v1/auth/logout. No authentication is required.</remarks>
 /// <param name="request">Validated body containing the values required for this operation.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
-/// <returns    /// <returns>The operation returns <c>204 No Content</c> on success.</returns>>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="204">The request succeeded and returned no content.</response>e code="204">The operation completed successfully and returned no content.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
 /// <response code="429">The request quota for this client has been exceeded.</response>

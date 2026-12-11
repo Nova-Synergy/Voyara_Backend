@@ -71,8 +71,6 @@ public sealed class RecommendationsController : BaseApiController
     /// <param name="categoryId">Optional category filter.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP GET /api/v1/Recommendations/activities. No controller or action authorization attribute is applied.</remarks>
-/// <ret    /// <returns>The operation returns <c>200 OK</c> with a collection of activity recommendation records on success.</returns>urns>The response is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <res    /// <response code="200">The request succeeded and returned a collection of activity recommendation records.</response>ponse code="200">The request succeeded and returned the i read only list&lt;activity recommendation response&gt; data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="404">The requested resource could not be found.</response>
 /// <response code="500">An unexpected server error occurred.</response>
@@ -96,8 +94,6 @@ public sealed class RecommendationsController : BaseApiController
     /// <param name="request">Feedback payload containing destination, score, and optional reason.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
 /// <remarks>HTTP POST /api/v1/Recommendations/feedback. No controller or action authorization attribute is applied.</remarks>
-/// <returns    /// <returns>The operation returns <c>200 OK</c> with the recommendation feedback representation on success.</returns>>The response is <c>200 OK</c> and contains a collection of results on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
-/// <respons    /// <response code="200">The request succeeded and returned the recommendation feedback representation.</response>e code="200">The request succeeded and returned the recommendation feedback data.</response>
 /// <response code="400">The request body or query values are invalid or fail application validation.</response>
 /// <response code="409">The operation conflicts with the current resource state or a unique value.</response>
 /// <response code="500">An unexpected server error occurred.</response>
