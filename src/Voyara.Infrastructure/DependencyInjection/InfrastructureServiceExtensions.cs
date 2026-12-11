@@ -6,19 +6,27 @@ using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 using Voyara.Application.Abstractions.Identity;
 using Voyara.Application.Abstractions;
+using Voyara.Application.Abstractions.Identity;
 using Voyara.Application.Administration.Users;
 using Voyara.Application.Currency;
 using Voyara.Application.Guides;
-using Voyara.Application.Moderation;
 using Voyara.Application.Transportation;
 using Voyara.Domain.Repositories.Administration;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.Community;
 using Voyara.Domain.Repositories.Culture_Rules;
 using Voyara.Domain.Repositories.Geography;
+using Voyara.Domain.Repositories.Guides;
+using Voyara.Domain.Repositories.Identity;
 using Voyara.Domain.Repositories.LocalInfo;
-using Voyara.Domain.Repositories.Community;
-using Voyara.Infrastructure.Persistence.Repositories.Community;
+using Voyara.Domain.Repositories.Localization;
+using Voyara.Domain.Repositories.Moderation;
+using Voyara.Domain.Repositories.Notifications;
+using Voyara.Domain.Repositories.Transportation;
+using Voyara.Domain.Repositories.TripAndJourney;
+using Voyara.Infrastructure.Persistence.Repositories.Geography;
+using Voyara.Infrastructure.Persistence.Repositories.Notifications;
+using Voyara.Infrastructure.Persistence.Repository.Guides;
 using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
 using Voyara.Infrastructure.Ai;
 using Voyara.Infrastructure.Caching;
@@ -27,6 +35,8 @@ using Voyara.Infrastructure.FileStorage;
 using Voyara.Infrastructure.Identity;
 using Voyara.Infrastructure.Notifications;
 using Voyara.Infrastructure.Recommendations;
+using Voyara.Infrastructure.RateLimiting;
+using Voyara.Application.Abstractions.RateLimiting;
 
 using Voyara.Infrastructure.Persistence;
 using Voyara.Infrastructure.Persistence.Interceptors;
@@ -35,17 +45,13 @@ using Voyara.Infrastructure.Persistence.Repositories.Administration;
 using Voyara.Infrastructure.Persistence.Repositories.Catalog;
 using Voyara.Infrastructure.Persistence.Repositories.Community;
 using Voyara.Infrastructure.Persistence.Repositories.Culture_Rules;
-using Voyara.Infrastructure.Persistence.Repositories.Geography;
+using Voyara.Infrastructure.Persistence.Repositories.Guides;
 using Voyara.Infrastructure.Persistence.Repositories.Identity;
 using Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
 using Voyara.Infrastructure.Persistence.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Moderation;
-using Voyara.Infrastructure.Persistence.Repositories.Notifications;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
-using Voyara.Infrastructure.Persistence.Repository.Guides;
-using Voyara.Infrastructure.Persistence;
-using Voyara.Infrastructure.Recommendations;
 
 namespace Voyara.Infrastructure.DependencyInjection;
 
@@ -91,42 +97,77 @@ public static class InfrastructureServiceExtensions
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-        // Catalog repositories
+        // Catalog & Geography repositories
         services.AddScoped<IDestinationRepository, DestinationRepository>();
         services.AddScoped<IPlaceSuggestionRepository, PlaceSuggestionRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICityRepository, CityRepository>();
+        services.AddScoped<ICountryRepository, CountryRepository>();
+
+        // Identity repositories & security services
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddScoped<ITouristProfileRepository, TouristProfileRepository>();
+        services.AddScoped<IInterestRepository, InterestRepository>();
+        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
+
+        // Community & Moderation repositories
+        services.AddScoped<IReviewRepository, ReviewRepository>();
+        services.AddScoped<IFavoriteRepository, FavoriteRepository>();
+        services.AddScoped<IPlaceSuggestionRepository, PlaceSuggestionRepository>();
+        services.AddScoped<IReportRepository, ReportRepository>();
+        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+
+        // Administration & Transportation read repositories
+        services.AddScoped<IDashboardStatisticsRepository, DashboardStatisticsRepository>();
+        services.AddScoped<ICityTransportReadRepository, CityTransportReadRepository>();
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddSingleton<IDateTime, SystemDateTime>();
 
-        services.AddSingleton(sp =>
+        services.AddSingleton<IConnectionMultiplexer>(sp =>
         {
             var redisOptions = sp
                 .GetRequiredService<
                     Microsoft.Extensions.Options.IOptions<RedisOptions>>()
                 .Value;
 
-            return new Lazy<IConnectionMultiplexer>(
-                () => ConnectionMultiplexer.Connect(
-                    redisOptions.ConnectionString),
-                LazyThreadSafetyMode.ExecutionAndPublication);
+            var config = ConfigurationOptions.Parse(redisOptions.ConnectionString);
+            config.AbortOnConnectFail = false;
+            return ConnectionMultiplexer.Connect(config);
         });
 
-        services.AddScoped<ICacheService>(sp =>
+        services.AddSingleton<ICacheService>(sp =>
             new RedisCacheService(
-                sp.GetRequiredService<Lazy<IConnectionMultiplexer>>().Value));
+                sp.GetRequiredService<IConnectionMultiplexer>(),
+                sp.GetRequiredService<ILogger<RedisCacheService>>()));
+
+        services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();
 
         services.AddSingleton<IFileStorage, LocalFileStorage>();
 
+        services.AddHttpClient(nameof(OllamaAiProvider));
+
         services.AddSingleton<IAiProvider>(sp =>
-            new UsageLoggingAiProvider(
-                new RateLimitedAiProvider(
-                    new StubAiProvider(),
-                    sp.GetRequiredService<
-                        Microsoft.Extensions.Options.IOptions<AiOptions>>().Value),
-                sp.GetRequiredService<ILogger<UsageLoggingAiProvider>>()));
+        {
+            var aiOptions = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>();
+            var optionsValue = aiOptions.Value;
+
+            IAiProvider inner =
+                string.Equals(optionsValue.Provider, "Stub", StringComparison.OrdinalIgnoreCase)
+                || string.IsNullOrWhiteSpace(optionsValue.OllamaBaseUrl)
+                    ? new StubAiProvider()
+                    : new OllamaAiProvider(
+                        sp.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(OllamaAiProvider)),
+                        aiOptions,
+                        sp.GetRequiredService<ILogger<OllamaAiProvider>>());
+
+            return new UsageLoggingAiProvider(
+                new RateLimitedAiProvider(inner, optionsValue),
+                sp.GetRequiredService<ILogger<UsageLoggingAiProvider>>());
+        });
 
         AddCurrency(services, configuration);
 
@@ -158,6 +199,17 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IGuideProfileRepository, GuideProfileRepository>();
         services.AddScoped<IGuideReadRepository, GuideReadRepository>();
         services.AddScoped<IGuideRoleGranter, GuideRoleGranter>();
+        services.AddScoped<IGuideRequestRepository, GuideRequestRepository>();
+        services.AddScoped<IGuideRequestReadRepository, GuideRequestReadRepository>();
+        services.AddScoped<IGuideAvailabilityRepository, GuideAvailabilityRepository>();
+        services.AddScoped<IGuideExpertiseRepository, GuideExpertiseRepository>();
+        services.AddScoped<IGuideLanguageRepository, GuideLanguageRepository>();
+        services.AddScoped<IGuidePricingRepository, GuidePricingRepository>();
+        services.AddScoped<IGuideReviewRepository, GuideReviewRepository>();
+        services.AddScoped<IGuideSessionRepository, GuideSessionRepository>();
+        services.AddScoped<IGuideTimeOffRepository, GuideTimeOffRepository>();
+        services.AddScoped<IChatThreadRepository, ChatThreadRepository>();
+        services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
 
 
         // Identity and security

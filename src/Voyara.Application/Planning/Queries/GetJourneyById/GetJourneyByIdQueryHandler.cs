@@ -1,5 +1,6 @@
 using MediatR;
 using Voyara.Application.DTOs;
+using Voyara.Application.Planning.Services;
 using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.SharedKernel.Results;
 
@@ -12,14 +13,19 @@ public sealed class GetJourneyByIdQueryHandler
     : IRequestHandler<GetJourneyByIdQuery, Result<JourneyResponse>>
 {
     private readonly IJourneyRepository _journeyRepository;
+    private readonly IJourneyAccessAuthorizer _authorizer;
 
     /// <summary>
     /// Initializes a new instance of <see cref="GetJourneyByIdQueryHandler"/>.
     /// </summary>
     /// <param name="journeyRepository">The repository used to access journey aggregates.</param>
-    public GetJourneyByIdQueryHandler(IJourneyRepository journeyRepository)
+    /// <param name="authorizer">Ownership and visibility authorizer.</param>
+    public GetJourneyByIdQueryHandler(
+        IJourneyRepository journeyRepository,
+        IJourneyAccessAuthorizer authorizer)
     {
         _journeyRepository = journeyRepository;
+        _authorizer = authorizer;
     }
 
     /// <inheritdoc />
@@ -33,6 +39,12 @@ public sealed class GetJourneyByIdQueryHandler
             return Result.Failure<JourneyResponse>(Error.NotFound(
                 "Journey.NotFound",
                 $"Journey '{request.JourneyId}' was not found."));
+        }
+
+        var auth = await _authorizer.AuthorizeAsync(journey, allowPublicRead: true, cancellationToken);
+        if (auth.IsFailure)
+        {
+            return Result.Failure<JourneyResponse>(auth.Error);
         }
 
         var days = journey.Days

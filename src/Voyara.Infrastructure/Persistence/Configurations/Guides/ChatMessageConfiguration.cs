@@ -30,9 +30,15 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Guides
             // Configure the SentAt property for the ChatMessage entity.
             builder.Property(x => x.SentAt)
                 .IsRequired()
-                .HasDefaultValueSql("GETDATE()"); ;
+                .HasDefaultValueSql("GETDATE()");
             // Loading a conversation in order.
             builder.HasIndex(x => new { x.ChatThreadId, x.SentAt });
+
+            builder.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

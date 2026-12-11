@@ -23,7 +23,7 @@ public sealed class CountriesHandlersTests
 
         Assert.True(result.IsSuccess);
         Assert.Single(repo.Countries);
-        Assert.Equal("EG", repo.Countries[0].IsCode);
+        Assert.Equal("EG", repo.Countries[0].IsoCode);
         Assert.Equal("EGP", repo.Countries[0].DefaultCurrency);
         Assert.Equal(1, uow.SaveCalls);
     }
@@ -130,7 +130,7 @@ public sealed class CountriesHandlersTests
         public Task<bool> ExistsByIsoCodeAsync(string isoCode, CancellationToken cancellationToken = default)
         {
             var normalized = isoCode.Trim().ToUpperInvariant();
-            return Task.FromResult(Countries.Any(c => c.IsCode == normalized));
+            return Task.FromResult(Countries.Any(c => c.IsoCode == normalized));
         }
 
         public void Add(Country country) => Countries.Add(country);

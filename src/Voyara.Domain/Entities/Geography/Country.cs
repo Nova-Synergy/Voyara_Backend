@@ -1,4 +1,4 @@
-﻿using Voyara.SharedKernel.Entities;
+using Voyara.SharedKernel.Entities;
 
 namespace Voyara.Domain.Entities.Geography
 {
@@ -52,7 +52,8 @@ namespace Voyara.Domain.Entities.Geography
             {
                 IsoCode = NormalizeCode(isoCode, 2, nameof(isoCode)),
                 DefaultCurrency = NormalizeCode(defaultCurrency, 3, nameof(defaultCurrency)),
-                TimeZone = NormalizeTimeZone(timeZone)
+                TimeZone = NormalizeTimeZone(timeZone),
+                IsActive = true
             };
 
         /// <summary>Changes the default currency and the time zone. The ISO code never changes.</summary>

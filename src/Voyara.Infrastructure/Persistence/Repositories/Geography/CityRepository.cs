@@ -15,33 +15,34 @@ public sealed class CityRepository : ICityRepository
         _context = context;
     }
 
-    public Task<City?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<City>> GetAllAsync(
+        int? countryId = null,
+        bool? isActive = null,
+        CancellationToken cancellationToken = default)
     {
-        var query = _context.Cities.AsNoTracking().Include(city => city.Country).AsQueryable();
+        var query = _context.Cities.AsNoTracking();
 
         if (countryId.HasValue)
         {
-            query = query.Where(city => city.CountryId == countryId.Value);
+            query = query.Where(c => c.CountryId == countryId.Value);
         }
 
         if (isActive.HasValue)
         {
-            query = query.Where(city => city.IsActive == isActive.Value);
+            query = query.Where(c => c.IsActive == isActive.Value);
         }
 
-        return await query.OrderBy(city => city.Id).ToListAsync(cancellationToken);
+        return await query
+            .OrderBy(c => c.Id)
+            .ToListAsync(cancellationToken);
     }
 
-    /// <inheritdoc />
-    public Task<City?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-        => GetByIdWithCountryAsync(id, cancellationToken);
-
-    /// <inheritdoc />
-    public Task<City?> GetByIdWithCountryAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task<City?> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
         => _context.Cities
-            .Include(city => city.Country)
-            .FirstOrDefaultAsync(city => city.Id == id, cancellationToken);
-    }
+            .Include(c => c.Country)
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
     public Task<City?> GetByIdWithCountryAsync(
         Guid id,

@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Voyara.Application.DTOs;
 using Voyara.Domain.Repositories.Geography;
 using Voyara.SharedKernel.Results;

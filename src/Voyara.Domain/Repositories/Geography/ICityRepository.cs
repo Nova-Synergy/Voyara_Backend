@@ -17,6 +17,10 @@ public interface ICityRepository
         bool? isActive = null,
         CancellationToken cancellationToken = default);
 
+    Task<City?> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default);
+
     Task<City?> GetByIdWithCountryAsync(
         Guid id,
         CancellationToken cancellationToken = default);

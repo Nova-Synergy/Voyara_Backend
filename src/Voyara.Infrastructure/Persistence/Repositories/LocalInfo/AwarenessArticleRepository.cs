@@ -34,35 +34,29 @@ public sealed class AwarenessArticleRepository : IAwarenessArticleRepository
             query = query.Where(a => a.Topic == normalizedTopic);
         }
 
-        if (status is { } articleStatus)
+        if (status.HasValue)
         {
-            query = query.Where(a => a.Status == articleStatus);
+            query = query.Where(a => a.Status == status.Value);
         }
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            // The database collation decides case sensitivity; SQL Server's default is case-insensitive.
-            var term = searchTerm.Trim();
-            query = query.Where(a => a.Title.Contains(term) || a.Body.Contains(term));
+            var term = searchTerm.Trim().ToLowerInvariant();
+            query = query.Where(a =>
+                a.Title.ToLower().Contains(term)
+                || a.Body.ToLower().Contains(term));
         }
 
         var totalCount = await query.CountAsync(cancellationToken);
-
         var items = await query
-            .OrderByDescending(a => a.CreatedAt)
-            .ThenBy(a => a.Id)
-            .Skip((Math.Max(1, page) - 1) * pageSize)
-            .Take(pageSize)
+            .OrderByDescending(a => a.LastReviewedAt)
+            .ThenBy(a => a.Title)
+            .Skip(Math.Max(0, (page - 1) * pageSize))
+            .Take(Math.Max(1, pageSize))
             .ToListAsync(cancellationToken);
 
         return (items, totalCount);
     }
-
-    /// <inheritdoc />
-    public void Add(AwarenessArticle article) => _context.AwarenessArticles.Add(article);
-
-    /// <inheritdoc />
-    public void Remove(AwarenessArticle article) => _context.AwarenessArticles.Remove(article);
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<AwarenessArticle>> ListPublishedAsync(
@@ -85,4 +79,10 @@ public sealed class AwarenessArticleRepository : IAwarenessArticleRepository
             .ThenBy(a => a.Title)
             .ToListAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public void Add(AwarenessArticle article) => _context.AwarenessArticles.Add(article);
+
+    /// <inheritdoc />
+    public void Remove(AwarenessArticle article) => _context.AwarenessArticles.Remove(article);
 }

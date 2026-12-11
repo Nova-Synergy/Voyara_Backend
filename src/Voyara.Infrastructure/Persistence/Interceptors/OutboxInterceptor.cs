@@ -8,10 +8,12 @@ namespace Voyara.Infrastructure.Persistence.Interceptors;
 
 /// <summary>
 /// Serializes domain events collected on aggregate roots into <see cref="OutboxMessage"/> rows
-/// within the same transaction. It never publishes events directly.
+/// within the same transaction. Clears events from aggregates only after the save succeeds.
 /// </summary>
 public sealed class OutboxInterceptor : SaveChangesInterceptor
 {
+    private readonly List<AggregateRoot> _pendingAggregates = [];
+
     /// <inheritdoc />
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData,
@@ -29,8 +31,43 @@ public sealed class OutboxInterceptor : SaveChangesInterceptor
         return base.SavingChanges(eventData, result);
     }
 
-    private static void QueueDomainEvents(DbContext? context)
+    /// <inheritdoc />
+    public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
     {
+        ClearPendingEvents();
+        return base.SavedChanges(eventData, result);
+    }
+
+    /// <inheritdoc />
+    public override ValueTask<int> SavedChangesAsync(
+        SaveChangesCompletedEventData eventData,
+        int result,
+        CancellationToken cancellationToken = default)
+    {
+        ClearPendingEvents();
+        return base.SavedChangesAsync(eventData, result, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public override void SaveChangesFailed(DbContextErrorEventData eventData)
+    {
+        _pendingAggregates.Clear();
+        base.SaveChangesFailed(eventData);
+    }
+
+    /// <inheritdoc />
+    public override Task SaveChangesFailedAsync(
+        DbContextErrorEventData eventData,
+        CancellationToken cancellationToken = default)
+    {
+        _pendingAggregates.Clear();
+        return base.SaveChangesFailedAsync(eventData, cancellationToken);
+    }
+
+    private void QueueDomainEvents(DbContext? context)
+    {
+        _pendingAggregates.Clear();
+
         if (context is null)
         {
             return;
@@ -56,7 +93,17 @@ public sealed class OutboxInterceptor : SaveChangesInterceptor
         if (messages.Count > 0)
         {
             context.Set<OutboxMessage>().AddRange(messages);
-            aggregatesWithEvents.ForEach(aggregate => aggregate.ClearDomainEvents());
+            _pendingAggregates.AddRange(aggregatesWithEvents);
         }
+    }
+
+    private void ClearPendingEvents()
+    {
+        foreach (var aggregate in _pendingAggregates)
+        {
+            aggregate.ClearDomainEvents();
+        }
+
+        _pendingAggregates.Clear();
     }
 }

@@ -11,10 +11,6 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Catalog;
 /// </summary>
 public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destination>
 {
-    /// <summary>Configures the Destination entity type.</summary>
-    /// <param name="builder">The builder used to configure the Destination entity type.</param>
-    public void Configure(EntityTypeBuilder<Destination> builder)
-    {
         /// <summary>
         /// Configures the Destination entity type.
         /// </summary>
@@ -260,8 +256,7 @@ public sealed class DestinationConfiguration : IEntityTypeConfiguration<Destinat
             x.Status
         });
 
-            // Supports spatial (nearby) queries.
-            builder.HasIndex(x => x.Location);
+            // Supports spatial (nearby) queries via a spatial index (requires SPATIAL syntax).
+            // builder.HasIndex(x => x.Location).IsSpatial();
         }
     }
-}

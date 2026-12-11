@@ -21,12 +21,16 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
             return await next();
         }
 
-        var context = new ValidationContext<TRequest>(request);
-        var failures = (await Task.WhenAll(
-                _validators.Select(v => v.ValidateAsync(context, cancellationToken))))
-            .SelectMany(result => result.Errors)
-            .Where(f => f is not null)
-            .ToList();
+        var failures = new List<FluentValidation.Results.ValidationFailure>();
+        foreach (var validator in _validators)
+        {
+            var context = new ValidationContext<TRequest>(request);
+            var validationResult = await validator.ValidateAsync(context, cancellationToken);
+            if (validationResult.Errors.Count > 0)
+            {
+                failures.AddRange(validationResult.Errors.Where(f => f is not null));
+            }
+        }
 
         if (failures.Count != 0)
         {

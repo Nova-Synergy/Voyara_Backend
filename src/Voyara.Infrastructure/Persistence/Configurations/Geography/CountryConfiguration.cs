@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Voyara.Domain.Entities.Geography;
 
@@ -68,7 +68,7 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Geography
             // Guarantees that ISO codes are unique. Soft-deleted rows do not block a new entry.
             builder.HasIndex(x => x.IsoCode)
                 .IsUnique()
-                .HasFilter("\"IsDeleted\" = false");
+                .HasFilter("[IsDeleted] = 0");
         }
     }
 }

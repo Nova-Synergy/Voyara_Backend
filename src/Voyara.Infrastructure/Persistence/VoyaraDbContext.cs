@@ -1,7 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+
+using Voyara.Domain.Entities.AiAssistant;
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Entities.Community;
+using Voyara.Domain.Entities.CostEstimation;
 using Voyara.Domain.Entities.Culture_Rules;
+using Voyara.Domain.Entities.Identity;
+using Voyara.Domain.Entities.LocalInfo;
+using Voyara.Domain.Entities.Transportation;
 using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Entities.Identity;
 using Voyara.Domain.Entities.Localization;
@@ -95,6 +101,21 @@ public sealed class VoyaraDbContext : DbContext
 
     /// <summary>Append-only moderation audit records.</summary>
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    /// <summary>User trips.</summary>
+    public DbSet<Trip> Trips => Set<Trip>();
+
+    /// <summary>Trip journeys.</summary>
+    public DbSet<Journey> Journeys => Set<Journey>();
+
+    /// <summary>Journey cost estimates.</summary>
+    public DbSet<CostEstimate> CostEstimates => Set<CostEstimate>();
+
+    /// <summary>AI assistant conversations.</summary>
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+
+    /// <summary>Recommendation audit logs.</summary>
+    public DbSet<RecommendationLog> RecommendationLogs => Set<RecommendationLog>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

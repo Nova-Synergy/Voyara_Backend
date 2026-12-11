@@ -45,8 +45,9 @@ public sealed class RequestTrackingMiddleware
         });
 
         var method = context.Request.Method;
-        var path = context.Request.Path.Value ?? "/";
-        var queryString = context.Request.QueryString.HasValue ? context.Request.QueryString.Value : string.Empty;
+        var rawPath = context.Request.Path.Value ?? "/";
+        var path = MaskSensitivePathSegments(rawPath);
+        var queryString = MaskSensitiveQueryString(context.Request.Query);
         var clientIp = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         var userAgent = context.Request.Headers.UserAgent.ToString();
         var traceId = Activity.Current?.TraceId.ToString() ?? correlationId;
@@ -137,9 +138,9 @@ public sealed class RequestTrackingMiddleware
         if (context.Request.Headers.TryGetValue(CorrelationHeader, out var headerValue)
             && !string.IsNullOrWhiteSpace(headerValue))
         {
-            var sanitized = headerValue.ToString()
-                .Replace("\r", string.Empty, StringComparison.Ordinal)
-                .Replace("\n", string.Empty, StringComparison.Ordinal)
+            var sanitized = new string(headerValue.ToString()
+                .Where(c => !char.IsControl(c))
+                .ToArray())
                 .Trim();
 
             if (sanitized.Length > 0)
@@ -149,6 +150,41 @@ public sealed class RequestTrackingMiddleware
         }
 
         return Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString("N");
+    }
+
+    private static string MaskSensitivePathSegments(string path)
+    {
+        const string sharedSegment = "/trips/shared/";
+        var idx = path.IndexOf(sharedSegment, StringComparison.OrdinalIgnoreCase);
+        if (idx < 0)
+        {
+            return path;
+        }
+
+        var prefixEnd = idx + sharedSegment.Length;
+        return string.Concat(path.AsSpan(0, prefixEnd), "***");
+    }
+
+    private static string MaskSensitiveQueryString(IQueryCollection query)
+    {
+        if (query.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var parts = new List<string>(query.Count);
+        foreach (var (key, values) in query)
+        {
+            var isSensitive = key.Equals("access_token", StringComparison.OrdinalIgnoreCase)
+                || key.Equals("token", StringComparison.OrdinalIgnoreCase)
+                || key.Equals("refreshToken", StringComparison.OrdinalIgnoreCase)
+                || key.Equals("password", StringComparison.OrdinalIgnoreCase);
+
+            var displayValue = isSensitive ? "[REDACTED]" : Uri.EscapeDataString(values.ToString());
+            parts.Add($"{Uri.EscapeDataString(key)}={displayValue}");
+        }
+
+        return "?" + string.Join('&', parts);
     }
 
     private static string ResolveUserId(HttpContext context)

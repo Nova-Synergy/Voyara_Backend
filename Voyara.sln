@@ -23,6 +23,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Voyara.ArchitectureTests", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Voyara.Application.UnitTests", "tests\Voyara.Application.UnitTests\Voyara.Application.UnitTests.csproj", "{0E64A04E-48DD-4D49-BE17-C429DF53C39E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Voyara.Infrastructure.IntegrationTests", "tests\Voyara.Infrastructure.IntegrationTests\Voyara.Infrastructure.IntegrationTests.csproj", "{D5248526-5867-4AD3-A3FA-F6CDB674924F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -129,6 +131,18 @@ Global
 		{0E64A04E-48DD-4D49-BE17-C429DF53C39E}.Release|x64.Build.0 = Release|Any CPU
 		{0E64A04E-48DD-4D49-BE17-C429DF53C39E}.Release|x86.ActiveCfg = Release|Any CPU
 		{0E64A04E-48DD-4D49-BE17-C429DF53C39E}.Release|x86.Build.0 = Release|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Debug|x64.Build.0 = Debug|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Debug|x86.Build.0 = Debug|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Release|x64.ActiveCfg = Release|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Release|x64.Build.0 = Release|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Release|x86.ActiveCfg = Release|Any CPU
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -142,5 +156,6 @@ Global
 		{9773F4A3-0FB4-4B91-874C-36A4D23B172C} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{86A04D74-8090-4A04-B6A5-B773F8B04DC3} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{0E64A04E-48DD-4D49-BE17-C429DF53C39E} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{D5248526-5867-4AD3-A3FA-F6CDB674924F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

@@ -5,7 +5,7 @@ namespace Voyara.Application.AiAssistant.Services;
 
 /// <summary>
 /// Shared helper for executing AI completions, validating non-empty responses,
-/// estimating token usage, and mapping provider failures to <see cref="Result"/>.
+/// recording provider-reported token usage, and mapping provider failures to <see cref="Result"/>.
 /// </summary>
 internal static class AiResponseHelper
 {
@@ -14,7 +14,7 @@ internal static class AiResponseHelper
         string prompt,
         CancellationToken cancellationToken)
     {
-        string? completion;
+        AiCompletion? completion;
         try
         {
             completion = await aiProvider.GetCompletionAsync(prompt, cancellationToken);
@@ -29,14 +29,12 @@ internal static class AiResponseHelper
                 Error.Failure("AiProvider.Unavailable", "The AI assistant could not generate a response right now."));
         }
 
-        if (string.IsNullOrWhiteSpace(completion))
+        if (string.IsNullOrWhiteSpace(completion?.Content))
         {
             return Result.Failure<(string Content, int TokensUsed)>(
                 Error.Failure("AiProvider.EmptyResponse", "The AI assistant returned an empty response."));
         }
 
-        var trimmed = completion.Trim();
-        var tokensUsed = Math.Max(1, (prompt.Length + trimmed.Length) / 4);
-        return (trimmed, tokensUsed);
+        return (completion.Content.Trim(), completion.TokensUsed ?? 0);
     }
 }

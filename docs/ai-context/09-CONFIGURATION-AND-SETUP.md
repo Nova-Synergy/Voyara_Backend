@@ -47,7 +47,7 @@
 
 ## 4. Running the Solution
 
-1. Ensure PostgreSQL (with PostGIS) and Redis are running and configure `Database:ConnectionString`, `Redis:ConnectionString`, and `Jwt:SigningKey` (via user secrets, `appsettings.Development.json`, or `Jwt__SigningKey` environment variable).
+1. Ensure PostgreSQL (with PostGIS) and Redis are running and configure `Database:ConnectionString` and `Redis:ConnectionString`. Supply `Jwt:SigningKey` via .NET user secrets or the `Jwt__SigningKey` environment variable; never commit a signing key.
 2. Note that no EF Core migrations exist in `src/`; schema creation/provisioning must be handled externally or migrations added before running against an empty database.
 3. Build and run the API:
    ```bash

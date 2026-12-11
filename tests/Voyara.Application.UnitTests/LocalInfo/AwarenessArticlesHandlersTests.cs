@@ -34,7 +34,7 @@ public sealed class AwarenessArticlesHandlersTests
         var create = new CreateAwarenessArticleCommandHandler(repo, uow);
 
         var createResult = await create.Handle(
-            new CreateAwarenessArticleCommand("Tip", "Body", "Safety", "Gov", ContentStatus.Published),
+            new CreateAwarenessArticleCommand("Tip", "Body", "Safety", "Gov"),
             CancellationToken.None);
 
         Assert.True(createResult.IsSuccess);
@@ -79,6 +79,9 @@ public sealed class AwarenessArticlesHandlersTests
             return Task.FromResult<(IReadOnlyList<AwarenessArticle>, int)>((Articles, Articles.Count));
         }
 
+        public Task<IReadOnlyList<AwarenessArticle>> ListPublishedAsync(string? topic, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<AwarenessArticle>>(Articles.Where(a => a.Status == ContentStatus.Published).ToList());
+
         public void Add(AwarenessArticle article) => Articles.Add(article);
 
         public void Remove(AwarenessArticle article) => Articles.Remove(article);
@@ -87,5 +90,8 @@ public sealed class AwarenessArticlesHandlersTests
     private sealed class FakeUnitOfWork : IUnitOfWork
     {
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => Task.FromResult(1);
+        public Task BeginTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task CommitTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task RollbackTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }

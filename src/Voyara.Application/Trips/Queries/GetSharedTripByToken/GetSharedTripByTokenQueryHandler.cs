@@ -43,19 +43,16 @@ public sealed class GetSharedTripByTokenQueryHandler
                 "The shared trip link is invalid, expired, or has been revoked."));
         }
 
-        var shares = trip.Shares
-            .Select(s => new TripShareResponse(s.Id, s.Token, s.ExpiresAt, s.RevokedAt, s.IsActive))
-            .ToList();
-
+        // Never expose share tokens or the owner's UserId on an anonymous shared-link response.
         return new TripResponse(
             trip.Id,
-            trip.UserId,
+            Guid.Empty,
             trip.Title,
             trip.StartDate,
             trip.EndDate,
             trip.Status.ToString(),
             trip.Visibility.ToString(),
             trip.JourneyId,
-            shares);
+            Array.Empty<TripShareResponse>());
     }
 }

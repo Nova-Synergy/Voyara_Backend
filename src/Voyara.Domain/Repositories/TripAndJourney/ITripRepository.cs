@@ -16,6 +16,14 @@ public interface ITripRepository
     Task<Trip?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Retrieves the trip associated with the given journey identifier, if any.
+    /// </summary>
+    /// <param name="journeyId">The unique identifier of the journey.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The owning <see cref="Trip"/> if found; otherwise, <see langword="null"/>.</returns>
+    Task<Trip?> GetByJourneyIdAsync(Guid journeyId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Retrieves all trips owned by a specific user.
     /// </summary>
     /// <param name="userId">The unique identifier of the owning user.</param>

@@ -1,6 +1,9 @@
+using System.Text.Json.Serialization;
+
 namespace Voyara.SharedKernel.Results;
 
 /// <summary>Describes an expected business failure.</summary>
+[JsonConverter(typeof(ErrorJsonConverter))]
 public sealed record Error
 {
     /// <summary>Stable machine-readable error code.</summary>
@@ -39,6 +42,11 @@ public sealed record Error
 
     /// <summary>Creates a general failure error.</summary>
     public static Error Failure(string code, string description) => new(code, description, ErrorType.Failure);
+
+    internal static Error Create(string code, string description, ErrorType type)
+        => string.Equals(code, None.Code, StringComparison.Ordinal) && type == None.Type
+            ? None
+            : new(code, description, type);
 
     /// <inheritdoc />
     public override string ToString() => $"{Code}: {Description}";

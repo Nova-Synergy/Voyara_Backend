@@ -3,22 +3,13 @@ using Voyara.Domain.Enums;
 
 namespace Voyara.Domain.Repositories.LocalInfo;
 
-/// <summary>Persistence of <see cref="AwarenessArticle"/> aggregates.</summary>
+/// <summary>Persistence and query contract for awareness articles.</summary>
 public interface IAwarenessArticleRepository
 {
-    /// <summary>Gets a tracked article, or null when it does not exist.</summary>
-    /// <param name="id">The article identifier.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <summary>Gets an awareness article by identifier.</summary>
     Task<AwarenessArticle?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
-    /// <summary>Gets one page of articles, newest first, for the management listing.</summary>
-    /// <param name="page">One-based page number.</param>
-    /// <param name="pageSize">Items per page.</param>
-    /// <param name="topic">Only articles of this topic.</param>
-    /// <param name="status">Only articles in this status.</param>
-    /// <param name="searchTerm">Text contained in the title or body.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
-    /// <returns>The page of articles and the total number that match the filters.</returns>
+    /// <summary>Returns a paged list of awareness articles.</summary>
     Task<(IReadOnlyList<AwarenessArticle> Items, int TotalCount)> GetPagedAsync(
         int page,
         int pageSize,
@@ -27,18 +18,16 @@ public interface IAwarenessArticleRepository
         string? searchTerm,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Lists the published articles, optionally of one topic, most recently reviewed first.</summary>
-    /// <param name="topic">Only articles of this topic; null or blank for all.</param>
-    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <summary>Lists published articles, most recently reviewed first.</summary>
+    /// <param name="topic">Topic to keep (case-insensitive); null or blank keeps every topic.</param>
+    /// <param name="cancellationToken">Token that cancels the operation.</param>
     Task<IReadOnlyList<AwarenessArticle>> ListPublishedAsync(
         string? topic,
         CancellationToken cancellationToken = default);
 
-    /// <summary>Starts tracking a new article so it is inserted on the next save.</summary>
-    /// <param name="article">The article to add.</param>
+    /// <summary>Registers a new awareness article for insertion.</summary>
     void Add(AwarenessArticle article);
 
-    /// <summary>Marks an article for removal (the audit interceptor turns it into a soft delete).</summary>
-    /// <param name="article">The article to remove.</param>
+    /// <summary>Marks an awareness article for deletion.</summary>
     void Remove(AwarenessArticle article);
 }

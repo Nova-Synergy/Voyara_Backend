@@ -1,6 +1,7 @@
 using MediatR;
 using Voyara.Application.DTOs;
 using Voyara.Application.OfflineInformation.Services;
+using Voyara.Application.Planning.Services;
 using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.SharedKernel.Results;
 
@@ -12,14 +13,17 @@ public sealed class GenerateJourneyOfflinePackageQueryHandler
 {
     private readonly IJourneyRepository _journeyRepository;
     private readonly IOfflineContentService _content;
+    private readonly IJourneyAccessAuthorizer _authorizer;
 
     /// <summary>Creates the handler.</summary>
     public GenerateJourneyOfflinePackageQueryHandler(
         IJourneyRepository journeyRepository,
-        IOfflineContentService content)
+        IOfflineContentService content,
+        IJourneyAccessAuthorizer authorizer)
     {
         _journeyRepository = journeyRepository;
         _content = content;
+        _authorizer = authorizer;
     }
 
     /// <inheritdoc />
@@ -37,6 +41,12 @@ public sealed class GenerateJourneyOfflinePackageQueryHandler
             return Result.Failure<OfflinePackageResponse>(Error.NotFound(
                 "Journey.NotFound",
                 $"Journey '{request.JourneyId}' was not found."));
+        }
+
+        var auth = await _authorizer.AuthorizeAsync(journey, allowPublicRead: true, cancellationToken);
+        if (auth.IsFailure)
+        {
+            return Result.Failure<OfflinePackageResponse>(auth.Error);
         }
 
         var itinerary = journey.Days

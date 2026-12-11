@@ -101,7 +101,7 @@ public sealed class CitiesHandlersTests
             => Task.FromResult(_countries.FirstOrDefault(c => c.Id == id));
 
         public Task<bool> ExistsByIsoCodeAsync(string isoCode, CancellationToken cancellationToken = default)
-            => Task.FromResult(_countries.Any(c => c.IsCode == isoCode.Trim().ToUpperInvariant()));
+            => Task.FromResult(_countries.Any(c => c.IsoCode == isoCode.Trim().ToUpperInvariant()));
 
         public void Add(Country country) => _countries.Add(country);
 

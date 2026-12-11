@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Voyara.Application.DTOs;
 using Voyara.Domain.Repositories.LocalInfo;
 using Voyara.SharedKernel.Results;
@@ -37,7 +37,7 @@ public sealed class GetAwarenessArticleByIdQueryHandler
             article.Source,
             article.Status,
             article.LastReviewedAt,
-            article.CreatedAt.GetValueOrDefault(),
+            article.CreatedAt ?? DateTimeOffset.UtcNow,
             article.UpdatedAt);
     }
 }

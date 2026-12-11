@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Voyara.Application.Abstractions;
 using Voyara.Application.DTOs;
 using Voyara.Domain.Repositories.Notifications;
@@ -49,7 +49,7 @@ public sealed class GetMyNotificationsQueryHandler
                 n.Channel,
                 n.IsRead,
                 n.Payload?.ToString(),
-                n.CreatedAt.GetValueOrDefault()))
+                n.CreatedAt ?? DateTimeOffset.UtcNow))
             .ToList();
 
         return new PagedResult<NotificationResponse>(

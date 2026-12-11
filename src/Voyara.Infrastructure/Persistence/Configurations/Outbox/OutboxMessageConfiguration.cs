@@ -17,5 +17,8 @@ public sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outbox
         builder.Property(m => m.Error).HasMaxLength(2000);
         builder.HasIndex(m => m.ProcessedAt);
         builder.HasIndex(m => m.NextRetryAt);
+        builder.HasIndex(m => new { m.ProcessedAt, m.ClaimedUntil, m.NextRetryAt, m.OccurredOn })
+            .HasDatabaseName("IX_outbox_messages_ClaimPredicate")
+            .HasFilter("[ProcessedAt] IS NULL");
     }
 }

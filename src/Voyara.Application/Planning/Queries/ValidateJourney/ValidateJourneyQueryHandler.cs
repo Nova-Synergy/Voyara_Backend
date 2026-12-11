@@ -14,16 +14,19 @@ public sealed class ValidateJourneyQueryHandler
 {
     private readonly IJourneyRepository _journeyRepository;
     private readonly IJourneyConstraintValidator _constraintValidator;
+    private readonly IJourneyAccessAuthorizer _authorizer;
 
     /// <summary>
     /// Initializes a new instance of <see cref="ValidateJourneyQueryHandler"/>.
     /// </summary>
     public ValidateJourneyQueryHandler(
         IJourneyRepository journeyRepository,
-        IJourneyConstraintValidator constraintValidator)
+        IJourneyConstraintValidator constraintValidator,
+        IJourneyAccessAuthorizer authorizer)
     {
         _journeyRepository = journeyRepository;
         _constraintValidator = constraintValidator;
+        _authorizer = authorizer;
     }
 
     /// <inheritdoc />
@@ -37,6 +40,12 @@ public sealed class ValidateJourneyQueryHandler
             return Result.Failure<JourneyValidationResponse>(Error.NotFound(
                 "Journey.NotFound",
                 $"Journey '{request.JourneyId}' was not found."));
+        }
+
+        var auth = await _authorizer.AuthorizeAsync(journey, allowPublicRead: true, cancellationToken);
+        if (auth.IsFailure)
+        {
+            return Result.Failure<JourneyValidationResponse>(auth.Error);
         }
 
         var validationResponse = _constraintValidator.Validate(journey);

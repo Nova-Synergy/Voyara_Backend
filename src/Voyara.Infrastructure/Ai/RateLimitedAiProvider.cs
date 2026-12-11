@@ -16,7 +16,7 @@ public sealed class RateLimitedAiProvider : IAiProvider
     }
 
     /// <inheritdoc />
-    public async Task<string> GetCompletionAsync(string prompt, CancellationToken cancellationToken = default)
+    public async Task<AiCompletion> GetCompletionAsync(string prompt, CancellationToken cancellationToken = default)
     {
         await _throttle.WaitAsync(cancellationToken);
         try

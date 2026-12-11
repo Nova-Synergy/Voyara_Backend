@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Voyara.Api.RateLimiting;
 using Voyara.Application.AiAssistant.Commands.ArchiveConversation;
 using Voyara.Application.AiAssistant.Commands.CreateConversation;
 using Voyara.Application.AiAssistant.Commands.RequestTravelRecommendations;
@@ -16,6 +17,7 @@ namespace Voyara.Api.Controllers.AiAssistant;
 /// AI Travel Assistant conversation management and chat endpoints powered by local Ollama LLM.
 /// </summary>
 [Authorize]
+[DistributedRateLimit("ai", permitLimit: 10, windowSeconds: 60, partitionByUser: true)]
 [Route("api/v1/[controller]")]
 public sealed class AssistantController : BaseApiController
 {

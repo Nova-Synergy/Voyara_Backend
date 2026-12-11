@@ -1,0 +1,24 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY Directory.Build.props ./
+COPY Voyara.sln ./
+COPY src/Voyara.Api/Voyara.Api.csproj src/Voyara.Api/
+COPY src/Voyara.Application/Voyara.Application.csproj src/Voyara.Application/
+COPY src/Voyara.Domain/Voyara.Domain.csproj src/Voyara.Domain/
+COPY src/Voyara.Infrastructure/Voyara.Infrastructure.csproj src/Voyara.Infrastructure/
+COPY src/Voyara.SharedKernel/Voyara.SharedKernel.csproj src/Voyara.SharedKernel/
+RUN dotnet restore src/Voyara.Api/Voyara.Api.csproj -p:NuGetAuditMode=all "-warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904,NU1905"
+
+COPY src/ src/
+RUN dotnet publish src/Voyara.Api/Voyara.Api.csproj --configuration Release --no-restore --output /app/publish
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+WORKDIR /app
+COPY --from=build /app/publish ./
+RUN mkdir -p /app/file-storage && chown "$APP_UID:$APP_UID" /app/file-storage
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+VOLUME ["/app/file-storage"]
+USER $APP_UID
+ENTRYPOINT ["dotnet", "Voyara.Api.dll"]

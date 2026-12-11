@@ -2,8 +2,10 @@
 using Voyara.Application.Abstractions;
 using Voyara.Application.Catalog.Commands.UpdateDestination;
 using Voyara.Domain.Entities.Catalog;
+using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Catalog;
+using Voyara.Domain.Repositories.Geography;
 using Voyara.Domain.ValueObjects;
 using Voyara.SharedKernel.Results;
 using Xunit;
@@ -16,12 +18,18 @@ public sealed class DestinationsHandlersTests
     public async Task CreateDestination_ShouldCreateDraftDestination_WhenValid()
     {
         var repo = new FakeDestinationRepository();
+        var category = Category.Create("museum", "icon");
+        category.Activate();
+        var country = Country.Create("EG", "EGP", "Africa/Cairo");
+        var city = country.AddCity(29.9792, 31.1342);
+        var categories = new FakeCategoryRepository(category);
+        var cities = new FakeCityRepository(city);
         var uow = new FakeUnitOfWork();
-        var handler = new CreateDestinationCommandHandler(repo, uow);
+        var handler = new CreateDestinationCommandHandler(repo, categories, cities, uow);
 
         var cmd = new CreateDestinationCommand(
-            CityId: Guid.NewGuid(),
-            CategoryId: Guid.NewGuid(),
+            CityId: city.Id,
+            CategoryId: category.Id,
             EstimatedVisitMinutes: 90,
             LanguageCode: "en",
             Name: "Pyramids of Giza",
@@ -138,6 +146,9 @@ public sealed class DestinationsHandlersTests
                 Destinations.Skip(skip).Take(take).ToArray());
         }
 
+        public Task<IReadOnlyList<Destination>> GetByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<Destination>>(Destinations.Where(d => ids.Contains(d.Id)).ToList());
+
         public Task<IReadOnlyList<Destination>> SearchAsync(
             string? searchTerm,
             DestinationStatus? status,
@@ -149,10 +160,23 @@ public sealed class DestinationsHandlersTests
             return Task.FromResult<IReadOnlyList<Destination>>(query);
         }
 
+        public Task<IReadOnlyList<Destination>> SearchAsync(
+            DestinationSearchCriteria criteria,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default)
+        {
+            var query = Filter(criteria.Text, criteria.Status).Skip(Math.Max(0, skip)).Take(Math.Max(1, take)).ToList();
+            return Task.FromResult<IReadOnlyList<Destination>>(query);
+        }
+
         public void Add(Destination destination) => Destinations.Add(destination);
 
         public Task<int> CountAsync(string? searchTerm, DestinationStatus? status, CancellationToken cancellationToken = default)
             => Task.FromResult(Filter(searchTerm, status).Count());
+
+        public Task<int> CountAsync(DestinationSearchCriteria criteria, CancellationToken cancellationToken = default)
+            => Task.FromResult(Filter(criteria.Text, criteria.Status).Count());
 
         private IEnumerable<Destination> Filter(string? searchTerm, DestinationStatus? status)
         {
@@ -187,5 +211,47 @@ public sealed class DestinationsHandlersTests
         public Task CommitTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
         public Task RollbackTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+
+    private sealed class FakeCategoryRepository : ICategoryRepository
+    {
+        private readonly List<Category> _categories;
+
+        public FakeCategoryRepository(params Category[] categories) => _categories = categories.ToList();
+
+        public Task<IReadOnlyList<Category>> GetAllAsync(bool? isActive = null, string? search = null, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<Category>>(_categories);
+
+        public Task<Category?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+            => Task.FromResult(_categories.FirstOrDefault(c => c.Id == id));
+
+        public Task<IReadOnlyList<Category>> GetAllAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<Category>>(_categories);
+
+        public Task<bool> ExistsByCodeAsync(string code, CancellationToken cancellationToken = default)
+            => Task.FromResult(_categories.Any(c => c.Code == code));
+
+        public void Add(Category category) => _categories.Add(category);
+
+        public void Remove(Category category) => _categories.Remove(category);
+    }
+
+    private sealed class FakeCityRepository : ICityRepository
+    {
+        private readonly List<City> _cities;
+
+        public FakeCityRepository(params City[] cities) => _cities = cities.ToList();
+
+        public Task<IReadOnlyList<City>> GetAllAsync(int? countryId = null, bool? isActive = null, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<City>>(_cities);
+
+        public Task<City?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+            => Task.FromResult(_cities.FirstOrDefault(c => c.Id == id));
+
+        public Task<City?> GetByIdWithCountryAsync(Guid id, CancellationToken cancellationToken = default)
+            => Task.FromResult(_cities.FirstOrDefault(c => c.Id == id));
+
+        public Task<bool> ExistsAsync(Guid cityId, CancellationToken cancellationToken = default)
+            => Task.FromResult(_cities.Any(c => c.Id == cityId));
     }
 }
