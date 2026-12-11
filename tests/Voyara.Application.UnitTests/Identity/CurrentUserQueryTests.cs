@@ -1,3 +1,4 @@
+
 using Voyara.Application.Identity.Queries.GetCurrentUser;
 using Voyara.SharedKernel.Results;
 using Xunit;
@@ -6,12 +7,19 @@ namespace Voyara.Application.UnitTests.Identity;
 
 public sealed class CurrentUserQueryTests
 {
+    private static readonly string[] ExpectedRoles =
+    [
+        "Admin",
+        "Tourist"
+    ];
+
     private readonly FakeClock _clock = new();
     private readonly FakeUserRepository _users = new();
     private readonly FakeCurrentUser _currentUser = new();
     private readonly GetCurrentUserQueryHandler _handler;
 
-    public CurrentUserQueryTests() => _handler = new GetCurrentUserQueryHandler(_currentUser, _users);
+    public CurrentUserQueryTests() =>
+        _handler = new GetCurrentUserQueryHandler(_currentUser, _users);
 
     [Fact]
     public async Task GetCurrentUser_Authenticated_ReturnsProfileWithRoles()
@@ -20,19 +28,23 @@ public sealed class CurrentUserQueryTests
         _users.Users.Add(user);
         _currentUser.UserId = user.Id;
 
-        var result = await _handler.Handle(new GetCurrentUserQuery(), CancellationToken.None);
+        var result = await _handler.Handle(
+            new GetCurrentUserQuery(),
+            CancellationToken.None);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(user.Id, result.Value.Id);
         Assert.Equal(IdentityTestData.Email, result.Value.Email);
-        Assert.Equal(new[] { "Admin", "Tourist" }, result.Value.Roles);
+        Assert.Equal(ExpectedRoles, result.Value.Roles);
         Assert.False(result.Value.EmailConfirmed);
     }
 
     [Fact]
     public async Task GetCurrentUser_Anonymous_ReturnsUnauthenticated()
     {
-        var result = await _handler.Handle(new GetCurrentUserQuery(), CancellationToken.None);
+        var result = await _handler.Handle(
+            new GetCurrentUserQuery(),
+            CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Unauthenticated, result.Error.Type);
@@ -43,7 +55,9 @@ public sealed class CurrentUserQueryTests
     {
         _currentUser.UserId = Guid.NewGuid();
 
-        var result = await _handler.Handle(new GetCurrentUserQuery(), CancellationToken.None);
+        var result = await _handler.Handle(
+            new GetCurrentUserQuery(),
+            CancellationToken.None);
 
         Assert.Equal(ErrorType.NotFound, result.Error.Type);
     }
@@ -53,10 +67,13 @@ public sealed class CurrentUserQueryTests
     {
         var user = IdentityTestData.CreateUser();
         user.Deactivate(_clock.UtcNow);
+
         _users.Users.Add(user);
         _currentUser.UserId = user.Id;
 
-        var result = await _handler.Handle(new GetCurrentUserQuery(), CancellationToken.None);
+        var result = await _handler.Handle(
+            new GetCurrentUserQuery(),
+            CancellationToken.None);
 
         Assert.Equal(ErrorType.Unauthenticated, result.Error.Type);
         Assert.Equal("Auth.AccountDeactivated", result.Error.Code);

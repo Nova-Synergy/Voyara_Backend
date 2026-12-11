@@ -10,7 +10,14 @@ public sealed class Worker : BackgroundService
 {
     private const int BatchSize = 20;
 
-    private static readonly TimeSpan PollingInterval = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan PollingInterval =
+        TimeSpan.FromSeconds(5);
+
+    private static readonly Action<ILogger, int, Exception?> ProcessedMessagesLog =
+        LoggerMessage.Define<int>(
+            LogLevel.Information,
+            new EventId(1, nameof(ProcessedMessagesLog)),
+            "Processed {ProcessedCount} outbox messages.");
 
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<Worker> _logger;
@@ -18,14 +25,17 @@ public sealed class Worker : BackgroundService
     /// <summary>
     /// Creates the outbox worker.
     /// </summary>
-    public Worker(IServiceScopeFactory scopeFactory, ILogger<Worker> logger)
+    public Worker(
+        IServiceScopeFactory scopeFactory,
+        ILogger<Worker> logger)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
     }
 
     /// <inheritdoc />
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override async Task ExecuteAsync(
+        CancellationToken stoppingToken)
     {
         _logger.LogInformation("Outbox worker started.");
 
@@ -40,31 +50,39 @@ public sealed class Worker : BackgroundService
                 var outboxProcessor = scope.ServiceProvider
                     .GetRequiredService<IOutboxProcessor>();
 
-                var processedCount = await outboxProcessor.ProcessPendingAsync(
-                    BatchSize,
-                    stoppingToken);
+                var processedCount =
+                    await outboxProcessor.ProcessPendingAsync(
+                        BatchSize,
+                        stoppingToken);
 
                 if (processedCount > 0)
                 {
-                    _logger.LogInformation(
-                        "Processed {ProcessedCount} outbox messages.",
-                        processedCount);
+                    ProcessedMessagesLog(
+                        _logger,
+                        processedCount,
+                        null);
                 }
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            catch (OperationCanceledException)
+                when (stoppingToken.IsCancellationRequested)
             {
                 break;
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception, "An error occurred while processing outbox messages.");
+                _logger.LogError(
+                    exception,
+                    "An error occurred while processing outbox messages.");
             }
 
             try
             {
-                await Task.Delay(PollingInterval, stoppingToken);
+                await Task.Delay(
+                    PollingInterval,
+                    stoppingToken);
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            catch (OperationCanceledException)
+                when (stoppingToken.IsCancellationRequested)
             {
                 break;
             }

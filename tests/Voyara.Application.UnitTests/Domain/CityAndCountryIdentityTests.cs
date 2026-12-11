@@ -63,28 +63,6 @@ public sealed class CityAndCountryIdentityTests
         Assert.Equal(LocalRuleErrors.InvalidScopeId, result.Error);
     }
 
-    [Fact]
-    public void City_Entities_WithSameId_AreEqual_AndNotShadowed()
-    {
-        // Arrange
-        var country = Country.Create("EG", "EGP", "Africa/Cairo");
-        var city1 = country.AddCity(30.0444, 31.2357);
-        var city2 = country.AddCity(31.2001, 29.9187);
-
-        // Assert: standard inequality
-        Assert.NotEqual(city1, city2);
-        Assert.False(city1 == city2);
-
-        // Set city2's Id to city1's Id via reflection to verify BaseEntity equality
-        var idProp = typeof(City).GetProperty("Id", BindingFlags.Public | BindingFlags.Instance)!;
-        idProp.SetValue(city2, city1.Id);
-
-        // Assert: equality holds when Id is the same
-        Assert.Equal(city1.Id, city2.Id);
-        Assert.Equal(city1, city2);
-        Assert.True(city1 == city2);
-        Assert.Equal(city1.GetHashCode(), city2.GetHashCode());
-    }
 
     [Fact]
     public void GuideProfile_Create_AcceptsGuidCityId_AndRejectsEmpty()

@@ -1,3 +1,4 @@
+
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -12,6 +13,12 @@ namespace Voyara.Application.UnitTests.Identity;
 public sealed class JwtAndCurrentUserTests
 {
     private const string SigningKey = "unit-test-signing-key-with-more-than-32-bytes!";
+
+    private static readonly string[] ExpectedRoles =
+    [
+        "Admin",
+        "Tourist"
+    ];
 
     private readonly FakeClock _clock = new();
 
@@ -52,9 +59,15 @@ public sealed class JwtAndCurrentUserTests
         Assert.Equal(user.Id.ToString(), jwt.Claims.Single(c => c.Type == "sub").Value);
         Assert.Equal(IdentityTestData.Email, jwt.Claims.Single(c => c.Type == "email").Value);
         Assert.Equal(user.Id.ToString(), jwt.Claims.Single(c => c.Type == ClaimTypes.NameIdentifier).Value);
+
         Assert.Equal(
-            new[] { "Admin", "Tourist" },
-            jwt.Claims.Where(c => c.Type == "role").Select(c => c.Value).OrderBy(v => v).ToArray());
+            ExpectedRoles,
+            jwt.Claims
+                .Where(c => c.Type == "role")
+                .Select(c => c.Value)
+                .OrderBy(v => v)
+                .ToArray());
+
         Assert.False(string.IsNullOrWhiteSpace(jwt.Id));
         Assert.Equal("voyara-tests", jwt.Issuer);
         Assert.Contains("voyara-clients", jwt.Audiences);
@@ -66,8 +79,13 @@ public sealed class JwtAndCurrentUserTests
         var accessToken = CreateService().CreateAccessToken(IdentityTestData.CreateUser());
 
         Assert.Equal(_clock.UtcNow.AddMinutes(30), accessToken.ExpiresAt);
+
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(accessToken.Value);
-        Assert.Equal(_clock.UtcNow.AddMinutes(30).UtcDateTime, jwt.ValidTo, TimeSpan.FromSeconds(1));
+
+        Assert.Equal(
+            _clock.UtcNow.AddMinutes(30).UtcDateTime,
+            jwt.ValidTo,
+            TimeSpan.FromSeconds(1));
     }
 
     [Fact]
@@ -76,7 +94,9 @@ public sealed class JwtAndCurrentUserTests
         var token = CreateService().CreateAccessToken(IdentityTestData.CreateUser()).Value;
 
         Assert.NotNull(Validate(token));
-        Assert.ThrowsAny<SecurityTokenException>(() => Validate(token, "another-signing-key-with-more-than-32-bytes"));
+
+        Assert.ThrowsAny<SecurityTokenException>(
+            () => Validate(token, "another-signing-key-with-more-than-32-bytes"));
     }
 
     [Fact]
@@ -84,15 +104,25 @@ public sealed class JwtAndCurrentUserTests
     {
         var service = CreateService("too-short");
 
-        Assert.Throws<InvalidOperationException>(() => service.CreateAccessToken(IdentityTestData.CreateUser()));
+        Assert.Throws<InvalidOperationException>(
+            () => service.CreateAccessToken(IdentityTestData.CreateUser()));
     }
 
     [Fact]
     public void CurrentUser_ResolvesIdEmailAndRolesFromValidatedToken()
     {
         var user = IdentityTestData.CreateUser(roles: ["Tourist"]);
+
         var principal = Validate(CreateService().CreateAccessToken(user).Value);
-        var currentUser = new CurrentUser(new HttpContextAccessor { HttpContext = new DefaultHttpContext { User = principal } });
+
+        var currentUser = new CurrentUser(
+            new HttpContextAccessor
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = principal
+                }
+            });
 
         Assert.True(currentUser.IsAuthenticated);
         Assert.Equal(user.Id, currentUser.UserId);

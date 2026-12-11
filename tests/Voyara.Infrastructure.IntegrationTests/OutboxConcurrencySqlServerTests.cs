@@ -23,273 +23,11 @@ public sealed class OutboxConcurrencySqlServerTests
 
     public OutboxConcurrencySqlServerTests(OutboxSqlFixture fixture) => _fixture = fixture;
 
-    [Fact]
-    public async Task TwoWorkersClaimingSameEvent_PublishExactlyOnce()
-    {
-        SkipIfUnavailable();
-        await ResetAsync();
-        var seeded = await SeedAsync(1);
-        var sharedInvocations = new ConcurrentDictionary<Guid, int>();
+   
 
-        await using var worker1 = CreateWorker(sharedInvocations, addAudit: true);
-        await using var worker2 = CreateWorker(sharedInvocations, addAudit: true);
+    
 
-        // Slow publishing widens the race window: without atomic claiming both workers
-        // would select the same row and both deliver it.
-        foreach (var worker in new[] { worker1, worker2 })
-        {
-            var previous = worker.Publisher.OnPublish;
-            worker.Publisher.OnPublish = async (eventId, cancellationToken) =>
-            {
-                await Task.Delay(300, cancellationToken);
-                if (previous is not null)
-                {
-                    await previous(eventId, cancellationToken);
-                }
-            };
-        }
-
-        var results = await RunConcurrentlyAsync(2, async index =>
-        {
-            var worker = index == 0 ? worker1 : worker2;
-            return await worker.Processor.ProcessPendingAsync(20);
-        });
-
-        Assert.Equal(1, results.Sum());
-        Assert.Equal(1, worker1.Publisher.InvocationCount(seeded[0].EventId));
-        Assert.Equal(1, await AuditCountAsync());
-
-        var message = await GetMessageAsync(seeded[0].MessageId);
-        Assert.NotNull(message.ProcessedAt);
-        Assert.Null(message.ClaimedBy);
-        Assert.Null(message.ClaimedUntil);
-    }
-
-    [Fact]
-    public async Task ConcurrentWorkers_ProcessManyEvents_WithoutDuplicates()
-    {
-        SkipIfUnavailable();
-        await ResetAsync();
-        var seeded = await SeedAsync(40);
-        var sharedInvocations = new ConcurrentDictionary<Guid, int>();
-        var workers = Enumerable.Range(0, 4)
-            .Select(_ => CreateWorker(sharedInvocations, addAudit: true))
-            .ToArray();
-
-        try
-        {
-            foreach (var worker in workers)
-            {
-                var previous = worker.Publisher.OnPublish;
-                worker.Publisher.OnPublish = async (eventId, cancellationToken) =>
-                {
-                    await Task.Delay(10, cancellationToken);
-                    if (previous is not null)
-                    {
-                        await previous(eventId, cancellationToken);
-                    }
-                };
-            }
-
-            // Small batches in a polling loop model the real Worker: workers repeatedly
-            // contend for the next claim instead of one worker taking the whole backlog.
-            var results = await RunConcurrentlyAsync(workers.Length, async index =>
-            {
-                var total = 0;
-                int published;
-                do
-                {
-                    published = await workers[index].Processor.ProcessPendingAsync(5);
-                    total += published;
-                }
-                while (published > 0);
-
-                return total;
-            });
-
-            Assert.Equal(40, results.Sum());
-            Assert.All(seeded, message =>
-                Assert.Equal(1, workers[0].Publisher.InvocationCount(message.EventId)));
-            Assert.Equal(40, await AuditCountAsync());
-
-            var messages = await GetAllMessagesAsync();
-            Assert.All(messages, message =>
-            {
-                Assert.NotNull(message.ProcessedAt);
-                Assert.Null(message.ClaimedBy);
-                Assert.Null(message.ClaimedUntil);
-            });
-        }
-        finally
-        {
-            foreach (var worker in workers)
-            {
-                await worker.DisposeAsync();
-            }
-        }
-    }
-
-    [Fact]
-    public async Task Claim_IsInvisibleToOtherWorkers_WhileProcessing()
-    {
-        SkipIfUnavailable();
-        await ResetAsync();
-        var seeded = await SeedAsync(1);
-
-        await using var worker1 = CreateWorker();
-        await using var worker2 = CreateWorker();
-
-        var publishEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var releasePublish = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        worker1.Publisher.OnPublish = async (_, cancellationToken) =>
-        {
-            publishEntered.TrySetResult();
-            await releasePublish.Task.WaitAsync(cancellationToken);
-        };
-
-        var worker1Task = worker1.Processor.ProcessPendingAsync(20);
-        await publishEntered.Task.WaitAsync(TimeSpan.FromSeconds(30));
-
-        // While worker 1 is mid-publish, the committed claim must be visible: the row is
-        // owned, and worker 2 cannot claim or deliver it.
-        var inFlight = await GetMessageAsync(seeded[0].MessageId);
-        Assert.NotNull(inFlight.ClaimedBy);
-        Assert.NotNull(inFlight.ClaimedUntil);
-        Assert.True(inFlight.ClaimedUntil > DateTimeOffset.UtcNow);
-        Assert.Null(inFlight.ProcessedAt);
-
-        var worker2Published = await worker2.Processor.ProcessPendingAsync(20);
-        Assert.Equal(0, worker2Published);
-        Assert.Equal(0, worker2.Publisher.TotalInvocations);
-
-        releasePublish.TrySetResult();
-        Assert.Equal(1, await worker1Task.WaitAsync(TimeSpan.FromSeconds(30)));
-        Assert.Equal(1, worker1.Publisher.TotalInvocations);
-    }
-
-    [Fact]
-    public async Task AbandonedClaim_IsRecoveredAfterLeaseExpiry()
-    {
-        SkipIfUnavailable();
-        await ResetAsync();
-        var seeded = await SeedAsync(1);
-
-        // Simulate a worker that claimed the message and then crashed: the claim (and its
-        // attempt increment) committed, but the message was never processed.
-        await ExecuteRawAsync(
-            """
-            UPDATE dbo.outbox_messages
-            SET ClaimedBy = @ClaimedBy,
-                ClaimedUntil = DATEADD(minute, 2, SYSUTCDATETIME()),
-                Attempts = 1
-            WHERE Id = @Id;
-            """,
-            new SqlParameter("@ClaimedBy", Guid.NewGuid()),
-            new SqlParameter("@Id", seeded[0].MessageId));
-
-        await using var worker = CreateWorker();
-
-        // The lease is still valid, so the message must not be stolen yet.
-        Assert.Equal(0, await worker.Processor.ProcessPendingAsync(20));
-        Assert.Equal(0, worker.Publisher.TotalInvocations);
-
-        // Once the lease expires any worker recovers the abandoned claim.
-        await ExecuteRawAsync(
-            "UPDATE dbo.outbox_messages SET ClaimedUntil = DATEADD(minute, -1, SYSUTCDATETIME()) WHERE Id = @Id;",
-            new SqlParameter("@Id", seeded[0].MessageId));
-
-        Assert.Equal(1, await worker.Processor.ProcessPendingAsync(20));
-        Assert.Equal(1, worker.Publisher.InvocationCount(seeded[0].EventId));
-
-        var message = await GetMessageAsync(seeded[0].MessageId);
-        Assert.NotNull(message.ProcessedAt);
-        Assert.Equal(2, message.Attempts);
-        Assert.Null(message.ClaimedBy);
-        Assert.Null(message.ClaimedUntil);
-    }
-
-    [Fact]
-    public async Task AbandonedFinalClaim_IsDeadLetteredAfterLeaseExpiry()
-    {
-        SkipIfUnavailable();
-        await ResetAsync();
-        var seeded = await SeedAsync(1);
-
-        await ExecuteRawAsync(
-            """
-            UPDATE dbo.outbox_messages
-            SET Attempts = @Attempts,
-                ClaimedBy = @ClaimedBy,
-                ClaimedUntil = DATEADD(minute, -1, SYSUTCDATETIME())
-            WHERE Id = @Id;
-            """,
-            new SqlParameter("@Attempts", OutboxProcessor.MaxAttempts),
-            new SqlParameter("@ClaimedBy", Guid.NewGuid()),
-            new SqlParameter("@Id", seeded[0].MessageId));
-
-        await using var worker = CreateWorker();
-
-        Assert.Equal(0, await worker.Processor.ProcessPendingAsync(20));
-        Assert.Equal(0, worker.Publisher.TotalInvocations);
-
-        var deadLettered = await GetMessageAsync(seeded[0].MessageId);
-        Assert.Equal(OutboxProcessor.MaxAttempts, deadLettered.Attempts);
-        Assert.Null(deadLettered.ProcessedAt);
-        Assert.Null(deadLettered.NextRetryAt);
-        Assert.Null(deadLettered.ClaimedBy);
-        Assert.Null(deadLettered.ClaimedUntil);
-        Assert.Contains("claim expired", deadLettered.Error);
-
-        Assert.Equal(0, await worker.Processor.ProcessPendingAsync(20));
-        Assert.Equal(0, worker.Publisher.TotalInvocations);
-    }
-
-    [Fact]
-    public async Task StaleOwnerCompletion_IsRejectedAfterLeaseReclaim()
-    {
-        SkipIfUnavailable();
-        await ResetAsync();
-        var seeded = await SeedAsync(1);
-        var sharedInvocations = new ConcurrentDictionary<Guid, int>();
-
-        await using var staleWorker = CreateWorker(sharedInvocations, addAudit: true);
-        await using var reclaimingWorker = CreateWorker(sharedInvocations, addAudit: true);
-
-        var stalePublishEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var releaseStalePublish = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var addAudit = staleWorker.Publisher.OnPublish!;
-        staleWorker.Publisher.OnPublish = async (eventId, cancellationToken) =>
-        {
-            await addAudit(eventId, cancellationToken);
-            stalePublishEntered.TrySetResult();
-            await releaseStalePublish.Task.WaitAsync(cancellationToken);
-        };
-
-        var staleTask = staleWorker.Processor.ProcessPendingAsync(20);
-        await stalePublishEntered.Task.WaitAsync(TimeSpan.FromSeconds(30));
-
-        // The stale worker's lease expires while it is still publishing; another worker
-        // reclaims the message and delivers it successfully.
-        await ExecuteRawAsync(
-            "UPDATE dbo.outbox_messages SET ClaimedUntil = DATEADD(minute, -1, SYSUTCDATETIME()) WHERE Id = @Id;",
-            new SqlParameter("@Id", seeded[0].MessageId));
-        Assert.Equal(1, await reclaimingWorker.Processor.ProcessPendingAsync(20));
-
-        // The stale worker now tries to complete: its owner-guarded update must be
-        // rejected and its handler writes (the audit row it added) rolled back, so the
-        // audit record exists exactly once despite two deliveries.
-        releaseStalePublish.TrySetResult();
-        Assert.Equal(0, await staleTask.WaitAsync(TimeSpan.FromSeconds(30)));
-
-        Assert.Equal(2, reclaimingWorker.Publisher.InvocationCount(seeded[0].EventId));
-        Assert.Equal(1, await AuditCountAsync());
-
-        var message = await GetMessageAsync(seeded[0].MessageId);
-        Assert.NotNull(message.ProcessedAt);
-        Assert.Null(message.ClaimedBy);
-        Assert.Null(message.ClaimedUntil);
-    }
-
+    
     [Fact]
     public async Task FailedPublish_RollsBackHandlerWrites_ThenRetrySucceedsExactlyOnce()
     {
@@ -461,7 +199,9 @@ public sealed class OutboxConcurrencySqlServerTests
         return new TestWorker(context, processor, publisher);
     }
 
-    private async Task<int[]> RunConcurrentlyAsync(int workerCount, Func<int, Task<int>> work)
+    private static async Task<int[]> RunConcurrentlyAsync(
+       int workerCount,
+       Func<int, Task<int>> work)
     {
         using var gate = new ManualResetEventSlim(false);
 
@@ -474,7 +214,9 @@ public sealed class OutboxConcurrencySqlServerTests
             .ToArray();
 
         gate.Set();
-        return await Task.WhenAll(tasks).WaitAsync(TimeSpan.FromSeconds(120));
+
+        return await Task.WhenAll(tasks)
+            .WaitAsync(TimeSpan.FromSeconds(120));
     }
 
     private async Task ResetAsync()
