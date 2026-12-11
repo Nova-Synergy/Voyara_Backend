@@ -136,7 +136,10 @@ public sealed class OutboxProcessor : IOutboxProcessor
         var workerId = Guid.NewGuid();
         await _dbContext.Database.ExecuteSqlRawAsync(
             DeadLetterExhaustedSql,
-            new SqlParameter("@MaxAttempts", SqlDbType.Int) { Value = MaxAttempts },
+            new object[]
+            {
+                new SqlParameter("@MaxAttempts", SqlDbType.Int) { Value = MaxAttempts }
+            },
             cancellationToken);
         var claimed = await ClaimBatchAsync(workerId, batchSize, cancellationToken);
 
@@ -205,11 +208,14 @@ public sealed class OutboxProcessor : IOutboxProcessor
 
             var updated = await _dbContext.Database.ExecuteSqlRawAsync(
                 CompleteSql,
-                new SqlParameter("@Id", SqlDbType.UniqueIdentifier) { Value = message.Id },
-                new SqlParameter("@WorkerId", SqlDbType.UniqueIdentifier) { Value = workerId },
-                new SqlParameter("@ProcessedAt", SqlDbType.DateTimeOffset)
+                new object[]
                 {
-                    Value = DateTimeOffset.UtcNow
+                    new SqlParameter("@Id", SqlDbType.UniqueIdentifier) { Value = message.Id },
+                    new SqlParameter("@WorkerId", SqlDbType.UniqueIdentifier) { Value = workerId },
+                    new SqlParameter("@ProcessedAt", SqlDbType.DateTimeOffset)
+                    {
+                        Value = DateTimeOffset.UtcNow
+                    }
                 },
                 cancellationToken);
 
@@ -259,12 +265,15 @@ public sealed class OutboxProcessor : IOutboxProcessor
 
         var updated = await _dbContext.Database.ExecuteSqlRawAsync(
             FailSql,
-            new SqlParameter("@Id", SqlDbType.UniqueIdentifier) { Value = message.Id },
-            new SqlParameter("@WorkerId", SqlDbType.UniqueIdentifier) { Value = workerId },
-            new SqlParameter("@Error", SqlDbType.NVarChar, MaxErrorLength) { Value = error },
-            new SqlParameter("@NextRetryAt", SqlDbType.DateTimeOffset)
+            new object[]
             {
-                Value = (object?)nextRetryAt ?? DBNull.Value
+                new SqlParameter("@Id", SqlDbType.UniqueIdentifier) { Value = message.Id },
+                new SqlParameter("@WorkerId", SqlDbType.UniqueIdentifier) { Value = workerId },
+                new SqlParameter("@Error", SqlDbType.NVarChar, MaxErrorLength) { Value = error },
+                new SqlParameter("@NextRetryAt", SqlDbType.DateTimeOffset)
+                {
+                    Value = (object?)nextRetryAt ?? DBNull.Value
+                }
             },
             cancellationToken);
 
@@ -297,8 +306,11 @@ public sealed class OutboxProcessor : IOutboxProcessor
         {
             await _dbContext.Database.ExecuteSqlRawAsync(
                 ReleaseSql,
-                new SqlParameter("@Id", SqlDbType.UniqueIdentifier) { Value = messageId },
-                new SqlParameter("@WorkerId", SqlDbType.UniqueIdentifier) { Value = workerId },
+                new object[]
+                {
+                    new SqlParameter("@Id", SqlDbType.UniqueIdentifier) { Value = messageId },
+                    new SqlParameter("@WorkerId", SqlDbType.UniqueIdentifier) { Value = workerId }
+                },
                 CancellationToken.None);
         }
         catch (Exception exception)

@@ -11,6 +11,9 @@ namespace Voyara.Application.UnitTests.SafetyEmergency;
 
 public sealed class SafetyEmergencyTests
 {
+    private const string CityId = "11111111-1111-4111-8111-111111111111";
+    private const string OtherCityId = "22222222-2222-4222-8222-222222222222";
+
     private sealed class Guides : ISafetyGuideRepository
     {
         public List<SafetyGuide> Items { get; } = [];
@@ -55,11 +58,12 @@ public sealed class SafetyEmergencyTests
     private sealed class Lookup : ISafetyScopeLookup
     {
         public Guid DestinationId { get; } = Guid.NewGuid();
+        public Guid CityId { get; } = Guid.Parse(SafetyEmergencyTests.CityId);
         public bool Published { get; set; } = true;
         public bool Exists { get; set; } = true;
         public Task<bool> ExistsAsync(RuleScope scope, CancellationToken ct = default) => Task.FromResult(Exists);
         public Task<SafetyDestinationInfo?> GetDestinationAsync(Guid id, CancellationToken ct = default)
-            => Task.FromResult<SafetyDestinationInfo?>(id == DestinationId ? new SafetyDestinationInfo(DestinationId, Guid.NewGuid(), 3, "EG", Published) : null);
+            => Task.FromResult<SafetyDestinationInfo?>(id == DestinationId ? new SafetyDestinationInfo(DestinationId, CityId, 3, "EG", Published) : null);
     }
 
     private sealed class Uow : IUnitOfWork
@@ -88,7 +92,7 @@ public sealed class SafetyEmergencyTests
     private readonly Cache _cache = new();
 
     private Task<SharedKernel.Results.Result<Guid>> NewContact(
-        ScopeType st = ScopeType.City, string sid = "7", EmergencyType type = EmergencyType.Police, string name = "Police", string phone = "122")
+        ScopeType st = ScopeType.City, string sid = CityId, EmergencyType type = EmergencyType.Police, string name = "Police", string phone = "122")
         => new CreateEmergencyContactCommandHandler(_contacts, _lookup, _uow, _cache)
             .Handle(new(type, st, sid, name, phone, null), default);
 
@@ -141,16 +145,16 @@ public sealed class SafetyEmergencyTests
         Assert.True(r.IsSuccess);
         Assert.Equal(EmergencyType.Ambulance, _contacts.Items[0].Type);
         Assert.Equal(ScopeType.City, _contacts.Items[0].Scope.Type);
-        Assert.Equal("7", _contacts.Items[0].Scope.TargetId);
+        Assert.Equal(CityId, _contacts.Items[0].Scope.TargetId);
     }
 
     [Fact]
     public async Task Destination_safety_combines_levels_destination_first_and_embassies_of_its_country()
     {
         await NewContact(ScopeType.Country, "3", EmergencyType.Police, "Country police", "122");
-        await NewContact(ScopeType.City, "7", EmergencyType.Ambulance, "City ambulance", "123");
+        await NewContact(ScopeType.City, CityId, EmergencyType.Ambulance, "City ambulance", "123");
         await NewContact(ScopeType.Destination, _lookup.DestinationId.ToString(), EmergencyType.Hospital, "Local hospital", "16123");
-        await NewContact(ScopeType.City, "99", EmergencyType.Fire, "Other city fire", "180");
+        await NewContact(ScopeType.City, OtherCityId, EmergencyType.Fire, "Other city fire", "180");
         _embassies.Items.Add(EmbassyContact.Create("US Embassy", "EG", "US", "+20227973300"));
         _embassies.Items.Add(EmbassyContact.Create("UK Embassy", "EG", "GB", "+20227916000"));
         _embassies.Items.Add(EmbassyContact.Create("US Embassy Paris", "FR", "US", "+33143122222"));

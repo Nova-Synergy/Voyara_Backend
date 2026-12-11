@@ -11,6 +11,9 @@ namespace Voyara.Application.UnitTests.CultureRules;
 
 public sealed class CultureRulesTests
 {
+    private const string CityId = "11111111-1111-4111-8111-111111111111";
+    private const string OtherCityId = "22222222-2222-4222-8222-222222222222";
+
     private sealed class FakeRepository : ILocalRuleRepository
     {
         public List<LocalRule> Rules { get; } = [];
@@ -27,12 +30,13 @@ public sealed class CultureRulesTests
     private sealed class FakeLookup : IRuleScopeLookup
     {
         public Guid DestinationId { get; } = Guid.NewGuid();
+        public Guid CityId { get; } = Guid.Parse(CultureRulesTests.CityId);
         public bool Published { get; set; } = true;
         public bool Exists { get; set; } = true;
         public Task<bool> ExistsAsync(RuleScope scope, CancellationToken cancellationToken = default) => Task.FromResult(Exists);
         public Task<DestinationScopeInfo?> GetDestinationAsync(Guid destinationId, CancellationToken cancellationToken = default)
             => Task.FromResult<DestinationScopeInfo?>(
-                destinationId == DestinationId ? new DestinationScopeInfo(DestinationId, Guid.NewGuid(), 3, Published) : null);
+                destinationId == DestinationId ? new DestinationScopeInfo(DestinationId, CityId, 3, Published) : null);
     }
 
     private sealed class FakeUnitOfWork : IUnitOfWork
@@ -62,7 +66,7 @@ public sealed class CultureRulesTests
 
     private CreateLocalRuleCommand Create(
         RuleKind kind = RuleKind.Culture, RuleType type = RuleType.Religious, ScopeType scope = ScopeType.City,
-        string scopeId = "7", bool official = false, string? source = null, string lang = "en")
+        string scopeId = CityId, bool official = false, string? source = null, string lang = "en")
         => new(kind, type, scope, scopeId, official, source, lang, "Title", "Content");
 
     private async Task<Guid> Seed(CreateLocalRuleCommand command)
@@ -203,9 +207,9 @@ public sealed class CultureRulesTests
     public async Task Destination_retrieval_combines_destination_city_and_country_rules_grouped_by_kind()
     {
         await Seed(Create(RuleKind.Culture, RuleType.Religious, ScopeType.Country, "3"));
-        await Seed(Create(RuleKind.Customs, RuleType.DressCode, ScopeType.City, "7"));
+        await Seed(Create(RuleKind.Customs, RuleType.DressCode, ScopeType.City, CityId));
         await Seed(Create(RuleKind.LocalRules, RuleType.LocalLaw, ScopeType.Destination, _lookup.DestinationId.ToString()));
-        await Seed(Create(RuleKind.LocalRules, RuleType.Safety, ScopeType.City, "99")); // another city
+        await Seed(Create(RuleKind.LocalRules, RuleType.Safety, ScopeType.City, OtherCityId)); // another city
 
         var handler = new GetDestinationCultureRulesQueryHandler(_lookup, _repo);
         var result = await handler.Handle(new(_lookup.DestinationId, "en", null), default);
@@ -226,7 +230,7 @@ public sealed class CultureRulesTests
     {
         await Seed(Create(RuleKind.Culture, RuleType.Religious, ScopeType.Country, "3"));
         await Seed(Create(RuleKind.Culture, RuleType.Religious, ScopeType.Destination, _lookup.DestinationId.ToString()));
-        await Seed(Create(RuleKind.Culture, RuleType.Religious, ScopeType.City, "7"));
+        await Seed(Create(RuleKind.Culture, RuleType.Religious, ScopeType.City, CityId));
 
         var result = await new GetDestinationCultureRulesQueryHandler(_lookup, _repo)
             .Handle(new(_lookup.DestinationId, null, null), default);
@@ -239,7 +243,7 @@ public sealed class CultureRulesTests
     [Fact]
     public async Task Destination_retrieval_picks_language_then_base_language_then_english_then_first()
     {
-        var id = await Seed(Create(scope: ScopeType.City, scopeId: "7", lang: "en"));
+        var id = await Seed(Create(scope: ScopeType.City, scopeId: CityId, lang: "en"));
         var set = new SetLocalRuleTranslationCommandHandler(_repo, _uow, _cache);
         await set.Handle(new(RuleKind.Culture, id, "ar", "AR", "x"), default);
         await set.Handle(new(RuleKind.Culture, id, "fr", "FR", "x"), default);
@@ -256,7 +260,7 @@ public sealed class CultureRulesTests
     [Fact]
     public async Task Destination_retrieval_falls_back_to_the_first_translation_when_there_is_no_english()
     {
-        await Seed(Create(scope: ScopeType.City, scopeId: "7", lang: "ar"));
+        await Seed(Create(scope: ScopeType.City, scopeId: CityId, lang: "ar"));
         var result = await new GetDestinationCultureRulesQueryHandler(_lookup, _repo)
             .Handle(new(_lookup.DestinationId, "de", null), default);
         Assert.Equal("ar", result.Value.Culture[0].LanguageCode);

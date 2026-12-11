@@ -250,11 +250,6 @@ namespace Voyara.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<long>("xmin")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("bigint");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
@@ -1555,14 +1550,12 @@ namespace Voyara.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("CreatedBy")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HostCountryCode")
                         .IsRequired()
                         .HasMaxLength(2)
-                        .HasColumnType("nchar(2)")
-                        .IsFixedLength();
+                        .HasColumnType("nvarchar(2)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -1574,27 +1567,69 @@ namespace Voyara.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("RepresentedNationalityCode")
                         .IsRequired()
                         .HasMaxLength(2)
-                        .HasColumnType("nchar(2)")
-                        .IsFixedLength();
+                        .HasColumnType("nvarchar(2)");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("UpdatedBy")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("HostCountryCode", "RepresentedNationalityCode");
 
                     b.ToTable("embassy_contacts", (string)null);
+                });
+
+            modelBuilder.Entity("Voyara.Domain.Entities.LocalInfo.EmergencyContact", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("emergency_contacts", (string)null);
                 });
 
             modelBuilder.Entity("Voyara.Domain.Entities.LocalInfo.SafetyGuide", b =>
@@ -1606,8 +1641,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("CreatedBy")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -1625,10 +1659,11 @@ namespace Voyara.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("UpdatedBy")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Title");
 
                     b.ToTable("safety_guides", (string)null);
                 });
@@ -2543,33 +2578,6 @@ namespace Voyara.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Voyara.Domain.Entities.Culture_Rules.LocalRule", b =>
                 {
-                    b.OwnsMany("Voyara.Domain.Entities.Culture_Rules.LocalRuleTranslation", "Translations", b1 =>
-                        {
-                            b1.Property<Guid>("LocalRuleId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<string>("LanguageCode")
-                                .HasMaxLength(10)
-                                .HasColumnType("nvarchar(10)");
-
-                            b1.Property<string>("Content")
-                                .IsRequired()
-                                .HasMaxLength(4000)
-                                .HasColumnType("nvarchar(4000)");
-
-                            b1.Property<string>("Title")
-                                .IsRequired()
-                                .HasMaxLength(200)
-                                .HasColumnType("nvarchar(200)");
-
-                            b1.HasKey("LocalRuleId", "LanguageCode");
-
-                            b1.ToTable("local_rule_translations", (string)null);
-
-                            b1.WithOwner()
-                                .HasForeignKey("LocalRuleId");
-                        });
-
                     b.OwnsOne("Voyara.Domain.Entities.Culture_Rules.RuleScope", "Scope", b1 =>
                         {
                             b1.Property<Guid>("LocalRuleId")
@@ -2592,6 +2600,33 @@ namespace Voyara.Infrastructure.Persistence.Migrations
                             b1.HasIndex("Type", "TargetId");
 
                             b1.ToTable("local_rules");
+
+                            b1.WithOwner()
+                                .HasForeignKey("LocalRuleId");
+                        });
+
+                    b.OwnsMany("Voyara.Domain.Entities.Culture_Rules.LocalRuleTranslation", "Translations", b1 =>
+                        {
+                            b1.Property<Guid>("LocalRuleId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("LanguageCode")
+                                .HasMaxLength(10)
+                                .HasColumnType("nvarchar(10)");
+
+                            b1.Property<string>("Content")
+                                .IsRequired()
+                                .HasMaxLength(4000)
+                                .HasColumnType("nvarchar(4000)");
+
+                            b1.Property<string>("Title")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)");
+
+                            b1.HasKey("LocalRuleId", "LanguageCode");
+
+                            b1.ToTable("local_rule_translations", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("LocalRuleId");
@@ -2806,6 +2841,39 @@ namespace Voyara.Infrastructure.Persistence.Migrations
                     b.Navigation("Destination");
 
                     b.Navigation("TouristProfile");
+                });
+
+            modelBuilder.Entity("Voyara.Domain.Entities.LocalInfo.EmergencyContact", b =>
+                {
+                    b.OwnsOne("Voyara.Domain.Entities.Culture_Rules.RuleScope", "Scope", b1 =>
+                        {
+                            b1.Property<Guid>("EmergencyContactId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("TargetId")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)")
+                                .HasColumnName("ScopeId");
+
+                            b1.Property<string>("Type")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("nvarchar(20)")
+                                .HasColumnName("Scope");
+
+                            b1.HasKey("EmergencyContactId");
+
+                            b1.HasIndex("Type", "TargetId");
+
+                            b1.ToTable("emergency_contacts");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EmergencyContactId");
+                        });
+
+                    b.Navigation("Scope")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Voyara.Domain.Entities.Localization.DestinationTranslation", b =>
