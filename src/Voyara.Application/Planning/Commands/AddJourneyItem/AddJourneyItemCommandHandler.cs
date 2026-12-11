@@ -1,5 +1,6 @@
 using MediatR;
 using Voyara.Application.Abstractions;
+using Voyara.Application.Planning.Services;
 using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.TripAndJourney;
@@ -14,6 +15,7 @@ public sealed class AddJourneyItemCommandHandler : IRequestHandler<AddJourneyIte
 {
     private readonly IJourneyRepository _journeyRepository;
     private readonly IDestinationRepository _destinationRepository;
+    private readonly IJourneyAccessAuthorizer _authorizer;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
@@ -22,10 +24,12 @@ public sealed class AddJourneyItemCommandHandler : IRequestHandler<AddJourneyIte
     public AddJourneyItemCommandHandler(
         IJourneyRepository journeyRepository,
         IDestinationRepository destinationRepository,
+        IJourneyAccessAuthorizer authorizer,
         IUnitOfWork unitOfWork)
     {
         _journeyRepository = journeyRepository;
         _destinationRepository = destinationRepository;
+        _authorizer = authorizer;
         _unitOfWork = unitOfWork;
     }
 
@@ -40,6 +44,12 @@ public sealed class AddJourneyItemCommandHandler : IRequestHandler<AddJourneyIte
                 $"Journey '{request.JourneyId}' was not found."));
         }
 
+        var auth = await _authorizer.AuthorizeAsync(journey, allowPublicRead: false, cancellationToken);
+        if (auth.IsFailure)
+        {
+            return Result.Failure<Guid>(auth.Error);
+        }
+
         var destination = await _destinationRepository.GetByIdAsync(request.DestinationId, cancellationToken);
         if (destination is null)
         {
@@ -52,8 +62,8 @@ public sealed class AddJourneyItemCommandHandler : IRequestHandler<AddJourneyIte
             ? parsedMode
             : TransportMode.Walking;
 
-        // City identifiers are integers; a destination always belongs to a city, so it provides the default.
-        int? cityId = request.CityId ?? destination.CityId;
+        // City identifiers are Guids; a destination always belongs to a city, so it provides the default.
+        Guid? cityId = request.CityId ?? destination.CityId;
 
         var item = journey.AddItem(
             request.DayNumber,

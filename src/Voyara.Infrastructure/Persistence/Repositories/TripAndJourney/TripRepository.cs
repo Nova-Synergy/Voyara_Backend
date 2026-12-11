@@ -30,6 +30,16 @@ public sealed class TripRepository : ITripRepository
     }
 
     /// <inheritdoc />
+    public async Task<Trip?> GetByJourneyIdAsync(Guid journeyId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Set<Trip>()
+            .Include(t => t.Journey)
+            .FirstOrDefaultAsync(
+                t => t.JourneyId == journeyId || (t.Journey != null && t.Journey.TripId == journeyId),
+                cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Trip>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         return await _context.Set<Trip>()

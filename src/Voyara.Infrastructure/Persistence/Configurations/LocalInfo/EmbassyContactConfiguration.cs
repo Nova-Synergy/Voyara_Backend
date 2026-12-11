@@ -15,15 +15,13 @@ public sealed class EmbassyContactConfiguration : IEntityTypeConfiguration<Embas
         builder.Property(e => e.Id).ValueGeneratedNever();
 
         builder.Property(e => e.Name).HasMaxLength(200).IsRequired();
-        builder.Property(e => e.HostCountryCode).HasMaxLength(2).IsFixedLength().IsRequired();
-        builder.Property(e => e.RepresentedNationalityCode).HasMaxLength(2).IsFixedLength().IsRequired();
-        builder.Property(e => e.PhoneNumber).HasMaxLength(50).IsRequired();
-        builder.Property(e => e.Address).HasMaxLength(500).IsRequired(false);
+        builder.Property(e => e.HostCountryCode).HasMaxLength(2).IsRequired();
+        builder.Property(e => e.RepresentedNationalityCode).HasMaxLength(2).IsRequired();
+        builder.Property(e => e.PhoneNumber).HasMaxLength(30).IsRequired();
+        builder.Property(e => e.Address).HasMaxLength(500);
 
-        ConfigureAudit.Apply(builder);
-        builder.HasQueryFilter(e => !e.IsDeleted);
-
-        // Supports "embassies of this nationality in this country" lookups.
+        // The main query: the embassies located in a country, optionally of one nationality.
         builder.HasIndex(e => new { e.HostCountryCode, e.RepresentedNationalityCode });
+        builder.HasQueryFilter(e => !e.IsDeleted);
     }
 }

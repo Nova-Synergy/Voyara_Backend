@@ -1,10 +1,13 @@
+
 using Voyara.Application.Abstractions;
 using Voyara.Application.Catalog.Commands.ArchiveDestination;
 using Voyara.Application.Catalog.Commands.CreateDestination;
 using Voyara.Application.Catalog.Commands.PublishDestination;
 using Voyara.Domain.Entities.Catalog;
+using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Catalog;
+using Voyara.Domain.Repositories.Geography;
 using Voyara.Domain.ValueObjects;
 using Voyara.SharedKernel.Results;
 using Xunit;
@@ -16,44 +19,126 @@ public sealed class CatalogHandlersTests
     [Fact]
     public async Task CreateDestination_ShouldRejectInvalidCoordinates()
     {
-        var handler = new CreateDestinationCommandHandler(new FakeDestinationRepository(), new FakeUnitOfWork());
-        var result = await handler.Handle(new CreateDestinationCommand("Bad", null, 120.0, 31.0), CancellationToken.None);
+        var category = Category.Create("museum", "icon");
+        category.Activate();
+        var country = Country.Create("EG", "EGP", "Africa/Cairo");
+        var city = country.AddCity(25.7188, 32.6573);
+        var handler = new CreateDestinationCommandHandler(
+            new FakeDestinationRepository(),
+            new FakeCategoryRepository(category),
+            new FakeCityRepository(city),
+            new FakeUnitOfWork());
+        var result = await handler.Handle(
+            new CreateDestinationCommand(city.Id, category.Id, 60, "en", "Bad", null, null, 120.0, 31.0),
+            CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Validation, result.Error.Type);
+        Assert.Empty(destinationRepository.Items);
     }
 
     [Fact]
     public async Task PublishAndArchiveDestination_ShouldHandleLifecycleAndMissing()
     {
         var repo = new FakeDestinationRepository();
+        var category = Category.Create("temple", "icon");
+        category.Activate();
+        var country = Country.Create("EG", "EGP", "Africa/Cairo");
+        var city = country.AddCity(25.7188, 32.6573);
         var uow = new FakeUnitOfWork();
-        var create = new CreateDestinationCommandHandler(repo, uow);
-        var created = await create.Handle(new CreateDestinationCommand("Karnak", "Temple", 25.7188, 32.6573), CancellationToken.None);
+        var create = new CreateDestinationCommandHandler(
+            repo,
+            new FakeCategoryRepository(category),
+            new FakeCityRepository(city),
+            uow);
+        var created = await create.Handle(
+            new CreateDestinationCommand(city.Id, category.Id, 90, "en", "Karnak", "Temple", null, 25.7188, 32.6573),
+            CancellationToken.None);
         Assert.True(created.IsSuccess);
 
-        var publish = new PublishDestinationCommandHandler(repo, uow);
-        Assert.True((await publish.Handle(new PublishDestinationCommand(created.Value), CancellationToken.None)).IsSuccess);
-        Assert.True((await publish.Handle(new PublishDestinationCommand(Guid.NewGuid()), CancellationToken.None)).IsFailure);
+        var publish = new PublishDestinationCommandHandler(
+            destinationRepository,
+            unitOfWork);
 
-        var archive = new ArchiveDestinationCommandHandler(repo, uow);
-        Assert.True((await archive.Handle(new ArchiveDestinationCommand(created.Value), CancellationToken.None)).IsSuccess);
+        var publishResult = await publish.Handle(
+            new PublishDestinationCommand(created.Value),
+            CancellationToken.None);
+
+        Assert.True(publishResult.IsSuccess);
+
+        var missingPublishResult = await publish.Handle(
+            new PublishDestinationCommand(Guid.NewGuid()),
+            CancellationToken.None);
+
+        Assert.True(missingPublishResult.IsFailure);
+
+        var archive = new ArchiveDestinationCommandHandler(
+            destinationRepository,
+            unitOfWork);
+
+        var archiveResult = await archive.Handle(
+            new ArchiveDestinationCommand(created.Value),
+            CancellationToken.None);
+
+        Assert.True(archiveResult.IsSuccess);
     }
 
     private sealed class FakeDestinationRepository : IDestinationRepository
     {
         private readonly List<Destination> _items = new();
         public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(_items.FirstOrDefault(d => d.Id == id));
+        public Task<IReadOnlyList<Destination>> GetByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Destination>>(_items.Where(d => ids.Contains(d.Id)).ToList());
         public Task<IReadOnlyList<Destination>> SearchAsync(string? searchTerm, DestinationStatus? status, int skip, int take, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Destination>>(_items);
+        public Task<IReadOnlyList<Destination>> SearchAsync(DestinationSearchCriteria criteria, int skip, int take, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Destination>>(_items);
         public Task<int> CountAsync(string? searchTerm, DestinationStatus? status, CancellationToken cancellationToken = default) => Task.FromResult(_items.Count);
+        public Task<int> CountAsync(DestinationSearchCriteria criteria, CancellationToken cancellationToken = default) => Task.FromResult(_items.Count);
         public void Add(Destination destination) => _items.Add(destination);
     }
 
     private sealed class FakeUnitOfWork : IUnitOfWork
     {
-        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => Task.FromResult(1);
-        public Task BeginTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task CommitTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task RollbackTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task<int> SaveChangesAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(1);
+        }
+
+        public Task BeginTransactionAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task CommitTransactionAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task RollbackTransactionAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeCategoryRepository(params Category[] categories) : ICategoryRepository
+    {
+        private readonly List<Category> _categories = categories.ToList();
+        public Task<IReadOnlyList<Category>> GetAllAsync(bool? isActive = null, string? search = null, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Category>>(_categories);
+        public Task<Category?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(_categories.FirstOrDefault(c => c.Id == id));
+        public Task<IReadOnlyList<Category>> GetAllAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Category>>(_categories);
+        public Task<bool> ExistsByCodeAsync(string code, CancellationToken cancellationToken = default) => Task.FromResult(_categories.Any(c => c.Code == code));
+        public void Add(Category category) => _categories.Add(category);
+        public void Remove(Category category) => _categories.Remove(category);
+    }
+
+    private sealed class FakeCityRepository(params City[] cities) : ICityRepository
+    {
+        private readonly List<City> _cities = cities.ToList();
+        public Task<IReadOnlyList<City>> GetAllAsync(int? countryId = null, bool? isActive = null, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<City>>(_cities);
+        public Task<City?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(_cities.FirstOrDefault(c => c.Id == id));
+        public Task<City?> GetByIdWithCountryAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(_cities.FirstOrDefault(c => c.Id == id));
+        public Task<bool> ExistsAsync(Guid cityId, CancellationToken cancellationToken = default) => Task.FromResult(_cities.Any(c => c.Id == cityId));
     }
 }

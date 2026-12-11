@@ -101,7 +101,7 @@ public sealed class AiAssistantHandlersTests
 
     private sealed class FakeAiProvider : IAiProvider
     {
-        public Task<string> GetCompletionAsync(string prompt, CancellationToken cancellationToken = default) => Task.FromResult("Reply");
+        public Task<AiCompletion> GetCompletionAsync(string prompt, CancellationToken cancellationToken = default) => Task.FromResult(new AiCompletion("Reply", 3));
     }
 
     private sealed class FakeAiContextService : IAiContextService

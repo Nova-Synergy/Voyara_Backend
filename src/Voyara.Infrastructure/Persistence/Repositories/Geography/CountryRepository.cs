@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Repositories.Geography;
 
@@ -17,7 +17,7 @@ public sealed class CountryRepository : ICountryRepository
         => await _context.Countries
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
-    public async Task<Country?> GetByCityIdAsync(int cityId, CancellationToken cancellationToken = default)
+    public async Task<Country?> GetByCityIdAsync(Guid cityId, CancellationToken cancellationToken = default)
         => await _context.Countries
             .Include(c => c.Cities)
             .FirstOrDefaultAsync(c => c.Cities.Any(city => city.Id == cityId), cancellationToken);
@@ -26,7 +26,7 @@ public sealed class CountryRepository : ICountryRepository
     {
         var normalized = isoCode.Trim().ToUpperInvariant();
         return await _context.Countries
-            .AnyAsync(c => c.IsCode == normalized, cancellationToken);
+            .AnyAsync(c => c.IsoCode == normalized, cancellationToken);
     }
 
     public async Task<IReadOnlyList<Country>> GetAllAsync(
@@ -43,13 +43,13 @@ public sealed class CountryRepository : ICountryRepository
         {
             var term = search.Trim().ToUpperInvariant();
             query = query.Where(c =>
-                c.IsCode.Contains(term) ||
+                c.IsoCode.Contains(term) ||
                 c.DefaultCurrency.Contains(term) ||
                 c.TimeZone.ToUpper().Contains(term));
         }
 
         return await query
-            .OrderBy(c => c.IsCode)
+            .OrderBy(c => c.IsoCode)
             .ToListAsync(cancellationToken);
     }
 

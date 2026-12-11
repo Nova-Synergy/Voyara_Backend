@@ -1,4 +1,4 @@
-﻿using Voyara.Application.Abstractions.Authorization;
+using Voyara.Application.Abstractions.Authorization;
 using Voyara.Application.Abstractions.Messaging;
 
 namespace Voyara.Application.Catalog.Commands.UpdateDestination;
@@ -6,7 +6,7 @@ namespace Voyara.Application.Catalog.Commands.UpdateDestination;
 [AuthorizeRequest(Roles.Admin)]
 public sealed record UpdateDestinationCommand(
     Guid Id,
-    int CityId,
+    Guid CityId,
     Guid CategoryId,
     int EstimatedVisitMinutes,
     double Latitude,

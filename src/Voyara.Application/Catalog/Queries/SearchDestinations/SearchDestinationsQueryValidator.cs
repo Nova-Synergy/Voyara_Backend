@@ -17,10 +17,10 @@ public sealed class SearchDestinationsQueryValidator : AbstractValidator<SearchD
     public const int MaxPage = 10_000;
 
     private static readonly Regex LanguageCodePattern =
-        new("^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        new("^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
     private static readonly Regex CurrencyPattern =
-        new("^[a-zA-Z]{3}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        new("^[a-zA-Z]{3}$", RegexOptions.Compiled | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
     /// <summary>Creates the validator.</summary>
     public SearchDestinationsQueryValidator(ILanguageRepository languageRepository)
@@ -31,7 +31,7 @@ public sealed class SearchDestinationsQueryValidator : AbstractValidator<SearchD
         // Rules run on the normalized (trimmed, lower-case) language, the same value the search uses.
         RuleFor(query => query.Language)
             .MaximumLength(10)
-            .Must(code => LanguageCodePattern.IsMatch(code))
+            .Must(IsMatchLanguageCode)
             .WithMessage("The language code is not well formed.")
             .When(query => !string.IsNullOrWhiteSpace(query.LanguageCode));
 
@@ -48,7 +48,7 @@ public sealed class SearchDestinationsQueryValidator : AbstractValidator<SearchD
             .When(query => query.CountryId.HasValue);
 
         RuleFor(query => query.CityId)
-            .GreaterThan(0)
+            .NotEqual(Guid.Empty)
             .When(query => query.CityId.HasValue);
 
         RuleFor(query => query.CategoryId)
@@ -69,7 +69,7 @@ public sealed class SearchDestinationsQueryValidator : AbstractValidator<SearchD
             .When(query => query.MaxPrice.HasValue);
 
         RuleFor(query => query.Currency)
-            .Must(currency => CurrencyPattern.IsMatch(currency!.Trim()))
+            .Must(currency => IsMatchCurrency(currency!.Trim()))
             .WithMessage("Currency must be a 3-letter ISO 4217 code.")
             .When(query => !string.IsNullOrWhiteSpace(query.Currency));
 
@@ -93,5 +93,29 @@ public sealed class SearchDestinationsQueryValidator : AbstractValidator<SearchD
     }
 
     private static bool IsWellFormedLanguage(string code)
-        => code.Length <= 10 && LanguageCodePattern.IsMatch(code);
+        => code.Length <= 10 && IsMatchLanguageCode(code);
+
+    private static bool IsMatchLanguageCode(string code)
+    {
+        try
+        {
+            return LanguageCodePattern.IsMatch(code);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return false;
+        }
+    }
+
+    private static bool IsMatchCurrency(string currency)
+    {
+        try
+        {
+            return CurrencyPattern.IsMatch(currency);
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return false;
+        }
+    }
 }

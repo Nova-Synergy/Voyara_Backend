@@ -51,7 +51,7 @@ public sealed class ExpireOverdueGuideRequestsCommandHandler
 
         if (expired > 0)
         {
-            // One save per batch. xmin concurrency on GuideRequest makes the whole save fail (and roll back) if a
+            // One save per batch. Row-version concurrency on GuideRequest makes the whole save fail (and roll back) if a
             // request was accepted/cancelled after it was read; the worker simply retries on its next cycle.
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }

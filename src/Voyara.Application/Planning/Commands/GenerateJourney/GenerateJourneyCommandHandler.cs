@@ -16,6 +16,7 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
 {
     private readonly IJourneyRepository _journeyRepository;
     private readonly IDestinationRepository _destinationRepository;
+    private readonly ICurrentUser _currentUser;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAiProvider _aiProvider;
 
@@ -25,11 +26,13 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
     public GenerateJourneyCommandHandler(
         IJourneyRepository journeyRepository,
         IDestinationRepository destinationRepository,
+        ICurrentUser currentUser,
         IUnitOfWork unitOfWork,
         IAiProvider aiProvider)
     {
         _journeyRepository = journeyRepository;
         _destinationRepository = destinationRepository;
+        _currentUser = currentUser;
         _unitOfWork = unitOfWork;
         _aiProvider = aiProvider;
     }
@@ -37,6 +40,13 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
     /// <inheritdoc />
     public async Task<Result<Guid>> Handle(GenerateJourneyCommand request, CancellationToken cancellationToken)
     {
+        if (_currentUser.UserId is not { } userId)
+        {
+            return Result.Failure<Guid>(Error.Unauthorized(
+                "Identity.Unauthenticated",
+                "User must be authenticated to generate a journey."));
+        }
+
         var duration = Math.Clamp(request.DurationDays, 1, 30);
 
         // 1. Resolve or synthesize Journey Title
@@ -46,7 +56,7 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
             try
             {
                 var prompt = $"Suggest a short, inspiring travel itinerary title for a {duration}-day trip to {request.Country ?? "selected destinations"} focusing on {string.Join(", ", request.Interests)}.";
-                var aiTitle = await _aiProvider.GetCompletionAsync(prompt, cancellationToken);
+                var aiTitle = (await _aiProvider.GetCompletionAsync(prompt, cancellationToken)).Content;
                 if (!string.IsNullOrWhiteSpace(aiTitle) && !aiTitle.Contains("[stub response]"))
                 {
                     title = aiTitle.Trim().Trim('"');
@@ -98,8 +108,8 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
                 cancellationToken: cancellationToken);
         }
 
-        // 4. Create the Journey aggregate root (generatedByAI: true)
-        var journey = Journey.Create(title, duration, generatedByAI: true);
+        // 4. Create the Journey aggregate root (generatedByAI: true, owned by caller)
+        var journey = Journey.Create(title, duration, generatedByAI: true, userId: userId);
 
         // 5. Determine stops per day schedule based on TravelStyle
         var stopsPerDay = ResolveStopsPerDay(request.TravelStyle);

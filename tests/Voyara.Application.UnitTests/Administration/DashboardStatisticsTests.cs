@@ -19,10 +19,10 @@ public sealed class DashboardStatisticsTests
 
         Assert.True(result.IsSuccess);
         Assert.Equal(10, result.Value.Users.Total);
-        Assert.Equal(5, result.Value.Destinations.NewInLast30Days);
-        Assert.Equal(3, result.Value.Trips.CreatedInLast30Days);
-        Assert.Equal(2, result.Value.Community.ReviewsInLast30Days);
-        Assert.Equal(1, result.Value.Reports.FiledInLast30Days);
+        Assert.Equal(5, result.Value.Destinations.NewLast30Days);
+        Assert.Equal(3, result.Value.Trips.NewLast30Days);
+        Assert.Equal(2, result.Value.Community.ReviewsNewLast30Days);
+        Assert.Equal(1, result.Value.Reports.NewLast30Days);
     }
 
     private sealed class FakeDateTime(DateTimeOffset now) : IDateTime
@@ -47,11 +47,11 @@ public sealed class DashboardStatisticsTests
         public Task<IReadOnlyDictionary<string, int>> GetDestinationsByCategoryAsync(CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyDictionary<string, int>>(new Dictionary<string, int> { ["museum"] = 4 });
 
-        public Task<IReadOnlyDictionary<int, int>> GetDestinationsByCityAsync(CancellationToken cancellationToken = default)
-            => Task.FromResult<IReadOnlyDictionary<int, int>>(new Dictionary<int, int> { [1] = 4 });
+        public Task<IReadOnlyDictionary<Guid, int>> GetDestinationsByCityAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyDictionary<Guid, int>>(new Dictionary<Guid, int> { [Guid.NewGuid()] = 4 });
 
         public Task<IReadOnlyDictionary<TripStatus, int>> GetTripsByStatusAsync(CancellationToken cancellationToken = default)
-            => Task.FromResult<IReadOnlyDictionary<TripStatus, int>>(new Dictionary<TripStatus, int> { [TripStatus.Planned] = 3 });
+            => Task.FromResult<IReadOnlyDictionary<TripStatus, int>>(new Dictionary<TripStatus, int> { [TripStatus.Upcoming] = 3 });
 
         public Task<int> GetTripsCreatedSinceAsync(DateTimeOffset since, CancellationToken cancellationToken = default)
             => Task.FromResult(3);
@@ -66,7 +66,7 @@ public sealed class DashboardStatisticsTests
             => Task.FromResult<IReadOnlyDictionary<SuggestionStatus, int>>(new Dictionary<SuggestionStatus, int> { [SuggestionStatus.Pending] = 1 });
 
         public Task<IReadOnlyDictionary<ReportStatus, int>> GetReportsByStatusAsync(CancellationToken cancellationToken = default)
-            => Task.FromResult<IReadOnlyDictionary<ReportStatus, int>>(new Dictionary<ReportStatus, int> { [ReportStatus.Pending] = 1 });
+            => Task.FromResult<IReadOnlyDictionary<ReportStatus, int>>(new Dictionary<ReportStatus, int> { [ReportStatus.Reported] = 1 });
 
         public Task<int> GetReportsCreatedSinceAsync(DateTimeOffset since, CancellationToken cancellationToken = default)
             => Task.FromResult(1);

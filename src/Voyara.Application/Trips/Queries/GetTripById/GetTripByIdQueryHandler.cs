@@ -35,23 +35,27 @@ public sealed class GetTripByIdQueryHandler : IRequestHandler<GetTripByIdQuery, 
                 $"Trip '{request.TripId}' was not found."));
         }
 
+        var isOwnerOrAdmin = _currentUser.UserId.HasValue
+            && (_currentUser.UserId.Value == trip.UserId || _currentUser.IsInRole("Admin"));
+
         // Enforce privacy access control: public trips are readable by all; private/shared trips only by owner/admin
-        if (trip.Visibility != Visibility.Public &&
-            (!_currentUser.UserId.HasValue ||
-             (_currentUser.UserId.Value != trip.UserId && !_currentUser.IsInRole("Admin"))))
+        if (trip.Visibility != Visibility.Public && !isOwnerOrAdmin)
         {
             return Result.Failure<TripResponse>(Error.Unauthorized(
                 "Trip.Forbidden",
                 "You do not have permission to view this trip."));
         }
 
-        var shares = trip.Shares
-            .Select(s => new TripShareResponse(s.Id, s.Token, s.ExpiresAt, s.RevokedAt, s.IsActive))
-            .ToList();
+        // Only expose share tokens and the owner's UserId to the owner or an administrator.
+        IReadOnlyList<TripShareResponse> shares = isOwnerOrAdmin
+            ? trip.Shares
+                .Select(s => new TripShareResponse(s.Id, s.Token, s.ExpiresAt, s.RevokedAt, s.IsActive))
+                .ToList()
+            : Array.Empty<TripShareResponse>();
 
         return new TripResponse(
             trip.Id,
-            trip.UserId,
+            isOwnerOrAdmin ? trip.UserId : Guid.Empty,
             trip.Title,
             trip.StartDate,
             trip.EndDate,

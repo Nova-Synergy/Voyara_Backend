@@ -21,6 +21,11 @@ public sealed class CategoryRepository : ICategoryRepository
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
 
+    /// <inheritdoc />
+    public Task<IReadOnlyList<Category>> GetAllAsync(CancellationToken cancellationToken = default)
+        => GetAllAsync(null, null, cancellationToken);
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Category>> GetAllAsync(
         bool? isActive = null,
         string? search = null,
@@ -41,6 +46,9 @@ public sealed class CategoryRepository : ICategoryRepository
             .OrderBy(c => c.Code)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<IReadOnlyList<Category>> GetAllAsync(CancellationToken cancellationToken = default)
+        => GetAllAsync(null, null, cancellationToken);
 
     public Task<bool> ExistsByCodeAsync(
         string code,

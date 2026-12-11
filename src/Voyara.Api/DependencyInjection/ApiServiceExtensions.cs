@@ -1,10 +1,13 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Voyara.Api.Authorization;
+using Voyara.Api.Health;
 using Voyara.Infrastructure.Identity;
 
 namespace Voyara.Api.DependencyInjection;
@@ -12,10 +15,30 @@ namespace Voyara.Api.DependencyInjection;
 /// <summary>Composition root for the API host concerns.</summary>
 public static class ApiServiceExtensions
 {
+    /// <summary>Name of the default CORS policy.</summary>
+    public const string DefaultCorsPolicy = "VoyaraCors";
+
     /// <summary>Registers controllers, JWT authentication, policies, Swagger, SignalR, health checks and tracing.</summary>
     public static IServiceCollection AddApiServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddControllers();
+
+        services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardLimit = 1;
+
+            foreach (var configuredProxy in configuration.GetSection("ReverseProxy:KnownProxies").Get<string[]>() ?? [])
+            {
+                if (!System.Net.IPAddress.TryParse(configuredProxy, out var proxyAddress))
+                {
+                    throw new InvalidOperationException(
+                        $"ReverseProxy:KnownProxies contains an invalid IP address: '{configuredProxy}'.");
+                }
+
+                options.KnownProxies.Add(proxyAddress);
+            }
+        });
 
         var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 
@@ -41,7 +64,7 @@ public static class ApiServiceExtensions
                 {
                     ValidIssuer = jwt.Issuer,
                     ValidAudience = jwt.Audience,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey!)),
                     ValidateIssuer = !string.IsNullOrWhiteSpace(jwt.Issuer),
                     ValidateAudience = !string.IsNullOrWhiteSpace(jwt.Audience),
                     ValidateIssuerSigningKey = true,
@@ -51,12 +74,43 @@ public static class ApiServiceExtensions
                     NameClaimType = "sub",
                     RoleClaimType = JwtTokenService.RoleClaimType
                 };
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        if (!string.IsNullOrEmpty(accessToken)
+                            && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    }
+                };
             });
 
         services.AddAuthorization(AuthorizationPolicies.Register);
 
+        var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+        services.AddCors(options =>
+        {
+            options.AddPolicy(DefaultCorsPolicy, policy =>
+            {
+                if (allowedOrigins.Length > 0)
+                {
+                    policy.WithOrigins(allowedOrigins)
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials();
+                }
+            });
+        });
+
         services.AddSignalR();
-        services.AddHealthChecks();
+        services.AddHealthChecks()
+            .AddCheck<DatabaseHealthCheck>("database", failureStatus: HealthStatus.Unhealthy)
+            .AddCheck<RedisHealthCheck>("redis", failureStatus: HealthStatus.Degraded);
 
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(options =>

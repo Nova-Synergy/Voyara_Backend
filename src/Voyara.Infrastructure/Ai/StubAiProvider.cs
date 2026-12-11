@@ -6,6 +6,6 @@ namespace Voyara.Infrastructure.Ai;
 public sealed class StubAiProvider : IAiProvider
 {
     /// <inheritdoc />
-    public Task<string> GetCompletionAsync(string prompt, CancellationToken cancellationToken = default)
-        => Task.FromResult("The AI travel assistant is not configured yet. [stub response]");
+    public Task<AiCompletion> GetCompletionAsync(string prompt, CancellationToken cancellationToken = default)
+        => Task.FromResult(new AiCompletion("The AI travel assistant is not configured yet. [stub response]"));
 }

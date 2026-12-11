@@ -34,11 +34,19 @@ public sealed class IdentityPasswordHasher : IPasswordHasher
             return PasswordVerificationOutcome.Failed;
         }
 
-        return Hasher.VerifyHashedPassword(null!, passwordHash, password ?? string.Empty) switch
+        try
         {
-            PasswordVerificationResult.Success => PasswordVerificationOutcome.Success,
-            PasswordVerificationResult.SuccessRehashNeeded => PasswordVerificationOutcome.SuccessRehashNeeded,
-            _ => PasswordVerificationOutcome.Failed
-        };
+            return Hasher.VerifyHashedPassword(null!, passwordHash, password ?? string.Empty) switch
+            {
+                PasswordVerificationResult.Success => PasswordVerificationOutcome.Success,
+                PasswordVerificationResult.SuccessRehashNeeded => PasswordVerificationOutcome.SuccessRehashNeeded,
+                _ => PasswordVerificationOutcome.Failed
+            };
+        }
+        catch (FormatException)
+        {
+            Hasher.VerifyHashedPassword(null!, DummyHash, password ?? string.Empty);
+            return PasswordVerificationOutcome.Failed;
+        }
     }
 }

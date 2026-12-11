@@ -7,16 +7,40 @@ using Voyara.Application.AiAssistant.Queries.GetConversationContext;
 using Voyara.Application.AiAssistant.Services;
 using Voyara.Application.Behaviors;
 using Voyara.Application.Catalog.Commands.CreateDestination;
+using Voyara.Application.CostEstimation.Commands.GenerateCostEstimate;
+using Voyara.Application.CostEstimation.Queries.ConvertCostBreakdown;
+using Voyara.Application.CostEstimation.Queries.EstimateAccommodationCost;
+using Voyara.Application.CostEstimation.Queries.EstimateActivitiesCost;
+using Voyara.Application.CostEstimation.Queries.EstimateTransportationCost;
+using Voyara.Application.CostEstimation.Queries.GetJourneyCostBreakdown;
+using Voyara.Application.CostEstimation.Services;
+using Voyara.Application.Currency.Services;
 using Voyara.Application.DTOs;
+using Voyara.Application.OfflineInformation;
+using Voyara.Application.OfflineInformation.Queries.GenerateJourneyOfflinePackage;
+using Voyara.Application.OfflineInformation.Services;
+using Voyara.Application.Planning.Commands.AddJourneyItem;
+using Voyara.Application.Planning.Commands.CustomizeJourney;
+using Voyara.Application.Planning.Commands.MoveJourneyItem;
+using Voyara.Application.Planning.Commands.RemoveJourneyItem;
+using Voyara.Application.Planning.Commands.UpdateJourney;
+using Voyara.Application.Planning.Queries.GetJourneyById;
+using Voyara.Application.Planning.Queries.ValidateJourney;
+using Voyara.Application.Planning.Services;
 using Voyara.Application.Trips.Commands.DeleteTrip;
 using Voyara.Application.Trips.Commands.RevokeTripShare;
 using Voyara.Application.Trips.Commands.ShareTrip;
 using Voyara.Application.Trips.Commands.UpdateTrip;
+using Voyara.Application.Trips.Queries.GetSharedTripByToken;
 using Voyara.Application.Trips.Queries.GetTripById;
 using Voyara.Domain.Entities.AiAssistant;
+using Voyara.Domain.Entities.Catalog;
+using Voyara.Domain.Entities.CostEstimation;
 using Voyara.Domain.Entities.TripAndJourney;
 using Voyara.Domain.Enums;
+using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.TripAndJourney;
+using Voyara.Domain.ValueObjects;
 using Voyara.SharedKernel.Results;
 using Xunit;
 
@@ -107,6 +131,84 @@ public sealed class AuthorizationAndIdorTests
         var adminRes = await new GetTripByIdQueryHandler(repo, new FakeCurrentUser(Guid.NewGuid(), "Admin"))
             .Handle(new GetTripByIdQuery(trip.Id), CancellationToken.None);
         Assert.True(adminRes.IsSuccess);
+        Assert.NotEmpty(adminRes.Value.Shares);
+    }
+
+    [Fact]
+    public async Task SharedAndPublicTripQueries_ShouldNotLeakShareTokensOrOwnerIdToNonOwners()
+    {
+        var ownerId = Guid.NewGuid();
+        var publicTrip = Trip.Create(ownerId, "Alexandria", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(5)), DateOnly.FromDateTime(DateTime.UtcNow.AddDays(7)), Visibility.Public);
+        var share1 = publicTrip.Share(DateTime.UtcNow.AddDays(2));
+        publicTrip.Share(DateTime.UtcNow.AddDays(3));
+
+        var repo = new FakeTripRepositoryWithShares(publicTrip);
+
+        // Non-owner reading a public trip sees no share tokens and no owner UserId
+        var publicRead = await new GetTripByIdQueryHandler(repo, new FakeCurrentUser(Guid.NewGuid()))
+            .Handle(new GetTripByIdQuery(publicTrip.Id), CancellationToken.None);
+        Assert.True(publicRead.IsSuccess);
+        Assert.Empty(publicRead.Value.Shares);
+        Assert.Equal(Guid.Empty, publicRead.Value.UserId);
+
+        // Shared link consumer sees no other share tokens and no owner UserId
+        var sharedRead = await new GetSharedTripByTokenQueryHandler(repo)
+            .Handle(new GetSharedTripByTokenQuery(share1.Token), CancellationToken.None);
+        Assert.True(sharedRead.IsSuccess);
+        Assert.Empty(sharedRead.Value.Shares);
+        Assert.Equal(Guid.Empty, sharedRead.Value.UserId);
+    }
+
+    [Fact]
+    public async Task JourneyHandlers_ShouldRejectAnonymousAndWrongUser_ForTripLinkedAndStandaloneJourneys()
+    {
+        var ownerId = Guid.NewGuid();
+        var otherUserId = Guid.NewGuid();
+        var trip = Trip.Create(ownerId, "Luxor", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(10)), DateOnly.FromDateTime(DateTime.UtcNow.AddDays(12)), Visibility.Private);
+        var linkedJourney = Journey.Create("Linked", 2, false, trip.Id, ownerId);
+        trip.AttachJourney(linkedJourney.Id);
+        var standaloneJourney = Journey.Create("Standalone", 2, false, null, ownerId);
+        var orphanJourney = Journey.Create("Orphan", 2, false, null, null);
+
+        var journeyRepo = new FakeJourneyRepository(linkedJourney, standaloneJourney, orphanJourney);
+        var tripRepo = new FakeTripRepositoryWithShares(trip);
+        var destRepo = new FakeDestinationRepository();
+        var uow = new FakeUnitOfWork();
+        var ai = new FakeAiProvider();
+        var validator = new JourneyConstraintValidator();
+        var transport = new FakeTransportEstimator();
+        var accommodation = new FakeAccommodationEstimator();
+        var activities = new FakeActivitiesEstimator();
+        var fx = new FakeCurrencyConverter();
+        var offline = new FakeOfflineContentService();
+
+        foreach (var targetJourney in new[] { linkedJourney, standaloneJourney, orphanJourney })
+        {
+            foreach (var caller in new ICurrentUser[] { new FakeCurrentUser(null), new FakeCurrentUser(otherUserId) })
+            {
+                var auth = new JourneyAccessAuthorizer(tripRepo, caller);
+
+                Assert.Equal(ErrorType.Unauthorized, (await new GetJourneyByIdQueryHandler(journeyRepo, auth).Handle(new GetJourneyByIdQuery(targetJourney.Id), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new ValidateJourneyQueryHandler(journeyRepo, validator, auth).Handle(new ValidateJourneyQuery(targetJourney.Id), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new UpdateJourneyCommandHandler(journeyRepo, auth, uow).Handle(new UpdateJourneyCommand(targetJourney.Id, "Hacked", null), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new AddJourneyItemCommandHandler(journeyRepo, destRepo, auth, uow).Handle(new AddJourneyItemCommand(targetJourney.Id, 1, Guid.NewGuid(), null, null, null, "Walking"), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new RemoveJourneyItemCommandHandler(journeyRepo, auth, uow).Handle(new RemoveJourneyItemCommand(targetJourney.Id, Guid.NewGuid()), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new MoveJourneyItemCommandHandler(journeyRepo, auth, uow).Handle(new MoveJourneyItemCommand(targetJourney.Id, Guid.NewGuid(), 1, 1), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new CustomizeJourneyCommandHandler(journeyRepo, ai, auth, uow).Handle(new CustomizeJourneyCommand(targetJourney.Id, "Rename to Hacked"), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new GenerateCostEstimateCommandHandler(journeyRepo, transport, accommodation, activities, caller, auth, uow).Handle(new GenerateCostEstimateCommand(targetJourney.Id, "USD"), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new GetJourneyCostBreakdownQueryHandler(journeyRepo, transport, accommodation, activities, fx, auth).Handle(new GetJourneyCostBreakdownQuery(targetJourney.Id, "USD"), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new ConvertCostBreakdownQueryHandler(journeyRepo, transport, accommodation, activities, fx, auth).Handle(new ConvertCostBreakdownQuery(targetJourney.Id, "EUR"), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new EstimateTransportationCostQueryHandler(journeyRepo, transport, auth).Handle(new EstimateTransportationCostQuery(targetJourney.Id, "USD"), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new EstimateAccommodationCostQueryHandler(journeyRepo, accommodation, auth).Handle(new EstimateAccommodationCostQuery(targetJourney.Id, "USD", null), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new EstimateActivitiesCostQueryHandler(journeyRepo, activities, auth).Handle(new EstimateActivitiesCostQuery(targetJourney.Id, "USD"), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new GenerateJourneyOfflinePackageQueryHandler(journeyRepo, offline, auth).Handle(new GenerateJourneyOfflinePackageQuery(targetJourney.Id, ["en"], null), CancellationToken.None)).Error.Type);
+            }
+        }
+
+        // Owner succeeds on both trip-linked and standalone journeys
+        var ownerAuth = new JourneyAccessAuthorizer(tripRepo, new FakeCurrentUser(ownerId));
+        Assert.True((await new GetJourneyByIdQueryHandler(journeyRepo, ownerAuth).Handle(new GetJourneyByIdQuery(linkedJourney.Id), CancellationToken.None)).IsSuccess);
+        Assert.True((await new GetJourneyByIdQueryHandler(journeyRepo, ownerAuth).Handle(new GetJourneyByIdQuery(standaloneJourney.Id), CancellationToken.None)).IsSuccess);
     }
 
     [Fact]
@@ -116,7 +218,7 @@ public sealed class AuthorizationAndIdorTests
             new FakeCurrentUser(Guid.NewGuid(), "Tourist"));
 
         var result = await touristBehavior.Handle(
-            new CreateDestinationCommand("Pyramids", "Desc", 30.0, 31.0),
+            new CreateDestinationCommand(Guid.NewGuid(), Guid.NewGuid(), 60, "en", "Pyramids", "Desc", null, 30.0, 31.0),
             _ => Task.FromResult(Result.Success(Guid.NewGuid())),
             CancellationToken.None);
 
@@ -155,6 +257,9 @@ public sealed class AuthorizationAndIdorTests
         public Task<Trip?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
             => Task.FromResult(trip.Id == id ? trip : null);
 
+        public Task<Trip?> GetByJourneyIdAsync(Guid journeyId, CancellationToken cancellationToken = default)
+            => Task.FromResult(trip.JourneyId == journeyId || trip.Journey?.Id == journeyId ? trip : null);
+
         public Task<IReadOnlyList<Trip>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyList<Trip>>(trip.UserId == userId ? [trip] : []);
 
@@ -174,8 +279,8 @@ public sealed class AuthorizationAndIdorTests
 
     private sealed class FakeAiProvider : IAiProvider
     {
-        public Task<string> GetCompletionAsync(string prompt, CancellationToken cancellationToken = default)
-            => Task.FromResult("AI response");
+        public Task<AiCompletion> GetCompletionAsync(string prompt, CancellationToken cancellationToken = default)
+            => Task.FromResult(new AiCompletion("AI response"));
     }
 
     private sealed class FakeAiContextService : IAiContextService
@@ -193,5 +298,92 @@ public sealed class AuthorizationAndIdorTests
         public Task BeginTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task CommitTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task RollbackTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+
+    private sealed class FakeTripRepositoryWithShares(Trip trip) : ITripRepository
+    {
+        public Task<Trip?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(trip.Id == id ? trip : null);
+        public Task<Trip?> GetByJourneyIdAsync(Guid journeyId, CancellationToken cancellationToken = default) => Task.FromResult(trip.JourneyId == journeyId ? trip : null);
+        public Task<IReadOnlyList<Trip>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Trip>>([]);
+        public Task<(IReadOnlyList<Trip> Items, int TotalCount)> GetPagedByUserIdAsync(Guid userId, TripStatus? status, int skip, int take, CancellationToken cancellationToken = default) => Task.FromResult<(IReadOnlyList<Trip>, int)>(([], 0));
+        public Task<Trip?> GetByShareTokenAsync(string token, CancellationToken cancellationToken = default) => Task.FromResult(trip.Shares.Any(s => s.Token == token && s.IsActive) ? trip : null);
+        public Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(trip.Id == id);
+        public void Add(Trip t) { }
+        public void Update(Trip t) { }
+        public void Delete(Trip t) { }
+    }
+
+    private sealed class FakeJourneyRepository(params Journey[] journeys) : IJourneyRepository
+    {
+        public Task<Journey?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(journeys.FirstOrDefault(j => j.Id == id));
+        public void Add(Journey journey) { }
+        public Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(journeys.Any(j => j.Id == id));
+        public Task<IReadOnlyList<Journey>> GetRecommendedCandidatesAsync(int? totalDays, int take, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Journey>>([]);
+    }
+
+    private sealed class FakeDestinationRepository : IDestinationRepository
+    {
+        public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult<Destination?>(null);
+        public Task<IReadOnlyList<Destination>> GetByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Destination>>([]);
+        public Task<IReadOnlyList<Destination>> SearchAsync(string? searchTerm, DestinationStatus? status, int skip, int take, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Destination>>([]);
+        public Task<IReadOnlyList<Destination>> SearchAsync(DestinationSearchCriteria criteria, int skip, int take, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Destination>>([]);
+        public Task<int> CountAsync(string? searchTerm, DestinationStatus? status, CancellationToken cancellationToken = default) => Task.FromResult(0);
+        public Task<int> CountAsync(DestinationSearchCriteria criteria, CancellationToken cancellationToken = default) => Task.FromResult(0);
+        public void Add(Destination destination) { }
+    }
+
+    private sealed class FakeTransportEstimator : ITransportationCostEstimator
+    {
+        public Task<Result<CategoryCostEstimateResponse>> EstimateAsync(Journey journey, string currency = "USD", CancellationToken cancellationToken = default)
+            => Task.FromResult(Result.Success(new CategoryCostEstimateResponse("Transportation", 0m, 0m, 0m, currency, [])));
+        public Task<Result<(IReadOnlyList<CostLine> Lines, CostRange Range)>> CalculateDomainLinesAsync(Journey journey, string currency, CancellationToken cancellationToken = default)
+            => Task.FromResult(Result.Success<(IReadOnlyList<CostLine>, CostRange)>(([], CostRange.Create(Money.Create(0m, currency), Money.Create(0m, currency)))));
+    }
+
+    private sealed class FakeAccommodationEstimator : IAccommodationCostEstimator
+    {
+        public Task<Result<CategoryCostEstimateResponse>> EstimateAsync(Journey journey, string currency = "USD", string? tier = null, CancellationToken cancellationToken = default)
+            => Task.FromResult(Result.Success(new CategoryCostEstimateResponse("Accommodation", 0m, 0m, 0m, currency, [])));
+        public Task<Result<(IReadOnlyList<CostLine> Lines, CostRange Range)>> CalculateDomainLinesAsync(Journey journey, string currency, string? tier = null, CancellationToken cancellationToken = default)
+            => Task.FromResult(Result.Success<(IReadOnlyList<CostLine>, CostRange)>(([], CostRange.Create(Money.Create(0m, currency), Money.Create(0m, currency)))));
+    }
+
+    private sealed class FakeActivitiesEstimator : IActivitiesCostEstimator
+    {
+        public Task<Result<CategoryCostEstimateResponse>> EstimateAsync(Journey journey, string currency = "USD", CancellationToken cancellationToken = default)
+            => Task.FromResult(Result.Success(new CategoryCostEstimateResponse("Activities", 0m, 0m, 0m, currency, [])));
+        public Task<Result<(IReadOnlyList<CostLine> Lines, CostRange Range)>> CalculateDomainLinesAsync(Journey journey, string currency, CancellationToken cancellationToken = default)
+            => Task.FromResult(Result.Success<(IReadOnlyList<CostLine>, CostRange)>(([], CostRange.Create(Money.Create(0m, currency), Money.Create(0m, currency)))));
+    }
+
+    private sealed class FakeCurrencyConverter : ICurrencyConverter
+    {
+        public Task<Result<ExchangeQuote>> GetQuoteAsync(string from, string to, CancellationToken cancellationToken = default)
+            => Task.FromResult(Result.Success(new ExchangeQuote(from, to, 1m, 2, DateTimeOffset.UtcNow, false)));
+    }
+
+    private sealed class FakeOfflineContentService : IOfflineContentService
+    {
+        public Task<IReadOnlyList<DestinationOfflineDataResponse>> GetDestinationsAsync(
+            IReadOnlyCollection<Guid> destinationIds,
+            IReadOnlyList<string>? languages,
+            ResolvedOfflineFilter filter,
+            CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<DestinationOfflineDataResponse>>([]);
+
+        public Task<GeneralOfflineContent> GetGeneralContentAsync(
+            ResolvedOfflineFilter filter,
+            IReadOnlyCollection<string> defaultHostCountryCodes,
+            CancellationToken cancellationToken = default)
+            => Task.FromResult(new GeneralOfflineContent([], [], []));
+
+        public Task<Result<OfflinePackageResponse>> BuildPackageAsync(
+            IReadOnlyList<Guid> destinationIds,
+            IReadOnlyList<string>? languages,
+            ResolvedOfflineFilter filter,
+            Guid? journeyId,
+            IReadOnlyList<OfflineItineraryDayPlan>? itinerary,
+            CancellationToken cancellationToken = default)
+            => Task.FromResult(Result.Failure<OfflinePackageResponse>(Error.NotFound("None", "None")));
     }
 }

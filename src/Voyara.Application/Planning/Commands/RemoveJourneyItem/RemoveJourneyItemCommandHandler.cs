@@ -1,5 +1,6 @@
 using MediatR;
 using Voyara.Application.Abstractions;
+using Voyara.Application.Planning.Services;
 using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.SharedKernel.Results;
 
@@ -11,6 +12,7 @@ namespace Voyara.Application.Planning.Commands.RemoveJourneyItem;
 public sealed class RemoveJourneyItemCommandHandler : IRequestHandler<RemoveJourneyItemCommand, Result>
 {
     private readonly IJourneyRepository _journeyRepository;
+    private readonly IJourneyAccessAuthorizer _authorizer;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
@@ -18,9 +20,11 @@ public sealed class RemoveJourneyItemCommandHandler : IRequestHandler<RemoveJour
     /// </summary>
     public RemoveJourneyItemCommandHandler(
         IJourneyRepository journeyRepository,
+        IJourneyAccessAuthorizer authorizer,
         IUnitOfWork unitOfWork)
     {
         _journeyRepository = journeyRepository;
+        _authorizer = authorizer;
         _unitOfWork = unitOfWork;
     }
 
@@ -33,6 +37,12 @@ public sealed class RemoveJourneyItemCommandHandler : IRequestHandler<RemoveJour
             return Result.Failure(Error.NotFound(
                 "Journey.NotFound",
                 $"Journey '{request.JourneyId}' was not found."));
+        }
+
+        var auth = await _authorizer.AuthorizeAsync(journey, allowPublicRead: false, cancellationToken);
+        if (auth.IsFailure)
+        {
+            return auth;
         }
 
         var removed = journey.RemoveItem(request.ItemId);

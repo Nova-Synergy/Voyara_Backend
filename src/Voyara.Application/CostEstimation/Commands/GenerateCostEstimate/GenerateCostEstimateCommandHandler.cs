@@ -3,6 +3,7 @@ using Voyara.Application.Abstractions;
 using Voyara.Application.CostEstimation.Services;
 using Voyara.Application.Currency;
 using Voyara.Application.DTOs;
+using Voyara.Application.Planning.Services;
 using Voyara.Domain.Entities.CostEstimation;
 using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.TripAndJourney;
@@ -23,6 +24,7 @@ public sealed class GenerateCostEstimateCommandHandler
     private readonly IAccommodationCostEstimator _accommodationEstimator;
     private readonly IActivitiesCostEstimator _activitiesEstimator;
     private readonly ICurrentUser _currentUser;
+    private readonly IJourneyAccessAuthorizer _authorizer;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
@@ -34,6 +36,7 @@ public sealed class GenerateCostEstimateCommandHandler
         IAccommodationCostEstimator accommodationEstimator,
         IActivitiesCostEstimator activitiesEstimator,
         ICurrentUser currentUser,
+        IJourneyAccessAuthorizer authorizer,
         IUnitOfWork unitOfWork)
     {
         _journeyRepository = journeyRepository;
@@ -41,6 +44,7 @@ public sealed class GenerateCostEstimateCommandHandler
         _accommodationEstimator = accommodationEstimator;
         _activitiesEstimator = activitiesEstimator;
         _currentUser = currentUser;
+        _authorizer = authorizer;
         _unitOfWork = unitOfWork;
     }
 
@@ -55,6 +59,12 @@ public sealed class GenerateCostEstimateCommandHandler
             return Result.Failure<CostEstimateResultResponse>(Error.NotFound(
                 "Journey.NotFound",
                 $"Journey '{request.JourneyId}' was not found."));
+        }
+
+        var auth = await _authorizer.AuthorizeAsync(journey, allowPublicRead: false, cancellationToken);
+        if (auth.IsFailure)
+        {
+            return Result.Failure<CostEstimateResultResponse>(auth.Error);
         }
 
         var currency = string.IsNullOrWhiteSpace(request.Currency)
