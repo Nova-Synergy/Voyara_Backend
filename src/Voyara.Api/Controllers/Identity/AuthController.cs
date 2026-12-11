@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Contracts.Identity;
 using Voyara.Api.RateLimiting;
+using Voyara.Application.DTOs;
 using Voyara.Application.Identity.Commands.Login;
 using Voyara.Application.Identity.Commands.Logout;
 using Voyara.Application.Identity.Commands.RefreshAccessToken;

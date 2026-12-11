@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Authorization;
+using Voyara.Application.DTOs;
 using Voyara.Application.Catalog.Commands.CreateCategory;
 using Voyara.Application.Catalog.Commands.UpdateCategory;
 using Voyara.Application.Catalog.Commands.DeactivateCategory;

@@ -1,12 +1,12 @@
 ﻿using MediatR;
-using Voyara.Domain.Entities.Catalog;
+using Voyara.Application.DTOs;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.SharedKernel.Results;
 
 namespace Voyara.Application.Catalog.Queries.GetCategoryById;
 
 public sealed class GetCategoryByIdQueryHandler
-    : IRequestHandler<GetCategoryByIdQuery, Result<Category>>
+    : IRequestHandler<GetCategoryByIdQuery, Result<CategoryResponse>>
 {
     private readonly ICategoryRepository _categoryRepository;
 
@@ -16,7 +16,7 @@ public sealed class GetCategoryByIdQueryHandler
         _categoryRepository = categoryRepository;
     }
 
-    public async Task<Result<Category>> Handle(
+    public async Task<Result<CategoryResponse>> Handle(
         GetCategoryByIdQuery request,
         CancellationToken cancellationToken)
     {
@@ -25,12 +25,16 @@ public sealed class GetCategoryByIdQueryHandler
 
         if (category is null)
         {
-            return Result.Failure<Category>(
+            return Result.Failure<CategoryResponse>(
                 Error.NotFound(
                     "Category.NotFound",
                     $"Category '{request.Id}' was not found."));
         }
 
-        return category;
+        return new CategoryResponse(
+            category.Id,
+            category.Code,
+            category.Icon,
+            category.IsActive);
     }
 }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Contracts.Offline;
 using Voyara.Api.Contracts.Planning;
 using Voyara.Api.Localization;
+using Voyara.Application.DTOs;
 using Voyara.Application.CostEstimation.Commands.GenerateCostEstimate;
 using Voyara.Application.CostEstimation.Queries.ConvertCostBreakdown;
 using Voyara.Application.CostEstimation.Queries.EstimateAccommodationCost;
