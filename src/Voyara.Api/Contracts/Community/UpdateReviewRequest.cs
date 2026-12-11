@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Voyara.Api.Contracts.Community;
 
@@ -9,8 +10,8 @@ namespace Voyara.Api.Contracts.Community;
 /// <param name="Text">The updated written review content describing the user's experience.</param>
 /// <param name="VisitDate">The updated date the user visited the destination.</param>
 public sealed record UpdateReviewRequest(
-   
-    [Required] int Rating,
+
+ [property: JsonRequired] int Rating,
     string Text,
-    
-    [Required]DateOnly VisitDate);
+
+   [property: JsonRequired] DateOnly VisitDate);
