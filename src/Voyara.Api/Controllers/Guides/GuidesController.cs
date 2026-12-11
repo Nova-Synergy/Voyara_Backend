@@ -46,7 +46,7 @@ namespace Voyara.Api.Controllers.Guides
         public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
             => HandleResult(await Sender.Send(new GetGuideProfileDetailsQuery(id), cancellationToken));
 
-        /// <summary>The authenticated user's own profile, in any status.</summary>
+        /// <summary>Reviews of a guide, newest first, with paging.</summary>
         [HttpGet("{id:guid}/reviews")]
         [AllowAnonymous]
         public async Task<IActionResult> GetReviews(
@@ -56,6 +56,7 @@ namespace Voyara.Api.Controllers.Guides
             CancellationToken cancellationToken = default)
             => HandleResult(await Sender.Send(new GetGuideReviewsQuery(id, page, pageSize), cancellationToken));
 
+        /// <summary>The authenticated user's own profile, in any status.</summary>
         [HttpGet("me")]
         [Authorize]
         public async Task<IActionResult> GetMine(CancellationToken cancellationToken)

@@ -51,6 +51,28 @@ public sealed class RuleScope : ValueObject
         return new RuleScope(ScopeType.City, cityId.ToString());
     }
 
+    /// <summary>Creates a scope that targets a country identified by its integer key.</summary>
+    public static Result<RuleScope> ForCountry(int countryId)
+    {
+        if (countryId <= 0)
+        {
+            return Result.Failure<RuleScope>(LocalRuleErrors.InvalidScopeId);
+        }
+
+        return new RuleScope(ScopeType.Country, countryId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Creates a scope that targets a city identified by its integer key.</summary>
+    public static Result<RuleScope> ForCity(int cityId)
+    {
+        if (cityId <= 0)
+        {
+            return Result.Failure<RuleScope>(LocalRuleErrors.InvalidScopeId);
+        }
+
+        return new RuleScope(ScopeType.City, cityId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
     /// <summary>Creates a scope that targets a destination.</summary>
     public static Result<RuleScope> ForDestination(Guid destinationId)
     {

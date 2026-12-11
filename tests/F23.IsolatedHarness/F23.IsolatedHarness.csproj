@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Isolated harness for F23. It compiles only the F23 files (safety and emergency domain, application code,
+    persistence classes) so F23 can be tested while the rest of the solution does not build.
+    It is NOT part of Voyara.sln. Run: dotnet test tests/F23.IsolatedHarness
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>F23.IsolatedHarness</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="FluentValidation" Version="11.11.0" />
+    <PackageReference Include="MediatR" Version="12.5.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.11" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Voyara.SharedKernel\Voyara.SharedKernel.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="..\Voyara.Application.UnitTests\SafetyEmergency\*.cs" />
+    <Compile Include="..\..\src\Voyara.Domain\Entities\CultureandRules\*.cs" />
+    <Compile Include="..\..\src\Voyara.Domain\Entities\LocalInfo\SafetyGuide.cs" />
+    <Compile Include="..\..\src\Voyara.Domain\Entities\LocalInfo\EmbassyContact.cs" />
+    <Compile Include="..\..\src\Voyara.Domain\Entities\LocalInfo\EmergencyContact.cs" />
+    <Compile Include="..\..\src\Voyara.Domain\Enums\RuleType.cs" />
+    <Compile Include="..\..\src\Voyara.Domain\Enums\ScopeType.cs" />
+    <Compile Include="..\..\src\Voyara.Domain\Enums\EmergencyType.cs" />
+    <Compile Include="..\..\src\Voyara.Application\SafetyEmergency\**\*.cs" />
+    <Compile Include="..\..\src\Voyara.Application\Abstractions\Messaging\*.cs" />
+    <Compile Include="..\..\src\Voyara.Application\Abstractions\Authorization\*.cs" />
+    <Compile Include="..\..\src\Voyara.Application\Abstractions\ICacheService.cs" />
+    <Compile Include="..\..\src\Voyara.Application\Abstractions\IUnitOfWork.cs" />
+    <Compile Include="..\..\src\Voyara.Application\DTOs\PagedResult.cs" />
+    <Compile Include="..\..\src\Voyara.Infrastructure\Persistence\Repositories\SafetyEmergency\SafetyGuideRepository.cs" />
+    <Compile Include="..\..\src\Voyara.Infrastructure\Persistence\Repositories\SafetyEmergency\EmbassyContactRepository.cs" />
+    <Compile Include="..\..\src\Voyara.Infrastructure\Persistence\Repositories\SafetyEmergency\EmergencyContactRepository.cs" />
+    <Compile Include="..\..\src\Voyara.Infrastructure\Persistence\Configurations\LocalInfo\*.cs" />
+  </ItemGroup>
+</Project>

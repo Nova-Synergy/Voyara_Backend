@@ -19,7 +19,7 @@ public sealed class GetCityByIdQueryHandler
         GetCityByIdQuery request,
         CancellationToken cancellationToken)
     {
-        var city = await _cityRepository.GetByIdWithCountryAsync(
+        var city = await _cityRepository.GetByIdAsync(
             request.Id, cancellationToken);
 
         if (city is null)

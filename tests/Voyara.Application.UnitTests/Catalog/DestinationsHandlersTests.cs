@@ -1,5 +1,5 @@
+
 using Voyara.Application.Abstractions;
-using Voyara.Application.Catalog.Commands.CreateDestination;
 using Voyara.Application.Catalog.Commands.UpdateDestination;
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Entities.Geography;
@@ -59,6 +59,7 @@ public sealed class DestinationsHandlersTests
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.NotFound, result.Error.Type);
+        Assert.Equal(0, uow.SaveCalls);
     }
 
     [Fact]
@@ -69,6 +70,7 @@ public sealed class DestinationsHandlersTests
         var destination = Destination.Create(location, Guid.NewGuid(), Guid.NewGuid(), 60, "en", "Test", null, null);
         destination.Archive();
         repo.Destinations.Add(destination);
+
         var uow = new FakeUnitOfWork();
         var handler = new UpdateDestinationCommandHandler(repo, uow);
 
@@ -88,6 +90,7 @@ public sealed class DestinationsHandlersTests
         var location = GeoPoint.Create(30.0, 31.0).Value;
         var destination = Destination.Create(location, Guid.NewGuid(), Guid.NewGuid(), 60, "en", "Test", null, null);
         repo.Destinations.Add(destination);
+
         var uow = new FakeUnitOfWork();
         var handler = new UpdateDestinationCommandHandler(repo, uow);
         var newCity = Guid.NewGuid();
@@ -101,15 +104,47 @@ public sealed class DestinationsHandlersTests
         Assert.Equal(newCity, destination.CityId);
         Assert.Equal(newCategory, destination.CategoryId);
         Assert.Equal(120, destination.EstimatedVisitMinutes);
+        Assert.Equal(31.0, destination.Location.Latitude);
+        Assert.Equal(32.0, destination.Location.Longitude);
         Assert.Equal(1, uow.SaveCalls);
+    }
+
+    private static Destination CreateDestination()
+    {
+        var location = GeoPoint.Create(30.0, 31.0).Value;
+
+        return Destination.Create(
+            location,
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            60,
+            "en",
+            "Test Destination",
+            "Test description",
+            null);
     }
 
     private sealed class FakeDestinationRepository : IDestinationRepository
     {
         public List<Destination> Destinations { get; } = new();
 
-        public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-            => Task.FromResult(Destinations.FirstOrDefault(d => d.Id == id));
+        public Task<Destination?> GetByIdAsync(
+            Guid id,
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(
+                Destinations.FirstOrDefault(destination => destination.Id == id));
+        }
+
+        public Task<IReadOnlyList<Destination>> SearchAsync(
+            DestinationSearchCriteria criteria,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<IReadOnlyList<Destination>>(
+                Destinations.Skip(skip).Take(take).ToArray());
+        }
 
         public Task<IReadOnlyList<Destination>> GetByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyList<Destination>>(Destinations.Where(d => ids.Contains(d.Id)).ToList());
@@ -164,7 +199,8 @@ public sealed class DestinationsHandlersTests
     {
         public int SaveCalls { get; private set; }
 
-        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        public Task<int> SaveChangesAsync(
+            CancellationToken cancellationToken = default)
         {
             SaveCalls++;
             return Task.FromResult(1);

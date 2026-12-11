@@ -1,3 +1,4 @@
+
 using Voyara.Application.Abstractions;
 using Voyara.Application.Catalog.Commands.ArchiveDestination;
 using Voyara.Application.Catalog.Commands.CreateDestination;
@@ -33,6 +34,7 @@ public sealed class CatalogHandlersTests
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Validation, result.Error.Type);
+        Assert.Empty(destinationRepository.Items);
     }
 
     [Fact]
@@ -54,12 +56,31 @@ public sealed class CatalogHandlersTests
             CancellationToken.None);
         Assert.True(created.IsSuccess);
 
-        var publish = new PublishDestinationCommandHandler(repo, uow);
-        Assert.True((await publish.Handle(new PublishDestinationCommand(created.Value), CancellationToken.None)).IsSuccess);
-        Assert.True((await publish.Handle(new PublishDestinationCommand(Guid.NewGuid()), CancellationToken.None)).IsFailure);
+        var publish = new PublishDestinationCommandHandler(
+            destinationRepository,
+            unitOfWork);
 
-        var archive = new ArchiveDestinationCommandHandler(repo, uow);
-        Assert.True((await archive.Handle(new ArchiveDestinationCommand(created.Value), CancellationToken.None)).IsSuccess);
+        var publishResult = await publish.Handle(
+            new PublishDestinationCommand(created.Value),
+            CancellationToken.None);
+
+        Assert.True(publishResult.IsSuccess);
+
+        var missingPublishResult = await publish.Handle(
+            new PublishDestinationCommand(Guid.NewGuid()),
+            CancellationToken.None);
+
+        Assert.True(missingPublishResult.IsFailure);
+
+        var archive = new ArchiveDestinationCommandHandler(
+            destinationRepository,
+            unitOfWork);
+
+        var archiveResult = await archive.Handle(
+            new ArchiveDestinationCommand(created.Value),
+            CancellationToken.None);
+
+        Assert.True(archiveResult.IsSuccess);
     }
 
     private sealed class FakeDestinationRepository : IDestinationRepository
@@ -76,10 +97,29 @@ public sealed class CatalogHandlersTests
 
     private sealed class FakeUnitOfWork : IUnitOfWork
     {
-        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => Task.FromResult(1);
-        public Task BeginTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task CommitTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task RollbackTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task<int> SaveChangesAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(1);
+        }
+
+        public Task BeginTransactionAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task CommitTransactionAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task RollbackTransactionAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class FakeCategoryRepository(params Category[] categories) : ICategoryRepository

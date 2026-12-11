@@ -2,10 +2,13 @@ using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Catalog;
+using Voyara.Infrastructure.Persistence;
 
 namespace Voyara.Infrastructure.Persistence.Repositories.Catalog;
 
-/// <summary>EF Core implementation of <see cref="IDestinationRepository"/>.</summary>
+/// <summary>
+/// EF Core implementation of <see cref="IDestinationRepository"/>.
+/// </summary>
 public sealed class DestinationRepository : IDestinationRepository
 {
     private readonly VoyaraDbContext _context;
@@ -49,8 +52,7 @@ public sealed class DestinationRepository : IDestinationRepository
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Destination>> SearchAsync(
-        string? searchTerm,
-        DestinationStatus? status,
+        DestinationSearchCriteria criteria,
         int skip,
         int take,
         CancellationToken cancellationToken = default)
@@ -86,7 +88,12 @@ public sealed class DestinationRepository : IDestinationRepository
     }
 
     /// <inheritdoc />
-    public void Add(Destination destination) => _context.Destinations.Add(destination);
+    public void Add(Destination destination)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+
+        _context.Destinations.Add(destination);
+    }
 
     /// <inheritdoc />
     public Task<int> CountAsync(string? searchTerm, DestinationStatus? status, CancellationToken cancellationToken = default)

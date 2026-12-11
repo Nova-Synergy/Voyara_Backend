@@ -9,8 +9,11 @@ using Voyara.Domain.Entities.Identity;
 using Voyara.Domain.Entities.LocalInfo;
 using Voyara.Domain.Entities.Transportation;
 using Voyara.Domain.Entities.Geography;
+using Voyara.Domain.Entities.Identity;
 using Voyara.Domain.Entities.Localization;
+using Voyara.Domain.Entities.LocalInfo;
 using Voyara.Domain.Entities.Moderation;
+using Voyara.Domain.Entities.Transportation;
 using Voyara.Domain.Entities.TripAndJourney;
 using Voyara.Infrastructure.Persistence.Outbox;
 
@@ -41,6 +44,8 @@ public sealed class VoyaraDbContext : DbContext
     /// <summary>Catalog destinations (reference aggregate).</summary>
     public DbSet<Country> Countries => Set<Country>();
 
+
+    /// <summary>Cities (children of the country aggregate).</summary>
     public DbSet<City> Cities => Set<City>();
 
     /// <summary>Catalog destinations (reference aggregate).</summary>
@@ -65,6 +70,10 @@ public sealed class VoyaraDbContext : DbContext
     public DbSet<SuggestionPhoto> SuggestionPhotos
         => Set<SuggestionPhoto>();
 
+    /// <summary>Trips planned by tourists (aggregate root).</summary>
+    public DbSet<Trip> Trips => Set<Trip>();
+
+    /// <summary>Destination categories.</summary>
     public DbSet<Category> Categories => Set<Category>();
     /// <summary>Transactional outbox messages.</summary>
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
@@ -78,14 +87,14 @@ public sealed class VoyaraDbContext : DbContext
     /// <summary>Cultural, legal and behavioral rule aggregates.</summary>
     public DbSet<LocalRule> LocalRules => Set<LocalRule>();
 
-    /// <summary>Safety guides shown to travellers.</summary>
+    /// <summary>Safety guides (ordered steps).</summary>
     public DbSet<SafetyGuide> SafetyGuides => Set<SafetyGuide>();
 
-    /// <summary>Embassy contacts by host country and represented nationality.</summary>
+    /// <summary>Embassy and consulate contacts.</summary>
     public DbSet<EmbassyContact> EmbassyContacts => Set<EmbassyContact>();
 
-    /// <summary>Awareness articles for travellers.</summary>
-    public DbSet<AwarenessArticle> AwarenessArticles => Set<AwarenessArticle>();
+    /// <summary>Emergency numbers of a country, a city or a destination.</summary>
+    public DbSet<EmergencyContact> EmergencyContacts => Set<EmergencyContact>();
 
     /// <summary>Moderation reports filed by users.</summary>
     public DbSet<Report> Reports => Set<Report>();

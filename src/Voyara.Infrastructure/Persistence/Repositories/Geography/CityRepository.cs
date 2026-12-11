@@ -4,10 +4,12 @@ using Voyara.Domain.Repositories.Geography;
 
 namespace Voyara.Infrastructure.Persistence.Repositories.Geography;
 
+/// <summary>EF Core implementation of the read-side city lookups.</summary>
 public sealed class CityRepository : ICityRepository
 {
     private readonly VoyaraDbContext _context;
 
+    /// <summary>Creates the repository.</summary>
     public CityRepository(VoyaraDbContext context)
     {
         _context = context;

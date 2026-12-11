@@ -6,12 +6,9 @@ using Voyara.Domain.Entities.LocalInfo;
 
 namespace Voyara.Infrastructure.Persistence.Configurations.LocalInfo;
 
-/// <summary>Mapping for <see cref="SafetyGuide"/>; its steps are stored as one JSON text column.</summary>
+/// <summary>Mapping for <see cref="SafetyGuide"/>. The ordered steps are stored as one JSON text column.</summary>
 public sealed class SafetyGuideConfiguration : IEntityTypeConfiguration<SafetyGuide>
 {
-    /// <summary>Maximum stored length of a title.</summary>
-    public const int MaxTitleLength = 200;
-
     /// <inheritdoc />
     public void Configure(EntityTypeBuilder<SafetyGuide> builder)
     {
@@ -19,10 +16,11 @@ public sealed class SafetyGuideConfiguration : IEntityTypeConfiguration<SafetyGu
         builder.HasKey(g => g.Id);
         builder.Property(g => g.Id).ValueGeneratedNever();
 
-        builder.Property(g => g.Title).HasMaxLength(MaxTitleLength).IsRequired();
+        builder.Property(g => g.Title).HasMaxLength(200).IsRequired();
 
+        // nvarchar(max) JSON array; the comparer lets EF notice in-place changes of the list.
         var comparer = new ValueComparer<List<string>>(
-            (left, right) => left!.SequenceEqual(right!),
+            (a, b) => a != null && b != null && a.SequenceEqual(b),
             list => list.Aggregate(0, (hash, step) => HashCode.Combine(hash, step.GetHashCode())),
             list => list.ToList());
 
@@ -33,7 +31,7 @@ public sealed class SafetyGuideConfiguration : IEntityTypeConfiguration<SafetyGu
                 comparer)
             .IsRequired();
 
-        ConfigureAudit.Apply(builder);
+        builder.HasIndex(g => g.Title);
         builder.HasQueryFilter(g => !g.IsDeleted);
     }
 }
