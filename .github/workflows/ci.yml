@@ -29,6 +29,23 @@ jobs:
   build-and-test:
     name: Build & Test (.NET 10)
     runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "VoyaraCI#2026!Secure"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $MSSQL_SA_PASSWORD -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 30s
+    env:
+      VOYARA_TEST_SQL_CONNECTION: "Server=127.0.0.1,1433;User ID=sa;Password=VoyaraCI#2026!Secure;Encrypt=True;TrustServerCertificate=True;Connect Timeout=10"
+      VOYARA_TEST_SQL_REQUIRED: "true"
 
     steps:
       - name: Checkout repository
@@ -67,9 +84,31 @@ jobs:
   sonarqube:
     name: SonarQube Analysis
     needs: build-and-test
+    if: ${{ vars.SONAR_ENABLED == 'true' }}
     runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "VoyaraCI#2026!Secure"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $MSSQL_SA_PASSWORD -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 30s
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      VOYARA_TEST_SQL_CONNECTION: "Server=127.0.0.1,1433;User ID=sa;Password=VoyaraCI#2026!Secure;Encrypt=True;TrustServerCertificate=True;Connect Timeout=10"
+      VOYARA_TEST_SQL_REQUIRED: "true"
 
     steps:
+      - name: Verify SonarQube token is configured
+        run: test -n "$SONAR_TOKEN"
+
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
@@ -94,17 +133,11 @@ jobs:
           restore-keys: ${{ runner.os }}-sonar
 
       - name: Install dotnet-sonarscanner
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        if: env.SONAR_TOKEN != ''
         run: |
           dotnet tool install --global dotnet-sonarscanner
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
       - name: Begin SonarQube analysis
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        if: env.SONAR_TOKEN != ''
         run: |
           dotnet sonarscanner begin \
             /k:"${{ vars.SONAR_PROJECT_KEY || 'Nova-Synergy_Voyara_Backend' }}" \
@@ -116,21 +149,12 @@ jobs:
             /d:sonar.exclusions="**/bin/**,**/obj/**,**/Migrations/**,**/*.g.cs"
 
       - name: Restore dependencies
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        if: env.SONAR_TOKEN != ''
         run: dotnet restore "${{ env.SOLUTION_FILE }}" -p:NuGetAuditMode=all "-warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904,NU1905"
 
       - name: Build solution
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        if: env.SONAR_TOKEN != ''
         run: dotnet build "${{ env.SOLUTION_FILE }}" --no-restore --configuration "${{ env.BUILD_CONFIGURATION }}"
 
       - name: Run tests for SonarQube
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        if: env.SONAR_TOKEN != ''
         run: >
           dotnet test "${{ env.SOLUTION_FILE }}"
           --no-build
@@ -140,7 +164,4 @@ jobs:
           --results-directory ./TestResults
 
       - name: End SonarQube analysis
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        if: env.SONAR_TOKEN != ''
         run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
