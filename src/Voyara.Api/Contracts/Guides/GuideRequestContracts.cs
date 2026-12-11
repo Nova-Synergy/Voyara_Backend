@@ -1,19 +1,20 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Voyara.Api.Contracts.Guides
 {
     /// <summary>Body of the create guide request endpoint. The tourist is taken from the access token, never from the body.</summary>
     public sealed record CreateGuideRequestRequest(
       
-    [Required]  Guid GuideProfileId,
-      
-    [Required]  DateOnly Date,
-       
-    [Required] TimeOnly StartTime,
-       
-    [Required] int DurationHours,
-      
-    [Required]  int PartySize,
+   [property: JsonRequired]   Guid GuideProfileId,
+ 
+   [property: JsonRequired]   DateOnly Date,
+  
+   [property: JsonRequired]  TimeOnly StartTime,
+
+   [property: JsonRequired]  int DurationHours,
+  
+   [property: JsonRequired]   int PartySize,
         string PreferredLanguage,
         string? SpecialRequirements);
 

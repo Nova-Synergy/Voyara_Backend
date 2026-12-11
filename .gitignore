@@ -7,3 +7,6 @@ TestResults/
 [Ll]ogs/
 appsettings.*.local.json
 *.DotSettings.user
+.dotnet-cli-home/
+*.log
+objects.txt

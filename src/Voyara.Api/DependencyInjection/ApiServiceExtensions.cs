@@ -8,6 +8,7 @@ using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Voyara.Api.Authorization;
 using Voyara.Api.Health;
+using Voyara.Application.DTOs;
 using Voyara.Infrastructure.Identity;
 
 namespace Voyara.Api.DependencyInjection;
@@ -129,7 +130,9 @@ public static class ApiServiceExtensions
         {
             options.SwaggerDoc("v1", new OpenApiInfo { Title = "Voyara API", Version = "v1" });
             options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "Voyara.Api.xml"), includeControllerXmlComments: true);
-            options.CustomSchemaIds(type => type.FullName!.Replace("+", "."));
+            options.CustomSchemaIds(type => type == typeof(CategoryResponse)
+                ? nameof(CategoryResponse)
+                : type.FullName!.Replace("+", "."));
             options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "Voyara.Application.xml"));
             options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "Voyara.Domain.xml"));
             options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme

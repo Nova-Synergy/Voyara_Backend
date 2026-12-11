@@ -36,6 +36,7 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Identity
             => _context.Users
                 .Include(u => u.Roles)
                 .Include(u => u.RefreshTokens)
+                .AsSingleQuery()
                 .FirstOrDefaultAsync(u => u.RefreshTokens.Any(t => t.TokenHash == tokenHash), cancellationToken);
 
         /// <inheritdoc />

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Voyara.Api.Contracts.Community;
 
@@ -6,8 +7,8 @@ namespace Voyara.Api.Contracts.Community;
 public sealed record UpdatePlaceSuggestionRequest(
     string Name,
     string Description,
-    
-    [Required]double Latitude,
-    
-    [Required]double Longitude,
+
+   [property: JsonRequired] double Latitude,
+
+   [property: JsonRequired] double Longitude,
     string Reason);

@@ -22,7 +22,7 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.11" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Voyara.SharedKernel\Voyara.SharedKernel.csproj" />
+    <Compile Include="..\..\src\Voyara.SharedKernel\**\*.cs" Exclude="..\..\src\Voyara.SharedKernel\bin\**\*.cs;..\..\src\Voyara.SharedKernel\obj\**\*.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
@@ -31,6 +31,8 @@
     <Compile Include="..\..\src\Voyara.Domain\Entities\LocalInfo\SafetyGuide.cs" />
     <Compile Include="..\..\src\Voyara.Domain\Entities\LocalInfo\EmbassyContact.cs" />
     <Compile Include="..\..\src\Voyara.Domain\Entities\LocalInfo\EmergencyContact.cs" />
+    <Compile Include="..\..\src\Voyara.Domain\Entities\LocalInfo\AwarenessArticle.cs" />
+    <Compile Include="..\..\src\Voyara.Domain\Enums\ContentStatus.cs" />
     <Compile Include="..\..\src\Voyara.Domain\Enums\RuleType.cs" />
     <Compile Include="..\..\src\Voyara.Domain\Enums\ScopeType.cs" />
     <Compile Include="..\..\src\Voyara.Domain\Enums\EmergencyType.cs" />

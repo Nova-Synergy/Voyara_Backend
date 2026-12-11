@@ -1,14 +1,15 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Voyara.Api.Contracts.Community;
 
 /// <summary>Tourist supplied details for a proposed place.</summary>
 public sealed record CreatePlaceSuggestionRequest(
-   
-    [Required] string Name,
+
+    [property: JsonRequired] string Name,
     string Description,
-  
-    [Required]  double Latitude,
-   
-    [Required] double Longitude,
+
+    [property: JsonRequired] double Latitude,
+
+    [property: JsonRequired] double Longitude,
     string Reason);
