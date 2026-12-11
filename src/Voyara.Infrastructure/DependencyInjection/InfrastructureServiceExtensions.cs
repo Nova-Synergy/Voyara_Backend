@@ -10,6 +10,7 @@ using Voyara.Application.Abstractions.Identity;
 using Voyara.Application.Administration.Users;
 using Voyara.Application.Currency;
 using Voyara.Application.Guides;
+using Voyara.Application.Moderation;
 using Voyara.Application.Transportation;
 using Voyara.Domain.Repositories.Administration;
 using Voyara.Domain.Repositories.Catalog;

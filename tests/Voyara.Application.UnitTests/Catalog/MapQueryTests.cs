@@ -26,7 +26,7 @@ public sealed class MapQueryTests
     }
 
     private static MapDestinationReadModel Dest(string name, double lat, double lon, int pop = 1) =>
-        new(Guid.NewGuid(), lat, lon, 1, Guid.NewGuid(), 4, 1, pop, null, [new MapDestinationName("en", name)]);
+        new(Guid.NewGuid(), lat, lon, Guid.NewGuid(), Guid.NewGuid(), 4, 1, pop, null, [new MapDestinationName("en", name)]);
 
     [Fact]
     public async Task Coordinates_unknown_destination_is_not_found()

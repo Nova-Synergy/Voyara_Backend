@@ -6,7 +6,7 @@ using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.Community;
 using Voyara.SharedKernel.Results;
 
-namespace Voyara.Application.Community.Queries.GetDestinationReviews;
+namespace Voyara.Application.Catalog.Queries.GetDestinationReviews;
 
 /// <summary>
 /// Handles retrieving a paged list of approved reviews for a published destination.

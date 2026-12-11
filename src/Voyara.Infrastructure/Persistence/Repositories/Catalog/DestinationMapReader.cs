@@ -79,7 +79,7 @@ public sealed class DestinationMapReader : IDestinationMapReader
         Guid Id,
         double Latitude,
         double Longitude,
-        int CityId,
+        Guid CityId,
         Guid CategoryId,
         double AverageRating,
         int ReviewCount,

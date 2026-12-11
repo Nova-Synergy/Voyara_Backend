@@ -59,7 +59,7 @@ public sealed class SafetyEmergencyTests
         public bool Exists { get; set; } = true;
         public Task<bool> ExistsAsync(RuleScope scope, CancellationToken ct = default) => Task.FromResult(Exists);
         public Task<SafetyDestinationInfo?> GetDestinationAsync(Guid id, CancellationToken ct = default)
-            => Task.FromResult<SafetyDestinationInfo?>(id == DestinationId ? new SafetyDestinationInfo(DestinationId, 7, 3, "EG", Published) : null);
+            => Task.FromResult<SafetyDestinationInfo?>(id == DestinationId ? new SafetyDestinationInfo(DestinationId, Guid.NewGuid(), 3, "EG", Published) : null);
     }
 
     private sealed class Uow : IUnitOfWork

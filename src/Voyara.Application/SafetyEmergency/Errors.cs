@@ -31,7 +31,7 @@ public static class SafetyEmergencyErrors
     public static Error DestinationNotFound(Guid id) => Error.NotFound("Destination.NotFound", $"Destination '{id}' was not found.");
 }
 
-/// <summary>Builds a <see cref="RuleScope"/> from a scope type and its identifier text (Guid for destinations, int for cities and countries).</summary>
+/// <summary>Builds a <see cref="RuleScope"/> from a scope type and its identifier text (Guid for destinations and cities, int for countries).</summary>
 public static class SafetyScopeParser
 {
     /// <summary>Parses the identifier according to the scope type.</summary>
@@ -42,7 +42,7 @@ public static class SafetyScopeParser
         {
             case ScopeType.Destination when Guid.TryParse(text, out var guid):
                 return RuleScope.ForDestination(guid);
-            case ScopeType.City when int.TryParse(text, out var cityId):
+            case ScopeType.City when Guid.TryParse(text, out var cityId):
                 return RuleScope.ForCity(cityId);
             case ScopeType.Country when int.TryParse(text, out var countryId):
                 return RuleScope.ForCountry(countryId);

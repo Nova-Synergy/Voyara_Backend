@@ -9,7 +9,7 @@ public sealed record GetNearbyDestinationsQuery(
     double Longitude,
     double RadiusKm,
     Guid? CategoryId = null,
-    int? CityId = null,
+    Guid? CityId = null,
     double? MinRating = null,
     string? Language = null,
     int Limit = 200) : IQuery<MapDestinationsResponse>

@@ -32,7 +32,7 @@ public sealed class CultureRulesTests
         public Task<bool> ExistsAsync(RuleScope scope, CancellationToken cancellationToken = default) => Task.FromResult(Exists);
         public Task<DestinationScopeInfo?> GetDestinationAsync(Guid destinationId, CancellationToken cancellationToken = default)
             => Task.FromResult<DestinationScopeInfo?>(
-                destinationId == DestinationId ? new DestinationScopeInfo(DestinationId, 7, 3, Published) : null);
+                destinationId == DestinationId ? new DestinationScopeInfo(DestinationId, Guid.NewGuid(), 3, Published) : null);
     }
 
     private sealed class FakeUnitOfWork : IUnitOfWork

@@ -122,7 +122,7 @@ public sealed class ReportTargetGateway : IReportTargetGateway
 
         return action switch
         {
-            ModerationAction.Hide => review.Hide(adminId, review.Rating),
+            ModerationAction.Hide => review.Hide(adminId),
 
             // The review aggregate only lets its author delete it, so the removal is done on the author's
             // behalf. The audit trail still records the admin who took the action.

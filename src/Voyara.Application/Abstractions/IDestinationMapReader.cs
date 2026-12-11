@@ -4,14 +4,14 @@ namespace Voyara.Application.Abstractions;
 public sealed record MapBounds(double MinLatitude, double MinLongitude, double MaxLatitude, double MaxLongitude);
 
 /// <summary>Optional filters applied to published destinations on the map.</summary>
-public sealed record MapDestinationFilter(Guid? CategoryId, int? CityId, double? MinRating);
+public sealed record MapDestinationFilter(Guid? CategoryId, Guid? CityId, double? MinRating);
 
 /// <summary>Flat projection of a published destination used by the map queries.</summary>
 public sealed record MapDestinationReadModel(
     Guid Id,
     double Latitude,
     double Longitude,
-    int CityId,
+    Guid CityId,
     Guid CategoryId,
     double AverageRating,
     int ReviewCount,

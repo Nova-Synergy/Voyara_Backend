@@ -64,20 +64,4 @@ public interface IReviewRepository
         Guid destinationId,
         CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Retrieves one page of approved reviews for a destination.
-    /// Soft-deleted reviews are excluded by the persistence query filter.
-    /// </summary>
-    Task<IReadOnlyList<Review>> GetApprovedByDestinationAsync(
-        Guid destinationId,
-        int skip,
-        int take,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Counts approved, non-deleted reviews for a destination.
-    /// </summary>
-    Task<int> CountApprovedByDestinationAsync(
-        Guid destinationId,
-        CancellationToken cancellationToken = default);
 }

@@ -93,6 +93,9 @@ public sealed class VoyaraDbContext : DbContext
     /// <summary>Embassy and consulate contacts.</summary>
     public DbSet<EmbassyContact> EmbassyContacts => Set<EmbassyContact>();
 
+    /// <summary>Tourist awareness articles.</summary>
+    public DbSet<AwarenessArticle> AwarenessArticles => Set<AwarenessArticle>();
+
     /// <summary>Emergency numbers of a country, a city or a destination.</summary>
     public DbSet<EmergencyContact> EmergencyContacts => Set<EmergencyContact>();
 
@@ -101,9 +104,6 @@ public sealed class VoyaraDbContext : DbContext
 
     /// <summary>Append-only moderation audit records.</summary>
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
-
-    /// <summary>User trips.</summary>
-    public DbSet<Trip> Trips => Set<Trip>();
 
     /// <summary>Trip journeys.</summary>
     public DbSet<Journey> Journeys => Set<Journey>();

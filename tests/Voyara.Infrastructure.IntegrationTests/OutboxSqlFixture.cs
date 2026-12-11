@@ -7,13 +7,15 @@ namespace Voyara.Infrastructure.IntegrationTests;
 
 /// <summary>
 /// Creates a throwaway SQL Server database, applies all EF migrations to it, and drops it
-/// afterwards. The suite is opt-in: set <c>VOYARA_TEST_SQL_CONNECTION</c> to a connection
-/// string for a server the test runner may create databases on (its Database part is
-/// replaced). Without it every test is skipped instead of silently passing or failing.
+/// afterwards. Set <c>VOYARA_TEST_SQL_CONNECTION</c> to a connection string for a server
+/// the test runner may create databases on (its Database part is replaced). Local runs
+/// skip when no server is configured; CI can set <c>VOYARA_TEST_SQL_REQUIRED=true</c> to
+/// make missing or unreachable SQL Server fail the suite instead of skipping it.
 /// </summary>
 public sealed class OutboxSqlFixture : IAsyncLifetime
 {
     public const string ConnectionEnvironmentVariable = "VOYARA_TEST_SQL_CONNECTION";
+    public const string RequiredEnvironmentVariable = "VOYARA_TEST_SQL_REQUIRED";
 
     private readonly string _databaseName =
         "VoyaraOutboxTests_" + Guid.NewGuid().ToString("N")[..24];
@@ -35,6 +37,12 @@ public sealed class OutboxSqlFixture : IAsyncLifetime
         var baseConnectionString = Environment.GetEnvironmentVariable(ConnectionEnvironmentVariable);
         if (string.IsNullOrWhiteSpace(baseConnectionString))
         {
+            if (IsSqlServerRequired())
+            {
+                throw new InvalidOperationException(
+                    $"{RequiredEnvironmentVariable}=true requires {ConnectionEnvironmentVariable} to be configured.");
+            }
+
             return;
         }
 
@@ -60,8 +68,12 @@ public sealed class OutboxSqlFixture : IAsyncLifetime
             }
             catch (SqlException exception) when (exception.Number is -2 or 2 or 40 or 53 or 64 or 233 or 10054 or 10060 or 10061)
             {
-                UnavailableReason =
-                    $"SQL Server test database could not be reached ({exception.GetType().Name}: {exception.Message}).";
+                UnavailableReason = $"SQL Server test database could not be reached ({exception.GetType().Name}: {exception.Message}).";
+                if (IsSqlServerRequired())
+                {
+                    throw new InvalidOperationException(UnavailableReason, exception);
+                }
+
                 return;
             }
 
@@ -82,6 +94,10 @@ public sealed class OutboxSqlFixture : IAsyncLifetime
         Available = true;
         UnavailableReason = string.Empty;
     }
+
+    private static bool IsSqlServerRequired()
+        => bool.TryParse(Environment.GetEnvironmentVariable(RequiredEnvironmentVariable), out var required)
+           && required;
 
     /// <inheritdoc />
     public async Task DisposeAsync()

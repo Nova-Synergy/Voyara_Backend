@@ -20,7 +20,7 @@ public sealed class SafetyScopeLookup : ISafetyScopeLookup
         {
             case ScopeType.Destination when Guid.TryParse(scope.TargetId, out var destinationId):
                 return await _context.Destinations.AnyAsync(d => d.Id == destinationId, cancellationToken);
-            case ScopeType.City when int.TryParse(scope.TargetId, out var cityId):
+            case ScopeType.City when Guid.TryParse(scope.TargetId, out var cityId):
                 return await _context.Cities.AnyAsync(c => c.Id == cityId, cancellationToken);
             case ScopeType.Country when int.TryParse(scope.TargetId, out var countryId):
                 return await _context.Countries.AnyAsync(c => c.Id == countryId, cancellationToken);
@@ -36,11 +36,11 @@ public sealed class SafetyScopeLookup : ISafetyScopeLookup
             .AsNoTracking()
             .Where(d => d.Id == destinationId)
             .Join(_context.Cities, d => d.CityId, c => c.Id, (d, c) => new { d.Id, d.CityId, c.CountryId, d.Status })
-            .Join(_context.Countries, x => x.CountryId, k => k.Id, (x, k) => new { x.Id, x.CityId, x.CountryId, x.Status, k.IsCode })
+            .Join(_context.Countries, x => x.CountryId, k => k.Id, (x, k) => new { x.Id, x.CityId, x.CountryId, x.Status, k.IsoCode })
             .FirstOrDefaultAsync(cancellationToken);
 
         return row is null
             ? null
-            : new SafetyDestinationInfo(row.Id, row.CityId, row.CountryId, row.IsCode, row.Status == DestinationStatus.Published);
+            : new SafetyDestinationInfo(row.Id, row.CityId, row.CountryId, row.IsoCode, row.Status == DestinationStatus.Published);
     }
 }

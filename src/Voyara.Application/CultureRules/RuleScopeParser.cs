@@ -5,7 +5,7 @@ using Voyara.SharedKernel.Results;
 namespace Voyara.Application.CultureRules;
 
 /// <summary>Builds a <see cref="RuleScope"/> from the scope type and its identifier text.</summary>
-/// <remarks>Destinations are identified by Guid; countries and cities by int.</remarks>
+/// <remarks>Destinations and cities are identified by Guid; countries by int.</remarks>
 public static class RuleScopeParser
 {
     /// <summary>Parses the identifier according to the scope type.</summary>
@@ -16,7 +16,7 @@ public static class RuleScopeParser
         {
             case ScopeType.Destination when Guid.TryParse(text, out var guid):
                 return RuleScope.ForDestination(guid);
-            case ScopeType.City when int.TryParse(text, out var cityId):
+            case ScopeType.City when Guid.TryParse(text, out var cityId):
                 return RuleScope.ForCity(cityId);
             case ScopeType.Country when int.TryParse(text, out var countryId):
                 return RuleScope.ForCountry(countryId);

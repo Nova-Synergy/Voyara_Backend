@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using NetTopologySuite.Geometries;
 using Voyara.Domain.Entities.Catalog;
+using Voyara.Domain.ValueObjects;
 
 namespace Voyara.Infrastructure.Persistence.Configurations.Catalog;
 

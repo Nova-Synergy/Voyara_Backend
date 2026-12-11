@@ -2,7 +2,7 @@
 using Voyara.Application.Community.DTOs;
 using Voyara.Application.DTOs;
 
-namespace Voyara.Application.Community.Queries.GetDestinationReviews;
+namespace Voyara.Application.Catalog.Queries.GetDestinationReviews;
 
 /// <summary>
 /// Query to retrieve a paged list of approved reviews for a published destination.

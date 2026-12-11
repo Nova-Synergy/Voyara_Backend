@@ -4,6 +4,7 @@ using Voyara.Application.Planning.Commands.AddJourneyItem;
 using Voyara.Application.Planning.Services;
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Entities.TripAndJourney;
+using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.TripAndJourney;
 using Voyara.Domain.ValueObjects;
@@ -46,11 +47,10 @@ public sealed class JourneyHandlersTests
         var journey = Journey.Create("Trip", 2, false, null, OwnerId);
         var destination = Destination.Create("Museum", "Desc", GeoPoint.Create(30.0, 31.0).Value);
         var uow = new FakeUnitOfWork();
-        var handler = new AddJourneyItemCommandHandler(new FakeJourneyRepository(journey), new FakeDestinationRepository(destination), CreateAuthorizer(), uow);
-
         var handler = new AddJourneyItemCommandHandler(
             new FakeJourneyRepository(journey),
             new FakeDestinationRepository(destination),
+            CreateAuthorizer(),
             uow);
 
         var result = await handler.Handle(
@@ -95,29 +95,30 @@ public sealed class JourneyHandlersTests
 
     private sealed class FakeJourneyRepository(params Journey[] journeys) : IJourneyRepository
     {
-        var location = GeoPoint.Create(30.0, 31.0).Value;
-
-        return Destination.Create(
-            location,
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            60,
-            "en",
-            "Museum",
-            "Description",
-            null);
+        public Task<Journey?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+            => Task.FromResult(journeys.FirstOrDefault(j => j.Id == id));
+        public void Add(Journey journey) { }
+        public Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
+            => Task.FromResult(journeys.Any(j => j.Id == id));
+        public Task<IReadOnlyList<Journey>> GetRecommendedCandidatesAsync(int? totalDays, int take, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<Journey>>(journeys.Take(take).ToArray());
     }
 
-    private sealed class FakeJourneyRepository(params Journey[] journeys)
-        : IJourneyRepository
+    private sealed class FakeDestinationRepository(params Destination[] destinations) : IDestinationRepository
     {
-        public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(destinations.FirstOrDefault(d => d.Id == id));
-        public Task<IReadOnlyList<Destination>> GetByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Destination>>(destinations.Where(d => ids.Contains(d.Id)).ToList());
-        public Task<IReadOnlyList<Destination>> SearchAsync(string? searchTerm, DestinationStatus? status, int skip, int take, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Destination>>(destinations);
-        public Task<IReadOnlyList<Destination>> SearchAsync(DestinationSearchCriteria criteria, int skip, int take, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Destination>>(destinations);
-        public Task<int> CountAsync(string? searchTerm, DestinationStatus? status, CancellationToken cancellationToken = default) => Task.FromResult(destinations.Length);
-        public Task<int> CountAsync(DestinationSearchCriteria criteria, CancellationToken cancellationToken = default) => Task.FromResult(destinations.Length);
+        public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+            => Task.FromResult(destinations.FirstOrDefault(d => d.Id == id));
+        public Task<IReadOnlyList<Destination>> GetByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<Destination>>(destinations.Where(d => ids.Contains(d.Id)).ToArray());
+        public Task<IReadOnlyList<Destination>> SearchAsync(string? searchTerm, DestinationStatus? status, int skip, int take, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<Destination>>(destinations.Skip(skip).Take(take).ToArray());
+        public Task<IReadOnlyList<Destination>> SearchAsync(DestinationSearchCriteria criteria, int skip, int take, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<Destination>>(destinations.Skip(skip).Take(take).ToArray());
         public void Add(Destination destination) { }
+        public Task<int> CountAsync(string? searchTerm, DestinationStatus? status, CancellationToken cancellationToken = default)
+            => Task.FromResult(destinations.Length);
+        public Task<int> CountAsync(DestinationSearchCriteria criteria, CancellationToken cancellationToken = default)
+            => Task.FromResult(destinations.Length);
     }
 
     private sealed class FakeUnitOfWork : IUnitOfWork

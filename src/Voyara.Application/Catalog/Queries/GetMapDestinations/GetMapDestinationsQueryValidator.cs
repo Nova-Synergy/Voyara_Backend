@@ -15,7 +15,7 @@ public sealed class GetMapDestinationsQueryValidator : AbstractValidator<GetMapD
         RuleFor(q => q).Must(q => q.MinLatitude <= q.MaxLatitude)
             .WithMessage("MinLatitude must not be greater than MaxLatitude.");
         RuleFor(q => q.MinRating!.Value).InclusiveBetween(0d, 5d).When(q => q.MinRating.HasValue);
-        RuleFor(q => q.CityId!.Value).GreaterThan(0).When(q => q.CityId.HasValue);
+        RuleFor(q => q.CityId!.Value).NotEmpty().When(q => q.CityId.HasValue);
         RuleFor(q => q.Limit).InclusiveBetween(1, GetMapDestinationsQuery.MaxLimit);
     }
 }

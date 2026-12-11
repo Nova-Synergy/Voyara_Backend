@@ -20,7 +20,7 @@ public sealed class RuleScopeLookup : IRuleScopeLookup
         {
             case ScopeType.Destination when Guid.TryParse(scope.TargetId, out var destinationId):
                 return await _context.Destinations.AnyAsync(d => d.Id == destinationId, cancellationToken);
-            case ScopeType.City when int.TryParse(scope.TargetId, out var cityId):
+            case ScopeType.City when Guid.TryParse(scope.TargetId, out var cityId):
                 return await _context.Cities.AnyAsync(c => c.Id == cityId, cancellationToken);
             case ScopeType.Country when int.TryParse(scope.TargetId, out var countryId):
                 return await _context.Countries.AnyAsync(c => c.Id == countryId, cancellationToken);

@@ -52,7 +52,8 @@ public sealed class DestinationRepository : IDestinationRepository
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Destination>> SearchAsync(
-        DestinationSearchCriteria criteria,
+        string? searchTerm,
+        DestinationStatus? status,
         int skip,
         int take,
         CancellationToken cancellationToken = default)

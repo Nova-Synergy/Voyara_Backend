@@ -4,7 +4,7 @@ using Voyara.Domain.Enums;
 namespace Voyara.Application.CultureRules;
 
 /// <summary>Where a destination sits in the geography, used to build its effective rules.</summary>
-public sealed record DestinationScopeInfo(Guid DestinationId, int CityId, int CountryId, bool IsPublished);
+public sealed record DestinationScopeInfo(Guid DestinationId, Guid CityId, int CountryId, bool IsPublished);
 
 /// <summary>Read port that checks and resolves the countries, cities and destinations a rule can target.</summary>
 public interface IRuleScopeLookup

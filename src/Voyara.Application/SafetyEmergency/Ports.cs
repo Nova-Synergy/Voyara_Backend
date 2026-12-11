@@ -5,7 +5,7 @@ using Voyara.Domain.Enums;
 namespace Voyara.Application.SafetyEmergency;
 
 /// <summary>Where a destination sits in the geography, used to build its safety information.</summary>
-public sealed record SafetyDestinationInfo(Guid DestinationId, int CityId, int CountryId, string CountryCode, bool IsPublished);
+public sealed record SafetyDestinationInfo(Guid DestinationId, Guid CityId, int CountryId, string CountryCode, bool IsPublished);
 
 /// <summary>Read port that checks and resolves the countries, cities and destinations an emergency contact can target.</summary>
 public interface ISafetyScopeLookup

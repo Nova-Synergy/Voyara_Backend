@@ -1,6 +1,7 @@
 
 using Voyara.Application.Abstractions;
 using Voyara.Application.Catalog.Commands.UpdateDestination;
+using Voyara.Application.Catalog.Commands.CreateDestination;
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Enums;
@@ -134,16 +135,6 @@ public sealed class DestinationsHandlersTests
         {
             return Task.FromResult(
                 Destinations.FirstOrDefault(destination => destination.Id == id));
-        }
-
-        public Task<IReadOnlyList<Destination>> SearchAsync(
-            DestinationSearchCriteria criteria,
-            int skip,
-            int take,
-            CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult<IReadOnlyList<Destination>>(
-                Destinations.Skip(skip).Take(take).ToArray());
         }
 
         public Task<IReadOnlyList<Destination>> GetByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken = default)

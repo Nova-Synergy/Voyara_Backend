@@ -23,8 +23,9 @@ public sealed class CatalogHandlersTests
         category.Activate();
         var country = Country.Create("EG", "EGP", "Africa/Cairo");
         var city = country.AddCity(25.7188, 32.6573);
+        var destinationRepository = new FakeDestinationRepository();
         var handler = new CreateDestinationCommandHandler(
-            new FakeDestinationRepository(),
+            destinationRepository,
             new FakeCategoryRepository(category),
             new FakeCityRepository(city),
             new FakeUnitOfWork());
@@ -40,17 +41,17 @@ public sealed class CatalogHandlersTests
     [Fact]
     public async Task PublishAndArchiveDestination_ShouldHandleLifecycleAndMissing()
     {
-        var repo = new FakeDestinationRepository();
+        var destinationRepository = new FakeDestinationRepository();
         var category = Category.Create("temple", "icon");
         category.Activate();
         var country = Country.Create("EG", "EGP", "Africa/Cairo");
         var city = country.AddCity(25.7188, 32.6573);
-        var uow = new FakeUnitOfWork();
+        var unitOfWork = new FakeUnitOfWork();
         var create = new CreateDestinationCommandHandler(
-            repo,
+            destinationRepository,
             new FakeCategoryRepository(category),
             new FakeCityRepository(city),
-            uow);
+            unitOfWork);
         var created = await create.Handle(
             new CreateDestinationCommand(city.Id, category.Id, 90, "en", "Karnak", "Temple", null, 25.7188, 32.6573),
             CancellationToken.None);
@@ -86,6 +87,7 @@ public sealed class CatalogHandlersTests
     private sealed class FakeDestinationRepository : IDestinationRepository
     {
         private readonly List<Destination> _items = new();
+        public IReadOnlyList<Destination> Items => _items;
         public Task<Destination?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(_items.FirstOrDefault(d => d.Id == id));
         public Task<IReadOnlyList<Destination>> GetByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Destination>>(_items.Where(d => ids.Contains(d.Id)).ToList());
         public Task<IReadOnlyList<Destination>> SearchAsync(string? searchTerm, DestinationStatus? status, int skip, int take, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Destination>>(_items);

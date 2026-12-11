@@ -6,7 +6,7 @@ public sealed record DestinationCoordinatesResponse(
     string Name,
     double Latitude,
     double Longitude,
-    int CityId,
+    Guid CityId,
     Guid CategoryId);
 
 /// <summary>A destination marker on the map.</summary>
@@ -15,7 +15,7 @@ public sealed record MapDestinationResponse(
     string Name,
     double Latitude,
     double Longitude,
-    int CityId,
+    Guid CityId,
     Guid CategoryId,
     double AverageRating,
     int ReviewCount,
