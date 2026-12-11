@@ -19,7 +19,7 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         var name = typeof(TRequest).Name;
         _logger.LogInformation("Handling {RequestName}", name);
 
-        var response = await next();
+        var response = await next(cancellationToken);
 
         if (response is Result { IsFailure: true } failed)
         {

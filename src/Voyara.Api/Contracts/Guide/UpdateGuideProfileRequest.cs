@@ -6,7 +6,8 @@ namespace Voyara.Api.Contracts.Guide
     public sealed record UpdateGuideProfileRequest(
         string Bio,
         string? PhotoUrl,
-        int YearsOfExperience,
+       
+    [Required] int YearsOfExperience,
         IReadOnlyList<GuideLanguageInput> Languages,
         IReadOnlyList<int> ExpertiseCategoryIds,
         IReadOnlyList<GuideAvailabilityInput> Availability,

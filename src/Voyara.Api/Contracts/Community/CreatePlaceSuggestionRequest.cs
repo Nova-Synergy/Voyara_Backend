@@ -2,8 +2,11 @@ namespace Voyara.Api.Contracts.Community;
 
 /// <summary>Tourist supplied details for a proposed place.</summary>
 public sealed record CreatePlaceSuggestionRequest(
-    string Name,
+   
+    [Required] string Name,
     string Description,
-    double Latitude,
-    double Longitude,
+  
+    [Required]  double Latitude,
+   
+    [Required] double Longitude,
     string Reason);

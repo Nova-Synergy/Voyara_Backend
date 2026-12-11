@@ -8,7 +8,9 @@ namespace Voyara.Api.Contracts.Moderation;
 /// <param name="Reason">Short reason for the report.</param>
 /// <param name="Comment">Optional details.</param>
 public sealed record SubmitReportRequest(
-    ReportTargetType TargetType,
-    Guid TargetId,
+    
+    [Required]ReportTargetType TargetType,
+   
+    [Required]Guid TargetId,
     string Reason,
     string? Comment = null);

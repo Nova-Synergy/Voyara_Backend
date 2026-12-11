@@ -12,7 +12,9 @@ namespace Voyara.Api.Contracts.Planning;
 /// <param name="JourneyId">Optional identifier of an existing journey to link.</param>
 public sealed record CreateTripRequest(
     string Title,
-    DateOnly StartDate,
-    DateOnly EndDate,
+  
+    [Required]  DateOnly StartDate,
+   
+    [Required] DateOnly EndDate,
     Visibility Visibility = Visibility.Private,
     Guid? JourneyId = null);

@@ -22,7 +22,7 @@ public sealed class TransactionBehavior<TRequest, TResponse> : IPipelineBehavior
 
         try
         {
-            var response = await next();
+            var response = await next(cancellationToken);
 
             if (response is Result { IsFailure: true })
             {

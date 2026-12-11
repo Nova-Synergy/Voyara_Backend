@@ -24,7 +24,7 @@ public sealed class AuthorizationBehavior<TRequest, TResponse> : IPipelineBehavi
         var attribute = request.GetType().GetCustomAttribute<AuthorizeRequestAttribute>();
         if (attribute is null)
         {
-            return next();
+            return next(cancellationToken);
         }
 
         if (!_currentUser.IsAuthenticated)
@@ -43,6 +43,6 @@ public sealed class AuthorizationBehavior<TRequest, TResponse> : IPipelineBehavi
             }
         }
 
-        return next();
+        return next(cancellationToken);
     }
 }

@@ -10,8 +10,10 @@ namespace Voyara.Api.Contracts.Planning;
 /// <param name="EndTime">Optional scheduled end time.</param>
 /// <param name="Transport">Optional transportation mode name (defaults to "Walking").</param>
 public sealed record AddJourneyItemRequest(
-    int DayNumber,
-    Guid DestinationId,
+   
+    [Required] int DayNumber,
+    
+    [Required]Guid DestinationId,
     Guid? CityId,
     TimeSpan? StartTime,
     TimeSpan? EndTime,

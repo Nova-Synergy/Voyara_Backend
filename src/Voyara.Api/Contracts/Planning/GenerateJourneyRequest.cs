@@ -5,7 +5,8 @@ namespace Voyara.Api.Contracts.Planning;
 /// </summary>
 public sealed record GenerateJourneyRequest(
     string? Title,
-    int DurationDays,
+    
+    [Required]int DurationDays,
     IReadOnlyList<string>? Interests,
     string? TravelStyle,
     string? TransportPreference,

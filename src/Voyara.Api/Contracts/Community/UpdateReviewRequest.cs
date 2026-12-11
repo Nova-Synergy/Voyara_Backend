@@ -7,6 +7,8 @@
 /// <param name="Text">The updated written review content describing the user's experience.</param>
 /// <param name="VisitDate">The updated date the user visited the destination.</param>
 public sealed record UpdateReviewRequest(
-    int Rating,
+   
+    [Required] int Rating,
     string Text,
-    DateOnly VisitDate);
+    
+    [Required]DateOnly VisitDate);
