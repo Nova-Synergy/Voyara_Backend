@@ -1,4 +1,6 @@
+
 using MediatR;
+
 using Voyara.Application.Abstractions;
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Entities.TripAndJourney;
@@ -38,7 +40,9 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
     }
 
     /// <inheritdoc />
-    public async Task<Result<Guid>> Handle(GenerateJourneyCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(
+        GenerateJourneyCommand request,
+        CancellationToken cancellationToken)
     {
         if (_currentUser.UserId is not { } userId)
         {
@@ -51,36 +55,50 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
 
         // 1. Resolve or synthesize Journey Title
         string title = request.Title?.Trim() ?? string.Empty;
+
         if (string.IsNullOrWhiteSpace(title))
         {
             try
             {
-                var prompt = $"Suggest a short, inspiring travel itinerary title for a {duration}-day trip to {request.Country ?? "selected destinations"} focusing on {string.Join(", ", request.Interests)}.";
-                var aiTitle = (await _aiProvider.GetCompletionAsync(prompt, cancellationToken)).Content;
-                if (!string.IsNullOrWhiteSpace(aiTitle) && !aiTitle.Contains("[stub response]"))
+                var prompt =
+                    $"Suggest a short, inspiring travel itinerary title for a {duration}-day trip to {request.Country ?? "selected destinations"} focusing on {string.Join(", ", request.Interests)}.";
+
+                var aiTitle = (await _aiProvider.GetCompletionAsync(
+                    prompt,
+                    cancellationToken)).Content;
+
+                if (!string.IsNullOrWhiteSpace(aiTitle) &&
+                    !aiTitle.Contains("[stub response]"))
                 {
                     title = aiTitle.Trim().Trim('"');
                 }
             }
             catch
             {
-                // Fall back gracefully if AI service fails or is unreachable
+                // Fall back gracefully if AI service fails or is unreachable.
             }
 
             if (string.IsNullOrWhiteSpace(title))
             {
-                var region = !string.IsNullOrWhiteSpace(request.Country) ? request.Country : "Featured Destinations";
+                var region = !string.IsNullOrWhiteSpace(request.Country)
+                    ? request.Country
+                    : "Featured Destinations";
+
                 title = $"{region} Itinerary ({duration} Days)";
             }
         }
 
         // 2. Resolve preferred transport mode
-        var transport = Enum.TryParse<TransportMode>(request.TransportPreference, ignoreCase: true, out var parsedMode)
-            ? parsedMode
-            : TransportMode.Walking;
+        var transport = Enum.TryParse<TransportMode>(
+            request.TransportPreference,
+            ignoreCase: true,
+            out var parsedMode)
+                ? parsedMode
+                : TransportMode.Walking;
 
         // 3. Query candidate destinations from Catalog
         var maxStopsNeeded = duration * 4;
+
         var candidates = await _destinationRepository.SearchAsync(
             searchTerm: request.Country,
             status: DestinationStatus.Published,
@@ -108,17 +126,24 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
                 cancellationToken: cancellationToken);
         }
 
-        // 4. Create the Journey aggregate root (generatedByAI: true, owned by caller)
-        var journey = Journey.Create(title, duration, generatedByAI: true, userId: userId);
+        // 4. Create the Journey aggregate root
+        var journey = Journey.Create(
+            title,
+            duration,
+            generatedByAI: true,
+            userId: userId);
 
         // 5. Determine stops per day schedule based on TravelStyle
         var stopsPerDay = ResolveStopsPerDay(request.TravelStyle);
         var timeWindows = GetTimeWindows(stopsPerDay);
 
         int candidateIndex = 0;
+
         for (int dayNumber = 1; dayNumber <= duration; dayNumber++)
         {
-            for (int slot = 0; slot < stopsPerDay && candidateIndex < candidates.Count; slot++)
+            for (int slot = 0;
+                 slot < stopsPerDay && candidateIndex < candidates.Count;
+                 slot++)
             {
                 var destination = candidates[candidateIndex++];
                 var window = timeWindows[slot];
@@ -135,6 +160,7 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
 
         // 6. Validate domain invariants
         var validation = journey.Validate();
+
         if (!validation.IsValid)
         {
             return Result.Failure<Guid>(Error.Validation(
@@ -144,6 +170,7 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
 
         // 7. Persist via repository and Unit of Work
         _journeyRepository.Add(journey);
+
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return journey.Id;
@@ -157,12 +184,15 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
         }
 
         var normalized = travelStyle.Trim().ToLowerInvariant();
+
         if (normalized.Contains("relax") || normalized.Contains("slow"))
         {
             return 2;
         }
 
-        if (normalized.Contains("adventure") || normalized.Contains("active") || normalized.Contains("fast"))
+        if (normalized.Contains("adventure") ||
+            normalized.Contains("active") ||
+            normalized.Contains("fast"))
         {
             return 3;
         }
@@ -170,9 +200,9 @@ public sealed class GenerateJourneyCommandHandler : IRequestHandler<GenerateJour
         return 2;
     }
 
-    private static IReadOnlyList<(TimeSpan StartTime, TimeSpan EndTime)> GetTimeWindows(int count)
+    private static List<(TimeSpan StartTime, TimeSpan EndTime)> GetTimeWindows(int count)
     {
-        var windows = new List<(TimeSpan, TimeSpan)>
+        var windows = new List<(TimeSpan StartTime, TimeSpan EndTime)>
         {
             (new TimeSpan(9, 30, 0), new TimeSpan(12, 30, 0)),
             (new TimeSpan(14, 0, 0), new TimeSpan(16, 30, 0)),
