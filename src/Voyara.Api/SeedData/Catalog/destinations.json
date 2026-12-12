@@ -1,0 +1,103 @@
+[
+  {
+    "id": "33000000-0000-4000-8000-000000000001",
+    "cityId": "11000000-0000-4000-8000-000000000001",
+    "categoryCode": "historical",
+    "latitude": 29.9792,
+    "longitude": 31.1342,
+    "estimatedVisitMinutes": 180,
+    "images": [
+      "https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e",
+      "https://images.unsplash.com/photo-1568322445389-f64ac2515020"
+    ],
+    "translations": [
+      {
+        "languageCode": "en",
+        "name": "Giza Pyramids",
+        "description": "Explore the ancient pyramid complex on the Giza Plateau, one of Egypt's most recognizable archaeological sites.",
+        "cultureNotes": "Bring water, use licensed guides, and agree on any extra service or transport price before setting off."
+      },
+      {
+        "languageCode": "ar",
+        "name": "أهرامات الجيزة",
+        "description": "استكشف مجمع الأهرامات الأثري على هضبة الجيزة، أحد أشهر المواقع التاريخية في مصر.",
+        "cultureNotes": "احمل معك الماء، واستعن بمرشدين مرخصين، واتفق مسبقًا على أسعار الخدمات الإضافية."
+      }
+    ]
+  },
+  {
+    "id": "33000000-0000-4000-8000-000000000002",
+    "cityId": "11000000-0000-4000-8000-000000000002",
+    "categoryCode": "historical",
+    "latitude": 25.7188,
+    "longitude": 32.6573,
+    "estimatedVisitMinutes": 150,
+    "images": [
+      "https://images.unsplash.com/photo-1572252009286-268acec5ca0a"
+    ],
+    "translations": [
+      {
+        "languageCode": "en",
+        "name": "Karnak Temple",
+        "description": "Walk through a vast complex of temples, pylons, and columns built over many centuries in ancient Thebes.",
+        "cultureNotes": "The site is extensive and exposed to the sun; plan for shade, water, and comfortable walking shoes."
+      },
+      {
+        "languageCode": "ar",
+        "name": "معبد الكرنك",
+        "description": "تجوّل في مجمع واسع من المعابد والبوابات والأعمدة التي بُنيت على مدى قرون في طيبة القديمة.",
+        "cultureNotes": "الموقع واسع ومشمس؛ خطط للظل والماء وارتدِ أحذية مريحة للمشي."
+      }
+    ]
+  },
+  {
+    "id": "33000000-0000-4000-8000-000000000003",
+    "cityId": "11000000-0000-4000-8000-000000000003",
+    "categoryCode": "historical",
+    "latitude": 30.3285,
+    "longitude": 35.4444,
+    "estimatedVisitMinutes": 240,
+    "images": [
+      "https://images.unsplash.com/photo-1579606032821-4e6161c81bd3"
+    ],
+    "translations": [
+      {
+        "languageCode": "en",
+        "name": "Petra",
+        "description": "Discover the rock-cut Nabataean city, its monumental Treasury, and the sandstone paths of the surrounding valley.",
+        "cultureNotes": "Expect a long walk on uneven ground and check local guidance before planning hikes beyond the main trail."
+      },
+      {
+        "languageCode": "ar",
+        "name": "البتراء",
+        "description": "اكتشف المدينة النبطية المنحوتة في الصخر والخزنة الأثرية ومسارات الوادي الرملي.",
+        "cultureNotes": "توقّع المشي لمسافات طويلة على أرض غير مستوية، وتحقق من الإرشادات المحلية قبل متابعة المسارات."
+      }
+    ]
+  },
+  {
+    "id": "33000000-0000-4000-8000-000000000004",
+    "cityId": "11000000-0000-4000-8000-000000000004",
+    "categoryCode": "architecture",
+    "latitude": 25.1972,
+    "longitude": 55.2744,
+    "estimatedVisitMinutes": 120,
+    "images": [
+      "https://images.unsplash.com/photo-1512453979798-5ea266f8880c"
+    ],
+    "translations": [
+      {
+        "languageCode": "en",
+        "name": "Burj Khalifa",
+        "description": "Visit the observation decks of the world's tallest building and take in the city and coastline from above.",
+        "cultureNotes": "Reserve timed entry in advance during busy periods and follow posted rules in public spaces."
+      },
+      {
+        "languageCode": "ar",
+        "name": "برج خليفة",
+        "description": "زر منصات المشاهدة في أطول مبنى في العالم واستمتع بإطلالة على المدينة والساحل.",
+        "cultureNotes": "احجز موعد الدخول مسبقًا في أوقات الذروة، واتبع التعليمات المعروضة في الأماكن العامة."
+      }
+    ]
+  }
+]

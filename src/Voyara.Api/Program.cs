@@ -5,6 +5,11 @@ using Voyara.Api.Middleware;
 using Voyara.Application.DependencyInjection;
 using Voyara.Infrastructure.DependencyInjection;
 using Voyara.Infrastructure.Configuration;
+using Voyara.Infrastructure.Persistence;
+using Voyara.Infrastructure.Seeding;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +25,39 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApiServices(builder.Configuration);
 
 var app = builder.Build();
+
+var databaseOptions = app.Services.GetRequiredService<IOptions<DatabaseOptions>>().Value;
+if (!string.IsNullOrWhiteSpace(databaseOptions.ConnectionString))
+{
+    var connectionBuilder = new SqlConnectionStringBuilder(databaseOptions.ConnectionString);
+    app.Logger.LogInformation(
+        "Database configuration: Server={Server}, Database={Database}, Encrypt={Encrypt}, TrustServerCertificate={TrustServerCertificate}",
+        connectionBuilder.DataSource,
+        connectionBuilder.InitialCatalog,
+        connectionBuilder.Encrypt,
+        connectionBuilder.TrustServerCertificate);
+}
+
+if (app.Environment.IsDevelopment())
+{
+    await using var startupScope = app.Services.CreateAsyncScope();
+    try
+    {
+        var dbContext = startupScope.ServiceProvider.GetRequiredService<VoyaraDbContext>();
+        app.Logger.LogInformation("Applying pending database migrations in Development.");
+        await dbContext.Database.MigrateAsync();
+        app.Logger.LogInformation("Database migrations completed in Development.");
+
+        var databaseSeeder = startupScope.ServiceProvider.GetRequiredService<IDatabaseSeeder>();
+        await databaseSeeder.SeedAsync();
+    }
+    catch (Exception exception)
+    {
+        app.Logger.LogCritical(exception,
+            "Development database migration or seeding failed; application startup is stopping.");
+        throw;
+    }
+}
 
 app.UseForwardedHeaders();
 app.UseRouting();
@@ -39,7 +77,12 @@ app.Use(async (context, next) =>
 
 app.UseMiddleware<RequestTrackingMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-app.UseHttpsRedirection();
+// In Development the Vite dev server proxies /api to the plain http address. Redirecting that call to https would
+// send the browser to another origin without CORS headers and every request, login included, would fail.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseCors(ApiServiceExtensions.DefaultCorsPolicy);
 app.UseAuthentication();
 app.UseMiddleware<DistributedRateLimitMiddleware>();

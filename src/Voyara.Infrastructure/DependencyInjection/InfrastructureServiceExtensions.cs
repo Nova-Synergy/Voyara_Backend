@@ -52,6 +52,7 @@ using Voyara.Infrastructure.Persistence.Repositories.Localization;
 using Voyara.Infrastructure.Persistence.Repositories.Moderation;
 using Voyara.Infrastructure.Persistence.Repositories.Transportation;
 using Voyara.Infrastructure.Persistence.Repositories.TripAndJourney;
+using Voyara.Infrastructure.Seeding;
 
 namespace Voyara.Infrastructure.DependencyInjection;
 
@@ -94,6 +95,14 @@ public static class InfrastructureServiceExtensions
                 .AddInterceptors(
                     sp.GetServices<SaveChangesInterceptor>().ToArray());
         });
+
+        services.AddSingleton<IJsonSeedDataLoader, JsonSeedDataLoader>();
+        services.AddScoped<IDatabaseSeedModule, LocalizationSeedModule>();
+        services.AddScoped<IDatabaseSeedModule, GeographySeedModule>();
+        services.AddScoped<IDatabaseSeedModule, CatalogSeedModule>();
+        services.AddScoped<IDatabaseSeedModule, InterestsSeedModule>();
+        services.AddScoped<IDatabaseSeedModule, DevelopmentAccountsSeedModule>();
+        services.AddScoped<IDatabaseSeeder, DatabaseSeeder>();
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
@@ -145,7 +154,15 @@ public static class InfrastructureServiceExtensions
                 sp.GetRequiredService<IConnectionMultiplexer>(),
                 sp.GetRequiredService<ILogger<RedisCacheService>>()));
 
-        services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();
+        // Local testing without Redis: set "RateLimiting": { "Provider": "InMemory" } (Development only).
+        if (string.Equals(configuration["RateLimiting:Provider"], "InMemory", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddSingleton<IRateLimitStore, InMemoryRateLimitStore>();
+        }
+        else
+        {
+            services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();
+        }
 
         services.AddSingleton<IFileStorage, LocalFileStorage>();
 

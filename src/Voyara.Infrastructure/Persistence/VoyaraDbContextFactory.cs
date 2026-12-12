@@ -11,8 +11,10 @@ public sealed class VoyaraDbContextFactory : IDesignTimeDbContextFactory<VoyaraD
     /// <inheritdoc />
     public VoyaraDbContext CreateDbContext(string[] args)
     {
-        var connectionString = Environment.GetEnvironmentVariable("Database__ConnectionString")
-            ?? "Server=localhost;Database=Voyara;Trusted_Connection=True;";
+        var envConnectionString = Environment.GetEnvironmentVariable("Database__ConnectionString");
+        var connectionString = string.IsNullOrWhiteSpace(envConnectionString)
+            ? "Server=ZIYAD-AMARA\\DEPI2SQLSERVER;Database=VoyaraDb;Trusted_Connection=True;TrustServerCertificate=True;"
+            : envConnectionString;
 
         var optionsBuilder = new DbContextOptionsBuilder<VoyaraDbContext>()
             .UseSqlServer(connectionString, sql => sql.UseNetTopologySuite());

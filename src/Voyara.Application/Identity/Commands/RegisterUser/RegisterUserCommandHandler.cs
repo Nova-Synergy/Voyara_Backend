@@ -3,6 +3,7 @@ using Voyara.Application.Abstractions.Authorization;
 using Voyara.Application.Abstractions.Identity;
 using Voyara.Application.DTOs;
 using Voyara.Domain.Entities.Identity;
+using Voyara.Domain.Enums;
 using Voyara.Domain.Repositories.Identity;
 using Voyara.SharedKernel.Results;
 using Voyara.Application.Abstractions;
@@ -15,6 +16,9 @@ public sealed class RegisterUserCommandHandler
 {
     private static readonly Error DuplicateEmail =
         Error.Conflict("Auth.EmailAlreadyRegistered", "An account with this e-mail address already exists.");
+
+    private const string DefaultNationalityCode = "EG";
+    private const string DefaultLanguage = "en";
 
     private readonly IUserRepository _userRepository;
     private readonly IRoleRepository _roleRepository;
@@ -64,6 +68,11 @@ public sealed class RegisterUserCommandHandler
         }
 
         user.AssignRole(touristRole);
+
+        // Registration does not ask for nationality, so start from neutral defaults; the tourist changes them
+        // later on the profile page. Without a profile every /profile endpoint answers 404 for the new account.
+        user.CreateTouristProfile(DefaultNationalityCode, DefaultLanguage, BudgetLevel.Standard);
+
         _userRepository.Add(user);
 
         try

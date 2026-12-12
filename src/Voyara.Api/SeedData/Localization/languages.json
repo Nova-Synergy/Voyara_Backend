@@ -1,0 +1,12 @@
+[
+  {
+    "code": "en",
+    "name": "English",
+    "isRtl": false
+  },
+  {
+    "code": "ar",
+    "name": "Arabic",
+    "isRtl": true
+  }
+]

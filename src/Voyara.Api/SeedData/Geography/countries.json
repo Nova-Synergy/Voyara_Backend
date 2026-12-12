@@ -1,0 +1,17 @@
+[
+  {
+    "isoCode": "EG",
+    "defaultCurrency": "EGP",
+    "timeZone": "Africa/Cairo"
+  },
+  {
+    "isoCode": "JO",
+    "defaultCurrency": "JOD",
+    "timeZone": "Asia/Amman"
+  },
+  {
+    "isoCode": "AE",
+    "defaultCurrency": "AED",
+    "timeZone": "Asia/Dubai"
+  }
+]
