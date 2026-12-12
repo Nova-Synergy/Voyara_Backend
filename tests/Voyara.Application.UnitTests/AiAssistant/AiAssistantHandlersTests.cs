@@ -16,7 +16,7 @@ public sealed class AiAssistantHandlersTests
     public async Task CreateConversation_ShouldRejectUnauthenticated()
     {
         var handler = new CreateConversationCommandHandler(new FakeConversationRepository(), new FakeCurrentUser(null), new FakeUnitOfWork());
-        var result = await handler.Handle(new CreateConversationCommand("en"), CancellationToken.None);
+        var result = await handler.Handle(new CreateConversationCommand("en"), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Unauthorized, result.Error.Type);
@@ -29,7 +29,7 @@ public sealed class AiAssistantHandlersTests
         var uow = new FakeUnitOfWork();
         var handler = new CreateConversationCommandHandler(repo, new FakeCurrentUser(Guid.NewGuid()), uow);
 
-        var result = await handler.Handle(new CreateConversationCommand("ar"), CancellationToken.None);
+        var result = await handler.Handle(new CreateConversationCommand("ar"), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal("ar", result.Value.Language);
@@ -51,11 +51,11 @@ public sealed class AiAssistantHandlersTests
             new FakeCurrentUser(userId),
             new FakeUnitOfWork());
 
-        var emptyRes = await handler.Handle(new SendMessageToAssistantCommand(conv.Id, " "), CancellationToken.None);
+        var emptyRes = await handler.Handle(new SendMessageToAssistantCommand(conv.Id, " "), TestContext.Current.CancellationToken);
         Assert.True(emptyRes.IsFailure);
         Assert.Equal(ErrorType.Validation, emptyRes.Error.Type);
 
-        var archivedRes = await handler.Handle(new SendMessageToAssistantCommand(conv.Id, "Hi"), CancellationToken.None);
+        var archivedRes = await handler.Handle(new SendMessageToAssistantCommand(conv.Id, "Hi"), TestContext.Current.CancellationToken);
         Assert.True(archivedRes.IsFailure);
         Assert.Equal(ErrorType.Conflict, archivedRes.Error.Type);
     }
@@ -68,12 +68,12 @@ public sealed class AiAssistantHandlersTests
         var repo = new FakeConversationRepository(conv);
 
         var anonRes = await new GetMyConversationsQueryHandler(repo, new FakeCurrentUser(null))
-            .Handle(new GetMyConversationsQuery(1, 10), CancellationToken.None);
+            .Handle(new GetMyConversationsQuery(1, 10), TestContext.Current.CancellationToken);
         Assert.True(anonRes.IsFailure);
         Assert.Equal(ErrorType.Unauthorized, anonRes.Error.Type);
 
         var ownerRes = await new GetMyConversationsQueryHandler(repo, new FakeCurrentUser(userId))
-            .Handle(new GetMyConversationsQuery(0, 500), CancellationToken.None);
+            .Handle(new GetMyConversationsQuery(0, 500), TestContext.Current.CancellationToken);
         Assert.True(ownerRes.IsSuccess);
         Assert.Equal(1, ownerRes.Value.Page);
         Assert.Equal(100, ownerRes.Value.PageSize);

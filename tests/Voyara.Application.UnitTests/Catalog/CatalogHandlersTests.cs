@@ -31,7 +31,7 @@ public sealed class CatalogHandlersTests
             new FakeUnitOfWork());
         var result = await handler.Handle(
             new CreateDestinationCommand(city.Id, category.Id, 60, "en", "Bad", null, null, 120.0, 31.0),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Validation, result.Error.Type);
@@ -54,7 +54,7 @@ public sealed class CatalogHandlersTests
             unitOfWork);
         var created = await create.Handle(
             new CreateDestinationCommand(city.Id, category.Id, 90, "en", "Karnak", "Temple", null, 25.7188, 32.6573),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
         Assert.True(created.IsSuccess);
 
         var publish = new PublishDestinationCommandHandler(
@@ -63,13 +63,13 @@ public sealed class CatalogHandlersTests
 
         var publishResult = await publish.Handle(
             new PublishDestinationCommand(created.Value),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(publishResult.IsSuccess);
 
         var missingPublishResult = await publish.Handle(
             new PublishDestinationCommand(Guid.NewGuid()),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(missingPublishResult.IsFailure);
 
@@ -79,7 +79,7 @@ public sealed class CatalogHandlersTests
 
         var archiveResult = await archive.Handle(
             new ArchiveDestinationCommand(created.Value),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(archiveResult.IsSuccess);
     }

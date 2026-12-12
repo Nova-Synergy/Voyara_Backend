@@ -2,6 +2,7 @@
 using Voyara.Application.Abstractions;
 using Voyara.Application.Community.DTOs;
 using Voyara.Application.DTOs;
+using Voyara.Domain.Repositories.Catalog;
 using Voyara.Domain.Repositories.Community;
 using Voyara.SharedKernel.Results;
 
@@ -16,18 +17,22 @@ public sealed class GetMyFavoritesQueryHandler
         Result<PagedResult<FavoriteResponse>>>
 {
     private readonly IFavoriteRepository _repository;
+    private readonly IDestinationRepository _destinationRepository;
     private readonly ICurrentUser _currentUser;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetMyFavoritesQueryHandler"/> class.
     /// </summary>
     /// <param name="repository">The repository used to query favorite entities and counts.</param>
+    /// <param name="destinationRepository">The repository used to load destination card details.</param>
     /// <param name="currentUser">The service providing information about the currently authenticated user.</param>
     public GetMyFavoritesQueryHandler(
         IFavoriteRepository repository,
+        IDestinationRepository destinationRepository,
         ICurrentUser currentUser)
     {
         _repository = repository;
+        _destinationRepository = destinationRepository;
         _currentUser = currentUser;
     }
 
@@ -69,8 +74,19 @@ public sealed class GetMyFavoritesQueryHandler
             userId,
             cancellationToken);
 
+        var destinations = await _destinationRepository.GetByIdsAsync(
+            favorites
+                .Select(favorite => favorite.DestinationId)
+                .Distinct()
+                .ToList(),
+            cancellationToken);
+
+        var destinationsById = destinations.ToDictionary(destination => destination.Id);
+
         IReadOnlyList<FavoriteResponse> items = favorites
-            .Select(FavoriteResponse.From)
+            .Select(favorite => destinationsById.TryGetValue(favorite.DestinationId, out var destination)
+                ? FavoriteResponse.From(favorite, destination)
+                : FavoriteResponse.From(favorite))
             .ToList();
 
         var response = new PagedResult<FavoriteResponse>(

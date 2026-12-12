@@ -38,7 +38,7 @@ public sealed class CostEstimationHandlersTests
 
         var result = await handler.Handle(
             new GenerateCostEstimateCommand(Guid.NewGuid(), "USD"),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.NotFound, result.Error.Type);
@@ -61,7 +61,7 @@ public sealed class CostEstimationHandlersTests
 
         var result = await handler.Handle(
             new GenerateCostEstimateCommand(journey.Id, " "),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal("USD", result.Value.Currency);
@@ -85,7 +85,7 @@ public sealed class CostEstimationHandlersTests
 
         var result = await handler.Handle(
             new ConvertCostBreakdownQuery(journey.Id, " "),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Validation, result.Error.Type);
@@ -106,7 +106,7 @@ public sealed class CostEstimationHandlersTests
 
         var result = await handler.Handle(
             new ConvertCostBreakdownQuery(journey.Id, "eur"),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal("EUR", result.Value.TargetCurrency);
@@ -130,7 +130,7 @@ public sealed class CostEstimationHandlersTests
 
         var result = await handler.Handle(
             new ConvertCostBreakdownQuery(journey.Id, "EUR"),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
     }

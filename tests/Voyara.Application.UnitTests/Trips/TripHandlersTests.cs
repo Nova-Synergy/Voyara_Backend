@@ -20,7 +20,7 @@ public sealed class TripHandlersTests
 
         var result = await handler.Handle(
             new CreateTripCommand("Trip", new DateOnly(2026, 12, 10), new DateOnly(2026, 12, 12), Visibility.Private),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Unauthorized, result.Error.Type);
@@ -36,7 +36,7 @@ public sealed class TripHandlersTests
 
         var result = await handler.Handle(
             new CreateTripCommand("Alexandria", new DateOnly(2026, 12, 10), new DateOnly(2026, 12, 12), Visibility.Private),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Single(repo.Trips);
@@ -51,11 +51,11 @@ public sealed class TripHandlersTests
         var repo = new FakeTripRepository(trip);
 
         var handler = new GetSharedTripByTokenQueryHandler(repo);
-        var okResult = await handler.Handle(new GetSharedTripByTokenQuery(share.Token), CancellationToken.None);
+        var okResult = await handler.Handle(new GetSharedTripByTokenQuery(share.Token), TestContext.Current.CancellationToken);
         Assert.True(okResult.IsSuccess);
 
         trip.RevokeShare(share.Token);
-        var revokedResult = await handler.Handle(new GetSharedTripByTokenQuery(share.Token), CancellationToken.None);
+        var revokedResult = await handler.Handle(new GetSharedTripByTokenQuery(share.Token), TestContext.Current.CancellationToken);
         Assert.True(revokedResult.IsFailure);
     }
 
@@ -67,7 +67,7 @@ public sealed class TripHandlersTests
         var repo = new FakeTripRepository(trip);
         var handler = new GetMyTripsQueryHandler(repo, new FakeCurrentUser(userId));
 
-        var result = await handler.Handle(new GetMyTripsQuery(1, 10, null), CancellationToken.None);
+        var result = await handler.Handle(new GetMyTripsQuery(1, 10, null), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Single(result.Value.Items);

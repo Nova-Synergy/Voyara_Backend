@@ -94,21 +94,21 @@ public sealed class SafetyEmergencyTests
     private Task<SharedKernel.Results.Result<Guid>> NewContact(
         ScopeType st = ScopeType.City, string sid = CityId, EmergencyType type = EmergencyType.Police, string name = "Police", string phone = "122")
         => new CreateEmergencyContactCommandHandler(_contacts, _lookup, _uow, _cache)
-            .Handle(new(type, st, sid, name, phone, null), default);
+            .Handle(new(type, st, sid, name, phone, null), TestContext.Current.CancellationToken);
 
     [Fact]
     public async Task Guide_create_update_delete_save_and_invalidate_cache()
     {
         var create = new CreateSafetyGuideCommandHandler(_guides, _uow, _cache);
-        var id = (await create.Handle(new("Scams", [" Use official taxis ", "Keep copies"]), default)).Value;
+        var id = (await create.Handle(new("Scams", [" Use official taxis ", "Keep copies"]), TestContext.Current.CancellationToken)).Value;
         Assert.Equal(["Use official taxis", "Keep copies"], _guides.Items[0].Steps);
 
-        Assert.True((await new UpdateSafetyGuideCommandHandler(_guides, _uow, _cache).Handle(new(id, "Scams 2", ["One"]), default)).IsSuccess);
+        Assert.True((await new UpdateSafetyGuideCommandHandler(_guides, _uow, _cache).Handle(new(id, "Scams 2", ["One"]), TestContext.Current.CancellationToken)).IsSuccess);
         Assert.Equal("Scams 2", _guides.Items[0].Title);
 
-        Assert.True((await new DeleteSafetyGuideCommandHandler(_guides, _uow, _cache).Handle(new(id), default)).IsSuccess);
+        Assert.True((await new DeleteSafetyGuideCommandHandler(_guides, _uow, _cache).Handle(new(id), TestContext.Current.CancellationToken)).IsSuccess);
         Assert.True(_guides.Items[0].IsDeleted);
-        var again = await new DeleteSafetyGuideCommandHandler(_guides, _uow, _cache).Handle(new(id), default);
+        var again = await new DeleteSafetyGuideCommandHandler(_guides, _uow, _cache).Handle(new(id), TestContext.Current.CancellationToken);
         Assert.Equal("SafetyGuide.NotFound", again.Error.Code);
         Assert.Equal(3, _uow.Saves);
         Assert.All(_cache.RemovedTags, t => Assert.Equal("safety-emergency", t));
@@ -118,11 +118,11 @@ public sealed class SafetyEmergencyTests
     public async Task Embassy_create_normalizes_codes_and_update_keeps_them()
     {
         var id = (await new CreateEmbassyContactCommandHandler(_embassies, _uow, _cache)
-            .Handle(new("US Embassy", "eg", "us", "+20 2 2797 3300", null), default)).Value;
+            .Handle(new("US Embassy", "eg", "us", "+20 2 2797 3300", null), TestContext.Current.CancellationToken)).Value;
         Assert.Equal("EG", _embassies.Items[0].HostCountryCode);
         Assert.Equal("US", _embassies.Items[0].RepresentedNationalityCode);
 
-        await new UpdateEmbassyContactCommandHandler(_embassies, _uow, _cache).Handle(new(id, "US Embassy Cairo", "+20 2 2797 3301", "Garden City"), default);
+        await new UpdateEmbassyContactCommandHandler(_embassies, _uow, _cache).Handle(new(id, "US Embassy Cairo", "+20 2 2797 3301", "Garden City"), TestContext.Current.CancellationToken);
         Assert.Equal("EG", _embassies.Items[0].HostCountryCode);
         Assert.Equal("Garden City", _embassies.Items[0].Address);
     }
@@ -141,7 +141,7 @@ public sealed class SafetyEmergencyTests
     public async Task Emergency_contact_update_changes_fields_but_not_scope()
     {
         var id = (await NewContact()).Value;
-        var r = await new UpdateEmergencyContactCommandHandler(_contacts, _uow, _cache).Handle(new(id, EmergencyType.Ambulance, "Ambulance", "123", "24h"), default);
+        var r = await new UpdateEmergencyContactCommandHandler(_contacts, _uow, _cache).Handle(new(id, EmergencyType.Ambulance, "Ambulance", "123", "24h"), TestContext.Current.CancellationToken);
         Assert.True(r.IsSuccess);
         Assert.Equal(EmergencyType.Ambulance, _contacts.Items[0].Type);
         Assert.Equal(ScopeType.City, _contacts.Items[0].Scope.Type);
@@ -161,13 +161,13 @@ public sealed class SafetyEmergencyTests
         _guides.Items.Add(SafetyGuide.Create("Scams", ["Be careful"]));
 
         var handler = new GetDestinationSafetyQueryHandler(_lookup, _contacts, _embassies, _guides);
-        var all = (await handler.Handle(new(_lookup.DestinationId, null), default)).Value;
+        var all = (await handler.Handle(new(_lookup.DestinationId, null), TestContext.Current.CancellationToken)).Value;
         Assert.Equal(["Local hospital", "City ambulance", "Country police"], all.EmergencyContacts.Select(c => c.Name));
         Assert.Equal(2, all.Embassies.Count);
         Assert.Single(all.SafetyGuides);
         Assert.Equal("EG", all.CountryCode);
 
-        var us = (await handler.Handle(new(_lookup.DestinationId, "us"), default)).Value;
+        var us = (await handler.Handle(new(_lookup.DestinationId, "us"), TestContext.Current.CancellationToken)).Value;
         Assert.Equal("US Embassy", Assert.Single(us.Embassies).Name);
     }
 
@@ -175,17 +175,17 @@ public sealed class SafetyEmergencyTests
     public async Task Destination_safety_hides_unpublished_and_unknown_destinations()
     {
         var handler = new GetDestinationSafetyQueryHandler(_lookup, _contacts, _embassies, _guides);
-        Assert.Equal("Destination.NotFound", (await handler.Handle(new(Guid.NewGuid(), null), default)).Error.Code);
+        Assert.Equal("Destination.NotFound", (await handler.Handle(new(Guid.NewGuid(), null), TestContext.Current.CancellationToken)).Error.Code);
         _lookup.Published = false;
-        Assert.Equal("Destination.NotFound", (await handler.Handle(new(_lookup.DestinationId, null), default)).Error.Code);
+        Assert.Equal("Destination.NotFound", (await handler.Handle(new(_lookup.DestinationId, null), TestContext.Current.CancellationToken)).Error.Code);
     }
 
     [Fact]
     public async Task Deleted_contacts_are_not_returned_by_lists()
     {
         var id = (await NewContact()).Value;
-        await new DeleteEmergencyContactCommandHandler(_contacts, _uow, _cache).Handle(new(id), default);
-        var list = (await new ListEmergencyContactsQueryHandler(_contacts).Handle(new(null, null, null), default)).Value;
+        await new DeleteEmergencyContactCommandHandler(_contacts, _uow, _cache).Handle(new(id), TestContext.Current.CancellationToken);
+        var list = (await new ListEmergencyContactsQueryHandler(_contacts).Handle(new(null, null, null), TestContext.Current.CancellationToken)).Value;
         Assert.Equal(0, list.TotalCount);
     }
 

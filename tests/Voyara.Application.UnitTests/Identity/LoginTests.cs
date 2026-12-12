@@ -23,7 +23,7 @@ public sealed class LoginTests
         var user = IdentityTestData.CreateUser(roles: ["Tourist"]);
         _users.Users.Add(user);
 
-        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), CancellationToken.None);
+        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal("Bearer", result.Value.TokenType);
@@ -41,7 +41,7 @@ public sealed class LoginTests
     {
         _users.Users.Add(IdentityTestData.CreateUser());
 
-        var result = await _handler.Handle(new LoginCommand("  Tourist@EXAMPLE.com ", IdentityTestData.Password), CancellationToken.None);
+        var result = await _handler.Handle(new LoginCommand("  Tourist@EXAMPLE.com ", IdentityTestData.Password), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
     }
@@ -52,7 +52,7 @@ public sealed class LoginTests
         var user = IdentityTestData.CreateUser();
         _users.Users.Add(user);
 
-        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, "Wr0ng!Password"), CancellationToken.None);
+        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, "Wr0ng!Password"), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Unauthenticated, result.Error.Type);
@@ -64,7 +64,7 @@ public sealed class LoginTests
     [Fact]
     public async Task Login_UnknownEmail_ReturnsSameErrorAsWrongPassword()
     {
-        var result = await _handler.Handle(new LoginCommand("nobody@example.com", IdentityTestData.Password), CancellationToken.None);
+        var result = await _handler.Handle(new LoginCommand("nobody@example.com", IdentityTestData.Password), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Unauthenticated, result.Error.Type);
@@ -79,7 +79,7 @@ public sealed class LoginTests
         user.Deactivate(_clock.UtcNow);
         _users.Users.Add(user);
 
-        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), CancellationToken.None);
+        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Unauthenticated, result.Error.Type);
@@ -95,7 +95,7 @@ public sealed class LoginTests
         user.Deactivate(_clock.UtcNow);
         _users.Users.Add(user);
 
-        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, "Wr0ng!Password"), CancellationToken.None);
+        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, "Wr0ng!Password"), TestContext.Current.CancellationToken);
 
         Assert.Equal("Auth.InvalidCredentials", result.Error.Code);
     }
@@ -106,7 +106,7 @@ public sealed class LoginTests
         var user = IdentityTestData.CreateUser(passwordHash: "old:" + IdentityTestData.Password);
         _users.Users.Add(user);
 
-        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), CancellationToken.None);
+        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         var update = Assert.Single(_users.PasswordHashUpdates);
@@ -120,7 +120,7 @@ public sealed class LoginTests
     {
         _users.Users.Add(IdentityTestData.CreateUser());
 
-        await _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), CancellationToken.None);
+        await _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), TestContext.Current.CancellationToken);
 
         Assert.Empty(_users.PasswordHashUpdates);
     }
@@ -130,7 +130,7 @@ public sealed class LoginTests
     {
         _users.Users.Add(IdentityTestData.CreateUser(passwordHash: "old:" + IdentityTestData.Password));
 
-        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, "Wr0ng!Password"), CancellationToken.None);
+        var result = await _handler.Handle(new LoginCommand(IdentityTestData.Email, "Wr0ng!Password"), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Empty(_users.PasswordHashUpdates);
@@ -143,7 +143,7 @@ public sealed class LoginTests
         user.Deactivate(_clock.UtcNow);
         _users.Users.Add(user);
 
-        await _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), CancellationToken.None);
+        await _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), TestContext.Current.CancellationToken);
 
         Assert.Empty(_users.PasswordHashUpdates);
     }
@@ -155,7 +155,7 @@ public sealed class LoginTests
         _unitOfWork.FailOnSave = _ => new InvalidOperationException("database unavailable");
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), CancellationToken.None));
+            () => _handler.Handle(new LoginCommand(IdentityTestData.Email, IdentityTestData.Password), TestContext.Current.CancellationToken));
     }
 
     [Fact]

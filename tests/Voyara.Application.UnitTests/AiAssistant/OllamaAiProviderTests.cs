@@ -30,7 +30,7 @@ public sealed class OllamaAiProviderTests
             Options.Create(new AiOptions { OllamaBaseUrl = "http://localhost:11434" }),
             NullLogger<OllamaAiProvider>.Instance);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => provider.GetCompletionAsync("prompt"));
+        await Assert.ThrowsAsync<HttpRequestException>(() => provider.GetCompletionAsync("prompt", TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public sealed class OllamaAiProviderTests
             Options.Create(new AiOptions { OllamaBaseUrl = "http://localhost:11434" }),
             NullLogger<OllamaAiProvider>.Instance);
 
-        var completion = await provider.GetCompletionAsync("prompt");
+        var completion = await provider.GetCompletionAsync("prompt", TestContext.Current.CancellationToken);
 
         Assert.Equal("Hello", completion.Content);
         Assert.Equal(7, completion.TokensUsed);

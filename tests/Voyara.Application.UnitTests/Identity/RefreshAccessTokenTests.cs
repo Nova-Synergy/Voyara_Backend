@@ -30,7 +30,7 @@ public sealed class RefreshAccessTokenTests
     [Fact]
     public async Task Refresh_ActiveToken_RotatesToANewPair()
     {
-        var result = await _handler.Handle(Command(), CancellationToken.None);
+        var result = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal("refresh-1", result.Value.RefreshToken);
@@ -44,8 +44,8 @@ public sealed class RefreshAccessTokenTests
     [Fact]
     public async Task Refresh_NewTokenCanBeRotatedAgain()
     {
-        var first = await _handler.Handle(Command(), CancellationToken.None);
-        var second = await _handler.Handle(Command(first.Value.RefreshToken), CancellationToken.None);
+        var first = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
+        var second = await _handler.Handle(Command(first.Value.RefreshToken), TestContext.Current.CancellationToken);
 
         Assert.True(second.IsSuccess);
         Assert.Equal(3, _user.RefreshTokens.Count);
@@ -55,7 +55,7 @@ public sealed class RefreshAccessTokenTests
     [Fact]
     public async Task Refresh_UnknownToken_ReturnsUnauthenticated()
     {
-        var result = await _handler.Handle(Command("does-not-exist"), CancellationToken.None);
+        var result = await _handler.Handle(Command("does-not-exist"), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Unauthenticated, result.Error.Type);
@@ -70,7 +70,7 @@ public sealed class RefreshAccessTokenTests
         _user.IssueRefreshToken("rt:other-session", _clock.UtcNow.AddDays(30), _clock.UtcNow);
         _clock.UtcNow = _clock.UtcNow.AddDays(15); // the seed token (14 days) has expired
 
-        var result = await _handler.Handle(Command(), CancellationToken.None);
+        var result = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal("Auth.InvalidRefreshToken", result.Error.Code);
@@ -82,11 +82,11 @@ public sealed class RefreshAccessTokenTests
     [Fact]
     public async Task Refresh_ReusedRevokedToken_RevokesEveryActiveSessionAndPersistsIt()
     {
-        var rotated = await _handler.Handle(Command(), CancellationToken.None);
+        var rotated = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
         Assert.True(rotated.IsSuccess);
 
         // The old (already revoked) token shows up again: assume it was stolen.
-        var replay = await _handler.Handle(Command(), CancellationToken.None);
+        var replay = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.True(replay.IsFailure);
         Assert.Equal(ErrorType.Unauthenticated, replay.Error.Type);
@@ -96,19 +96,19 @@ public sealed class RefreshAccessTokenTests
         Assert.Equal(2, _unitOfWork.SaveCalls); // rotation + reuse revocation were both persisted
 
         // The legitimate holder of the new token is logged out as well.
-        var afterwards = await _handler.Handle(Command(rotated.Value.RefreshToken), CancellationToken.None);
+        var afterwards = await _handler.Handle(Command(rotated.Value.RefreshToken), TestContext.Current.CancellationToken);
         Assert.True(afterwards.IsFailure);
     }
 
     [Fact]
     public async Task Refresh_ReuseDetection_FailsClosedWhenPersistenceFails()
     {
-        await _handler.Handle(Command(), CancellationToken.None);
+        await _handler.Handle(Command(), TestContext.Current.CancellationToken);
         _unitOfWork.FailOnSave = _ => new InvalidOperationException("database unavailable");
         var tokensBefore = _user.RefreshTokens.Count;
 
         // The failure surfaces to the caller (HTTP 500); no new tokens are issued.
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.Handle(Command(), CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.Handle(Command(), TestContext.Current.CancellationToken));
 
         Assert.Equal(tokensBefore, _user.RefreshTokens.Count);
     }
@@ -116,10 +116,10 @@ public sealed class RefreshAccessTokenTests
     [Fact]
     public async Task Refresh_ReuseDetection_ConcurrencyConflictStillReturnsInvalidToken()
     {
-        await _handler.Handle(Command(), CancellationToken.None);
+        await _handler.Handle(Command(), TestContext.Current.CancellationToken);
         _unitOfWork.FailOnSave = _ => new ConcurrencyConflictException();
 
-        var result = await _handler.Handle(Command(), CancellationToken.None);
+        var result = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal("Auth.InvalidRefreshToken", result.Error.Code);
@@ -130,7 +130,7 @@ public sealed class RefreshAccessTokenTests
     {
         _unitOfWork.FailOnSave = _ => new InvalidOperationException("database unavailable");
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.Handle(Command(), CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.Handle(Command(), TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public sealed class RefreshAccessTokenTests
     {
         _user.Deactivate(_clock.UtcNow);
 
-        var result = await _handler.Handle(Command(), CancellationToken.None);
+        var result = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Unauthenticated, result.Error.Type);
@@ -154,8 +154,8 @@ public sealed class RefreshAccessTokenTests
         _unitOfWork.FailOnSave = call => call == 1 ? null : new ConcurrencyConflictException();
 
         var results = await Task.WhenAll(
-            _handler.Handle(Command(), CancellationToken.None),
-            _handler.Handle(Command(), CancellationToken.None));
+            _handler.Handle(Command(), TestContext.Current.CancellationToken),
+            _handler.Handle(Command(), TestContext.Current.CancellationToken));
 
         Assert.Equal(1, results.Count(r => r.IsSuccess));
         var loser = Assert.Single(results, r => r.IsFailure);

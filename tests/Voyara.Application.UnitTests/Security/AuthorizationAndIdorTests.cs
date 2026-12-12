@@ -62,27 +62,27 @@ public sealed class AuthorizationAndIdorTests
         foreach (var currentUser in new ICurrentUser[] { new FakeCurrentUser(null), new FakeCurrentUser(otherUserId) })
         {
             var getById = await new GetConversationByIdQueryHandler(repo, currentUser)
-                .Handle(new GetConversationByIdQuery(conversation.Id), CancellationToken.None);
+                .Handle(new GetConversationByIdQuery(conversation.Id), TestContext.Current.CancellationToken);
             Assert.True(getById.IsFailure);
             Assert.Equal(ErrorType.Unauthorized, getById.Error.Type);
 
             var getCtx = await new GetConversationContextQueryHandler(repo, ctx, currentUser)
-                .Handle(new GetConversationContextQuery(conversation.Id), CancellationToken.None);
+                .Handle(new GetConversationContextQuery(conversation.Id), TestContext.Current.CancellationToken);
             Assert.True(getCtx.IsFailure);
             Assert.Equal(ErrorType.Unauthorized, getCtx.Error.Type);
 
             var sendMsg = await new SendMessageToAssistantCommandHandler(repo, ctx, ai, currentUser, uow)
-                .Handle(new SendMessageToAssistantCommand(conversation.Id, "Hello"), CancellationToken.None);
+                .Handle(new SendMessageToAssistantCommand(conversation.Id, "Hello"), TestContext.Current.CancellationToken);
             Assert.True(sendMsg.IsFailure);
             Assert.Equal(ErrorType.Unauthorized, sendMsg.Error.Type);
 
             var updateReq = await new UpdateConversationRequirementsCommandHandler(repo, currentUser, uow)
-                .Handle(new UpdateConversationRequirementsCommand(conversation.Id, "Egypt", 5, ["History"], 1000, "USD", null, null), CancellationToken.None);
+                .Handle(new UpdateConversationRequirementsCommand(conversation.Id, "Egypt", 5, ["History"], 1000, "USD", null, null), TestContext.Current.CancellationToken);
             Assert.True(updateReq.IsFailure);
             Assert.Equal(ErrorType.Unauthorized, updateReq.Error.Type);
 
             var archive = await new ArchiveConversationCommandHandler(repo, currentUser, uow)
-                .Handle(new ArchiveConversationCommand(conversation.Id), CancellationToken.None);
+                .Handle(new ArchiveConversationCommand(conversation.Id), TestContext.Current.CancellationToken);
             Assert.True(archive.IsFailure);
             Assert.Equal(ErrorType.Unauthorized, archive.Error.Type);
         }
@@ -102,34 +102,34 @@ public sealed class AuthorizationAndIdorTests
         foreach (var currentUser in new ICurrentUser[] { new FakeCurrentUser(null), new FakeCurrentUser(otherUserId) })
         {
             var get = await new GetTripByIdQueryHandler(repo, currentUser)
-                .Handle(new GetTripByIdQuery(trip.Id), CancellationToken.None);
+                .Handle(new GetTripByIdQuery(trip.Id), TestContext.Current.CancellationToken);
             Assert.True(get.IsFailure);
             Assert.Equal(ErrorType.Unauthorized, get.Error.Type);
 
             var update = await new UpdateTripCommandHandler(repo, currentUser, uow)
-                .Handle(new UpdateTripCommand(trip.Id, "Hacked", trip.StartDate, trip.EndDate, Visibility.Private, null), CancellationToken.None);
+                .Handle(new UpdateTripCommand(trip.Id, "Hacked", trip.StartDate, trip.EndDate, Visibility.Private, null), TestContext.Current.CancellationToken);
             Assert.True(update.IsFailure);
             Assert.Equal(ErrorType.Unauthorized, update.Error.Type);
 
             var share = await new ShareTripCommandHandler(repo, currentUser, uow)
-                .Handle(new ShareTripCommand(trip.Id, null), CancellationToken.None);
+                .Handle(new ShareTripCommand(trip.Id, null), TestContext.Current.CancellationToken);
             Assert.True(share.IsFailure);
             Assert.Equal(ErrorType.Unauthorized, share.Error.Type);
 
             var revoke = await new RevokeTripShareCommandHandler(repo, currentUser, uow)
-                .Handle(new RevokeTripShareCommand(trip.Id, token), CancellationToken.None);
+                .Handle(new RevokeTripShareCommand(trip.Id, token), TestContext.Current.CancellationToken);
             Assert.True(revoke.IsFailure);
             Assert.Equal(ErrorType.Unauthorized, revoke.Error.Type);
 
             var delete = await new DeleteTripCommandHandler(repo, currentUser, uow)
-                .Handle(new DeleteTripCommand(trip.Id), CancellationToken.None);
+                .Handle(new DeleteTripCommand(trip.Id), TestContext.Current.CancellationToken);
             Assert.True(delete.IsFailure);
             Assert.Equal(ErrorType.Unauthorized, delete.Error.Type);
         }
 
         // Public trip should be readable anonymously, and Admin should be allowed on private trip
         var adminRes = await new GetTripByIdQueryHandler(repo, new FakeCurrentUser(Guid.NewGuid(), "Admin"))
-            .Handle(new GetTripByIdQuery(trip.Id), CancellationToken.None);
+            .Handle(new GetTripByIdQuery(trip.Id), TestContext.Current.CancellationToken);
         Assert.True(adminRes.IsSuccess);
         Assert.NotEmpty(adminRes.Value.Shares);
     }
@@ -146,14 +146,14 @@ public sealed class AuthorizationAndIdorTests
 
         // Non-owner reading a public trip sees no share tokens and no owner UserId
         var publicRead = await new GetTripByIdQueryHandler(repo, new FakeCurrentUser(Guid.NewGuid()))
-            .Handle(new GetTripByIdQuery(publicTrip.Id), CancellationToken.None);
+            .Handle(new GetTripByIdQuery(publicTrip.Id), TestContext.Current.CancellationToken);
         Assert.True(publicRead.IsSuccess);
         Assert.Empty(publicRead.Value.Shares);
         Assert.Equal(Guid.Empty, publicRead.Value.UserId);
 
         // Shared link consumer sees no other share tokens and no owner UserId
         var sharedRead = await new GetSharedTripByTokenQueryHandler(repo)
-            .Handle(new GetSharedTripByTokenQuery(share1.Token), CancellationToken.None);
+            .Handle(new GetSharedTripByTokenQuery(share1.Token), TestContext.Current.CancellationToken);
         Assert.True(sharedRead.IsSuccess);
         Assert.Empty(sharedRead.Value.Shares);
         Assert.Equal(Guid.Empty, sharedRead.Value.UserId);
@@ -188,27 +188,27 @@ public sealed class AuthorizationAndIdorTests
             {
                 var auth = new JourneyAccessAuthorizer(tripRepo, caller);
 
-                Assert.Equal(ErrorType.Unauthorized, (await new GetJourneyByIdQueryHandler(journeyRepo, auth, destRepo).Handle(new GetJourneyByIdQuery(targetJourney.Id), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new ValidateJourneyQueryHandler(journeyRepo, validator, auth).Handle(new ValidateJourneyQuery(targetJourney.Id), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new UpdateJourneyCommandHandler(journeyRepo, auth, uow).Handle(new UpdateJourneyCommand(targetJourney.Id, "Hacked", null), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new AddJourneyItemCommandHandler(journeyRepo, destRepo, auth, uow).Handle(new AddJourneyItemCommand(targetJourney.Id, 1, Guid.NewGuid(), null, null, null, "Walking"), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new RemoveJourneyItemCommandHandler(journeyRepo, auth, uow).Handle(new RemoveJourneyItemCommand(targetJourney.Id, Guid.NewGuid()), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new MoveJourneyItemCommandHandler(journeyRepo, auth, uow).Handle(new MoveJourneyItemCommand(targetJourney.Id, Guid.NewGuid(), 1, 1), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new CustomizeJourneyCommandHandler(journeyRepo, ai, auth, uow).Handle(new CustomizeJourneyCommand(targetJourney.Id, "Rename to Hacked"), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new GenerateCostEstimateCommandHandler(journeyRepo, transport, accommodation, activities, caller, auth, uow).Handle(new GenerateCostEstimateCommand(targetJourney.Id, "USD"), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new GetJourneyCostBreakdownQueryHandler(journeyRepo, transport, accommodation, activities, fx, auth).Handle(new GetJourneyCostBreakdownQuery(targetJourney.Id, "USD"), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new ConvertCostBreakdownQueryHandler(journeyRepo, transport, accommodation, activities, fx, auth).Handle(new ConvertCostBreakdownQuery(targetJourney.Id, "EUR"), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new EstimateTransportationCostQueryHandler(journeyRepo, transport, auth).Handle(new EstimateTransportationCostQuery(targetJourney.Id, "USD"), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new EstimateAccommodationCostQueryHandler(journeyRepo, accommodation, auth).Handle(new EstimateAccommodationCostQuery(targetJourney.Id, "USD", null), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new EstimateActivitiesCostQueryHandler(journeyRepo, activities, auth).Handle(new EstimateActivitiesCostQuery(targetJourney.Id, "USD"), CancellationToken.None)).Error.Type);
-                Assert.Equal(ErrorType.Unauthorized, (await new GenerateJourneyOfflinePackageQueryHandler(journeyRepo, offline, auth).Handle(new GenerateJourneyOfflinePackageQuery(targetJourney.Id, ["en"], null), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new GetJourneyByIdQueryHandler(journeyRepo, auth, destRepo).Handle(new GetJourneyByIdQuery(targetJourney.Id), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new ValidateJourneyQueryHandler(journeyRepo, validator, auth).Handle(new ValidateJourneyQuery(targetJourney.Id), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new UpdateJourneyCommandHandler(journeyRepo, auth, uow).Handle(new UpdateJourneyCommand(targetJourney.Id, "Hacked", null), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new AddJourneyItemCommandHandler(journeyRepo, destRepo, auth, uow).Handle(new AddJourneyItemCommand(targetJourney.Id, 1, Guid.NewGuid(), null, null, null, "Walking"), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new RemoveJourneyItemCommandHandler(journeyRepo, auth, uow).Handle(new RemoveJourneyItemCommand(targetJourney.Id, Guid.NewGuid()), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new MoveJourneyItemCommandHandler(journeyRepo, auth, uow).Handle(new MoveJourneyItemCommand(targetJourney.Id, Guid.NewGuid(), 1, 1), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new CustomizeJourneyCommandHandler(journeyRepo, ai, auth, uow).Handle(new CustomizeJourneyCommand(targetJourney.Id, "Rename to Hacked"), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new GenerateCostEstimateCommandHandler(journeyRepo, transport, accommodation, activities, caller, auth, uow).Handle(new GenerateCostEstimateCommand(targetJourney.Id, "USD"), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new GetJourneyCostBreakdownQueryHandler(journeyRepo, transport, accommodation, activities, fx, auth).Handle(new GetJourneyCostBreakdownQuery(targetJourney.Id, "USD"), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new ConvertCostBreakdownQueryHandler(journeyRepo, transport, accommodation, activities, fx, auth).Handle(new ConvertCostBreakdownQuery(targetJourney.Id, "EUR"), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new EstimateTransportationCostQueryHandler(journeyRepo, transport, auth).Handle(new EstimateTransportationCostQuery(targetJourney.Id, "USD"), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new EstimateAccommodationCostQueryHandler(journeyRepo, accommodation, auth).Handle(new EstimateAccommodationCostQuery(targetJourney.Id, "USD", null), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new EstimateActivitiesCostQueryHandler(journeyRepo, activities, auth).Handle(new EstimateActivitiesCostQuery(targetJourney.Id, "USD"), TestContext.Current.CancellationToken)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new GenerateJourneyOfflinePackageQueryHandler(journeyRepo, offline, auth).Handle(new GenerateJourneyOfflinePackageQuery(targetJourney.Id, ["en"], null), TestContext.Current.CancellationToken)).Error.Type);
             }
         }
 
         // Owner succeeds on both trip-linked and standalone journeys
         var ownerAuth = new JourneyAccessAuthorizer(tripRepo, new FakeCurrentUser(ownerId));
-        Assert.True((await new GetJourneyByIdQueryHandler(journeyRepo, ownerAuth, destRepo).Handle(new GetJourneyByIdQuery(linkedJourney.Id), CancellationToken.None)).IsSuccess);
-        Assert.True((await new GetJourneyByIdQueryHandler(journeyRepo, ownerAuth, destRepo).Handle(new GetJourneyByIdQuery(standaloneJourney.Id), CancellationToken.None)).IsSuccess);
+        Assert.True((await new GetJourneyByIdQueryHandler(journeyRepo, ownerAuth, destRepo).Handle(new GetJourneyByIdQuery(linkedJourney.Id), TestContext.Current.CancellationToken)).IsSuccess);
+        Assert.True((await new GetJourneyByIdQueryHandler(journeyRepo, ownerAuth, destRepo).Handle(new GetJourneyByIdQuery(standaloneJourney.Id), TestContext.Current.CancellationToken)).IsSuccess);
     }
 
     [Fact]
@@ -220,7 +220,7 @@ public sealed class AuthorizationAndIdorTests
         var result = await touristBehavior.Handle(
             new CreateDestinationCommand(Guid.NewGuid(), Guid.NewGuid(), 60, "en", "Pyramids", "Desc", null, 30.0, 31.0),
             _ => Task.FromResult(Result.Success(Guid.NewGuid())),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Unauthorized, result.Error.Type);

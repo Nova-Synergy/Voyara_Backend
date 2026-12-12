@@ -95,10 +95,32 @@ public sealed class DatabaseSeederTests
         Assert.Equal(2, destination.Translations.Count);
         Assert.NotEmpty(destination.Images);
 
-        await seeder.SeedAsync();
+        foreach (var image in destination.Images.ToList())
+        {
+            destination.RemoveImage(image.Id);
+        }
+
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        await seeder.SeedAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(4, await dbContext.Destinations.CountAsync());
         Assert.Equal(3, await dbContext.Countries.CountAsync());
+        var backfilledDestination = await dbContext.Destinations
+            .Include(item => item.Images)
+            .SingleAsync(item => item.Id == Guid.Parse("33000000-0000-4000-8000-000000000001"));
+        Assert.NotEmpty(backfilledDestination.Images);
+
+        var staleCover = backfilledDestination.Images.Single(image => !image.IsCover);
+        backfilledDestination.SetCoverImage(staleCover.Id);
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        await seeder.SeedAsync(TestContext.Current.CancellationToken);
+
+        var correctedCover = await dbContext.Destinations
+            .Include(item => item.Images)
+            .SingleAsync(item => item.Id == Guid.Parse("33000000-0000-4000-8000-000000000001"));
+        Assert.Equal(
+            "https://images.unsplash.com/photo-1568322445389-f64ac2515020",
+            correctedCover.Images.Single(image => image.IsCover).Url);
     }
 
     [Fact]

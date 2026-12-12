@@ -15,7 +15,7 @@ public sealed class DashboardStatisticsTests
         var clock = new FakeDateTime(new DateTimeOffset(2026, 12, 3, 12, 0, 0, TimeSpan.Zero));
         var handler = new GetDashboardStatisticsQueryHandler(repo, clock);
 
-        var result = await handler.Handle(new GetDashboardStatisticsQuery(), CancellationToken.None);
+        var result = await handler.Handle(new GetDashboardStatisticsQuery(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(10, result.Value.Users.Total);
