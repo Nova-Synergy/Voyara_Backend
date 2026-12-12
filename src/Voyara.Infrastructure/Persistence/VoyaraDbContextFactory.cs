@@ -13,7 +13,7 @@ public sealed class VoyaraDbContextFactory : IDesignTimeDbContextFactory<VoyaraD
     {
         var envConnectionString = Environment.GetEnvironmentVariable("Database__ConnectionString");
         var connectionString = string.IsNullOrWhiteSpace(envConnectionString)
-            ? "Server=.;Database=VoyaraDb;Trusted_Connection=True;TrustServerCertificate=True;"
+            ? "Server=LAPTOP-P51CPJRR\\SQLEXPRESS;Database=VoyaraDb;Trusted_Connection=True;TrustServerCertificate=True;"
             : envConnectionString;
 
         var optionsBuilder = new DbContextOptionsBuilder<VoyaraDbContext>()
