@@ -12,7 +12,7 @@ public sealed class RequestTravelRecommendationsCommandValidatorTests
     {
         var command = new RequestTravelRecommendationsCommand(Guid.NewGuid(), new string('x', 2001));
 
-        var result = await _validator.ValidateAsync(command);
+        var result = await _validator.ValidateAsync(command, TestContext.Current.CancellationToken);
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.PropertyName == nameof(command.Prompt));
@@ -21,9 +21,12 @@ public sealed class RequestTravelRecommendationsCommandValidatorTests
     [Fact]
     public async Task Validate_ShouldAcceptNullAndMaximumLengthPrompts()
     {
-        var withoutPrompt = await _validator.ValidateAsync(new RequestTravelRecommendationsCommand(Guid.NewGuid()));
+        var withoutPrompt = await _validator.ValidateAsync(
+            new RequestTravelRecommendationsCommand(Guid.NewGuid()),
+            TestContext.Current.CancellationToken);
         var maximumPrompt = await _validator.ValidateAsync(
-            new RequestTravelRecommendationsCommand(Guid.NewGuid(), new string('x', 2000)));
+            new RequestTravelRecommendationsCommand(Guid.NewGuid(), new string('x', 2000)),
+            TestContext.Current.CancellationToken);
 
         Assert.True(withoutPrompt.IsValid);
         Assert.True(maximumPrompt.IsValid);

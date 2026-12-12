@@ -31,7 +31,7 @@ public sealed class MapQueryTests
     [Fact]
     public async Task Coordinates_unknown_destination_is_not_found()
     {
-        var result = await new GetDestinationCoordinatesQueryHandler(new FakeReader()).Handle(new(Guid.NewGuid()), default);
+        var result = await new GetDestinationCoordinatesQueryHandler(new FakeReader()).Handle(new(Guid.NewGuid()), TestContext.Current.CancellationToken);
         Assert.True(result.IsFailure);
         Assert.Equal("Destination.NotFound", result.Error.Code);
     }
@@ -40,7 +40,7 @@ public sealed class MapQueryTests
     public async Task Viewport_marks_truncated_results()
     {
         var reader = new FakeReader(Dest("a", 1, 1, 3), Dest("b", 2, 2, 2), Dest("c", 3, 3, 1));
-        var result = await new GetMapDestinationsQueryHandler(reader).Handle(new(0, 0, 10, 10, Limit: 2), default);
+        var result = await new GetMapDestinationsQueryHandler(reader).Handle(new(0, 0, 10, 10, Limit: 2), TestContext.Current.CancellationToken);
         Assert.Equal(["a", "b"], result.Value.Items.Select(i => i.Name));
         Assert.True(result.Value.IsTruncated);
     }
@@ -52,7 +52,7 @@ public sealed class MapQueryTests
         var far = Dest("far", 30.0, 31.2);      // ~19 km east
         var corner = Dest("corner", 30.09, 31.09); // inside the box, ~13 km away
         var result = await new GetNearbyDestinationsQueryHandler(new FakeReader(far, corner, near))
-            .Handle(new(30.0, 31.0, 15), default);
+            .Handle(new(30.0, 31.0, 15), TestContext.Current.CancellationToken);
         Assert.Equal(["near", "corner"], result.Value.Items.Select(i => i.Name));
         Assert.All(result.Value.Items, i => Assert.True(i.DistanceKm <= 15));
     }

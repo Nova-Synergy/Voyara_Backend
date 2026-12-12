@@ -19,7 +19,7 @@ public sealed class AwarenessArticlesHandlersTests
         var repo = new FakeAwarenessArticleRepository();
         var handler = new GetAwarenessArticlesQueryHandler(repo);
 
-        var result = await handler.Handle(new GetAwarenessArticlesQuery(0, 20), CancellationToken.None);
+        var result = await handler.Handle(new GetAwarenessArticlesQuery(0, 20), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(1, repo.LastPageNumber);
@@ -35,13 +35,13 @@ public sealed class AwarenessArticlesHandlersTests
 
         var createResult = await create.Handle(
             new CreateAwarenessArticleCommand("Tip", "Body", "Safety", "Gov"),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(createResult.IsSuccess);
         Assert.Single(repo.Articles);
 
         var delete = new DeleteAwarenessArticleCommandHandler(repo, uow);
-        var deleteResult = await delete.Handle(new DeleteAwarenessArticleCommand(createResult.Value), CancellationToken.None);
+        var deleteResult = await delete.Handle(new DeleteAwarenessArticleCommand(createResult.Value), TestContext.Current.CancellationToken);
 
         Assert.True(deleteResult.IsSuccess);
         Assert.Empty(repo.Articles);
@@ -53,7 +53,7 @@ public sealed class AwarenessArticlesHandlersTests
         var repo = new FakeAwarenessArticleRepository();
         var handler = new GetAwarenessArticleByIdQueryHandler(repo);
 
-        var result = await handler.Handle(new GetAwarenessArticleByIdQuery(Guid.NewGuid()), CancellationToken.None);
+        var result = await handler.Handle(new GetAwarenessArticleByIdQuery(Guid.NewGuid()), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.NotFound, result.Error.Type);

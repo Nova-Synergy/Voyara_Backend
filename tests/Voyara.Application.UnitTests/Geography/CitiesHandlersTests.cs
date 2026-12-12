@@ -22,7 +22,7 @@ public sealed class CitiesHandlersTests
 
         var result = await handler.Handle(
             new CreateCityCommand(99, 30.0444, 31.2357),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.NotFound, result.Error.Type);
@@ -39,7 +39,7 @@ public sealed class CitiesHandlersTests
 
         var result = await handler.Handle(
             new CreateCityCommand(country.Id, 30.0444, 31.2357),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Single(country.Cities);
@@ -57,7 +57,7 @@ public sealed class CitiesHandlersTests
 
         var result = await handler.Handle(
             new UpdateCityCommand(city.Id, 31.2, 29.9),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(31.2, city.Latitude);
@@ -77,14 +77,14 @@ public sealed class CitiesHandlersTests
 
         var res1 = await deactivate.Handle(
             new DeactivateCityCommand(city.Id),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(res1.IsSuccess);
         Assert.False(city.IsActive);
 
         var res2 = await deactivate.Handle(
             new DeactivateCityCommand(city.Id),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(res2.IsFailure);
         Assert.Equal(ErrorType.Conflict, res2.Error.Type);
@@ -93,7 +93,7 @@ public sealed class CitiesHandlersTests
 
         var res3 = await activate.Handle(
             new ActivateCityCommand(city.Id),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(res3.IsSuccess);
         Assert.True(city.IsActive);

@@ -49,7 +49,7 @@ public sealed class DestinationsHandlersTests
 
         var result = await handler.Handle(
             cmd,
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Single(repo.Destinations);
@@ -73,7 +73,7 @@ public sealed class DestinationsHandlersTests
                 60,
                 30.0,
                 31.0),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.NotFound, result.Error.Type);
@@ -112,7 +112,7 @@ public sealed class DestinationsHandlersTests
                 120,
                 31.0,
                 32.0),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Conflict, result.Error.Type);
@@ -153,7 +153,7 @@ public sealed class DestinationsHandlersTests
                 120,
                 31.0,
                 32.0),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(newCity, destination.CityId);

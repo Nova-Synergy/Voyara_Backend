@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Voyara.Domain.Entities.Catalog;
 using Voyara.Domain.Entities.Localization;
+using Voyara.Domain.Enums;
 using Voyara.Domain.ValueObjects;
 using Voyara.Infrastructure.Persistence;
 
@@ -60,8 +61,36 @@ public sealed class CatalogSeedModule(
                 throw new InvalidDataException("Catalog/destinations.json contains an empty destination identifier.");
             }
 
-            if (await dbContext.Destinations.AnyAsync(destination => destination.Id == record.Id, cancellationToken))
+            var existingDestination = await dbContext.Destinations
+                .Include(destination => destination.Images)
+                .FirstOrDefaultAsync(destination => destination.Id == record.Id, cancellationToken);
+            if (existingDestination is not null)
             {
+                if (existingDestination.Status != DestinationStatus.Archived)
+                {
+                    foreach (var imageUrl in record.Images)
+                    {
+                        if (!existingDestination.Images.Any(image =>
+                                string.Equals(image.Url, imageUrl, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            existingDestination.AddImage(imageUrl);
+                        }
+                    }
+
+                    var seededImageUrls = record.Images.ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    if (existingDestination.Images.Count == seededImageUrls.Count
+                        && existingDestination.Images.All(image => seededImageUrls.Contains(image.Url))
+                        && record.Images.Count > 0)
+                    {
+                        var seedCover = existingDestination.Images.FirstOrDefault(image =>
+                            string.Equals(image.Url, record.Images[0], StringComparison.OrdinalIgnoreCase));
+                        if (seedCover is not null && !seedCover.IsCover)
+                        {
+                            existingDestination.SetCoverImage(seedCover.Id);
+                        }
+                    }
+                }
+
                 skipped++;
                 continue;
             }

@@ -26,7 +26,7 @@ public sealed class RegisterUserTests
     [Fact]
     public async Task Register_NewEmail_CreatesTouristWithHashedPassword()
     {
-        var result = await _handler.Handle(Command(), CancellationToken.None);
+        var result = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         var user = Assert.Single(_users.Users);
@@ -46,7 +46,7 @@ public sealed class RegisterUserTests
     {
         _users.Users.Add(IdentityTestData.CreateUser());
 
-        var result = await _handler.Handle(Command(email), CancellationToken.None);
+        var result = await _handler.Handle(Command(email), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Conflict, result.Error.Type);
@@ -63,8 +63,8 @@ public sealed class RegisterUserTests
         _unitOfWork.FailOnSave = call => call == 1 ? null : new UniqueConstraintViolationException("IX_users_email");
 
         var results = await Task.WhenAll(
-            _handler.Handle(Command(), CancellationToken.None),
-            _handler.Handle(Command(), CancellationToken.None));
+            _handler.Handle(Command(), TestContext.Current.CancellationToken),
+            _handler.Handle(Command(), TestContext.Current.CancellationToken));
 
         Assert.Equal(1, results.Count(r => r.IsSuccess));
         var failed = Assert.Single(results, r => r.IsFailure);
@@ -78,7 +78,7 @@ public sealed class RegisterUserTests
         _unitOfWork.FailOnSave = _ => new InvalidOperationException("database unavailable");
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _handler.Handle(Command(), CancellationToken.None));
+            () => _handler.Handle(Command(), TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class RegisterUserTests
     {
         _roles.Roles.Clear();
 
-        var result = await _handler.Handle(Command(), CancellationToken.None);
+        var result = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Failure, result.Error.Type);
@@ -97,7 +97,7 @@ public sealed class RegisterUserTests
     [Fact]
     public async Task Register_EmailRejectedByDomain_ReturnsValidationError()
     {
-        var result = await _handler.Handle(Command("not-an-email"), CancellationToken.None);
+        var result = await _handler.Handle(Command("not-an-email"), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Validation, result.Error.Type);

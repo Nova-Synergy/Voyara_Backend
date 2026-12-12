@@ -46,11 +46,11 @@ public sealed class CacheResilienceTests
         var options = Options.Create(new RedisOptions { ConnectionString = "127.0.0.1:1,connectTimeout=100" });
         var cache = new RedisCacheService(options, NullLogger<RedisCacheService>.Instance);
 
-        var cached = await cache.GetAsync<Result<string>>("missing-key");
+        var cached = await cache.GetAsync<Result<string>>("missing-key", TestContext.Current.CancellationToken);
         Assert.Null(cached);
 
-        await cache.SetAsync("key", Result.Success("val"), TimeSpan.FromMinutes(5), ["destinations"]);
-        await cache.RemoveAsync("key");
-        await cache.RemoveByTagAsync("destinations");
+        await cache.SetAsync("key", Result.Success("val"), TimeSpan.FromMinutes(5), ["destinations"], TestContext.Current.CancellationToken);
+        await cache.RemoveAsync("key", TestContext.Current.CancellationToken);
+        await cache.RemoveByTagAsync("destinations", TestContext.Current.CancellationToken);
     }
 }

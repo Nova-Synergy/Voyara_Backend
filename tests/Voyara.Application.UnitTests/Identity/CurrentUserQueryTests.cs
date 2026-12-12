@@ -30,7 +30,7 @@ public sealed class CurrentUserQueryTests
 
         var result = await _handler.Handle(
             new GetCurrentUserQuery(),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(user.Id, result.Value.Id);
@@ -44,7 +44,7 @@ public sealed class CurrentUserQueryTests
     {
         var result = await _handler.Handle(
             new GetCurrentUserQuery(),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Unauthenticated, result.Error.Type);
@@ -57,7 +57,7 @@ public sealed class CurrentUserQueryTests
 
         var result = await _handler.Handle(
             new GetCurrentUserQuery(),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(ErrorType.NotFound, result.Error.Type);
     }
@@ -73,7 +73,7 @@ public sealed class CurrentUserQueryTests
 
         var result = await _handler.Handle(
             new GetCurrentUserQuery(),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.Equal(ErrorType.Unauthenticated, result.Error.Type);
         Assert.Equal("Auth.AccountDeactivated", result.Error.Code);

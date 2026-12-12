@@ -133,7 +133,7 @@ public sealed class CultureRulesTests
     private async Task<Guid> Seed(CreateLocalRuleCommand command)
     {
         var result = await new CreateLocalRuleCommandHandler(
-            _repo, _lookup, _uow, _cache).Handle(command, default);
+            _repo, _lookup, _uow, _cache).Handle(command, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess, result.IsFailure ? result.Error.ToString() : "");
 
@@ -156,7 +156,7 @@ public sealed class CultureRulesTests
     {
         var result = await new CreateLocalRuleCommandHandler(
             _repo, _lookup, _uow, _cache)
-            .Handle(Create(RuleKind.Customs, RuleType.Religious), default);
+            .Handle(Create(RuleKind.Customs, RuleType.Religious), TestContext.Current.CancellationToken);
 
         Assert.Equal("LocalRule.TypeNotInKind", result.Error.Code);
         Assert.Empty(_repo.Rules);
@@ -172,7 +172,7 @@ public sealed class CultureRulesTests
     {
         var result = await new CreateLocalRuleCommandHandler(
             _repo, _lookup, _uow, _cache)
-            .Handle(Create(scope: scope, scopeId: id), default);
+            .Handle(Create(scope: scope, scopeId: id), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Empty(_repo.Rules);
@@ -184,7 +184,7 @@ public sealed class CultureRulesTests
         _lookup.Exists = false;
 
         var result = await new CreateLocalRuleCommandHandler(
-            _repo, _lookup, _uow, _cache).Handle(Create(), default);
+            _repo, _lookup, _uow, _cache).Handle(Create(), TestContext.Current.CancellationToken);
 
         Assert.Equal("LocalRule.ScopeTargetNotFound", result.Error.Code);
     }
@@ -194,7 +194,7 @@ public sealed class CultureRulesTests
     {
         var result = await new CreateLocalRuleCommandHandler(
             _repo, _lookup, _uow, _cache)
-            .Handle(Create(official: true, source: " "), default);
+            .Handle(Create(official: true, source: " "), TestContext.Current.CancellationToken);
 
         Assert.Equal("LocalRule.OfficialRuleRequiresSource", result.Error.Code);
     }
@@ -206,12 +206,12 @@ public sealed class CultureRulesTests
         var handler = new UpdateLocalRuleCommandHandler(_repo, _uow, _cache);
 
         var bad = await handler.Handle(
-            new(RuleKind.Culture, id, RuleType.LocalLaw, false, null), default);
+            new(RuleKind.Culture, id, RuleType.LocalLaw, false, null), TestContext.Current.CancellationToken);
 
         Assert.Equal("LocalRule.TypeNotInKind", bad.Error.Code);
 
         var ok = await handler.Handle(
-            new(RuleKind.Culture, id, RuleType.Behavior, true, "Ministry"), default);
+            new(RuleKind.Culture, id, RuleType.Behavior, true, "Ministry"), TestContext.Current.CancellationToken);
 
         Assert.True(ok.IsSuccess);
         Assert.Equal(RuleType.Behavior, _repo.Rules[0].Type);
@@ -225,7 +225,7 @@ public sealed class CultureRulesTests
 
         var result = await new DeleteLocalRuleCommandHandler(
             _repo, _uow, _cache)
-            .Handle(new(RuleKind.LocalRules, id), default);
+            .Handle(new(RuleKind.LocalRules, id), TestContext.Current.CancellationToken);
 
         Assert.Equal("LocalRule.NotFound", result.Error.Code);
         Assert.False(_repo.Rules[0].IsDeleted);
@@ -238,12 +238,12 @@ public sealed class CultureRulesTests
         var handler = new SetLocalRuleTranslationCommandHandler(_repo, _uow, _cache);
 
         Assert.True((await handler.Handle(
-            new(RuleKind.Culture, id, "ar", "عنوان", "نص"), default)).IsSuccess);
+            new(RuleKind.Culture, id, "ar", "عنوان", "نص"), TestContext.Current.CancellationToken)).IsSuccess);
 
         Assert.Equal(2, _repo.Rules[0].Translations.Count);
 
         Assert.True((await handler.Handle(
-            new(RuleKind.Culture, id, "AR", "New", "Text"), default)).IsSuccess);
+            new(RuleKind.Culture, id, "AR", "New", "Text"), TestContext.Current.CancellationToken)).IsSuccess);
 
         Assert.Equal(2, _repo.Rules[0].Translations.Count);
 
@@ -260,7 +260,7 @@ public sealed class CultureRulesTests
 
         var result = await new RemoveLocalRuleTranslationCommandHandler(
             _repo, _uow, _cache)
-            .Handle(new(RuleKind.Culture, id, "en"), default);
+            .Handle(new(RuleKind.Culture, id, "en"), TestContext.Current.CancellationToken);
 
         Assert.Equal("LocalRule.CannotRemoveLastTranslation", result.Error.Code);
     }
@@ -272,13 +272,13 @@ public sealed class CultureRulesTests
         var handler = new DeleteLocalRuleCommandHandler(_repo, _uow, _cache);
 
         Assert.True((await handler.Handle(
-            new(RuleKind.Culture, id), default)).IsSuccess);
+            new(RuleKind.Culture, id), TestContext.Current.CancellationToken)).IsSuccess);
 
         Assert.True(_repo.Rules[0].IsDeleted);
 
         Assert.Equal(
             "LocalRule.NotFound",
-            (await handler.Handle(new(RuleKind.Culture, id), default)).Error.Code);
+            (await handler.Handle(new(RuleKind.Culture, id), TestContext.Current.CancellationToken)).Error.Code);
     }
 
     [Fact]
@@ -287,11 +287,11 @@ public sealed class CultureRulesTests
         var id = await Seed(Create());
         var before = _repo.Rules[0].LastReviewedAt;
 
-        await Task.Delay(5);
+        await Task.Delay(5, TestContext.Current.CancellationToken);
 
         var result = await new MarkLocalRuleReviewedCommandHandler(
             _repo, _uow, _cache)
-            .Handle(new(RuleKind.Culture, id), default);
+            .Handle(new(RuleKind.Culture, id), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.True(_repo.Rules[0].LastReviewedAt > before);
@@ -303,13 +303,13 @@ public sealed class CultureRulesTests
         var id = await Seed(Create(RuleKind.Customs, RuleType.DressCode));
         var handler = new GetLocalRuleByIdQueryHandler(_repo);
 
-        var ok = await handler.Handle(new(RuleKind.Customs, id), default);
+        var ok = await handler.Handle(new(RuleKind.Customs, id), TestContext.Current.CancellationToken);
 
         Assert.Equal(RuleKind.Customs, ok.Value.Kind);
         Assert.Equal("City", ok.Value.ScopeType.ToString());
 
         Assert.True((await handler.Handle(
-            new(RuleKind.Culture, id), default)).IsFailure);
+            new(RuleKind.Culture, id), TestContext.Current.CancellationToken)).IsFailure);
     }
 
     [Fact]
@@ -321,7 +321,7 @@ public sealed class CultureRulesTests
         await Seed(Create(RuleKind.LocalRules, RuleType.Safety, ScopeType.City, OtherCityId));
 
         var handler = new GetDestinationCultureRulesQueryHandler(_lookup, _repo);
-        var result = await handler.Handle(new(_lookup.DestinationId, "en", null), default);
+        var result = await handler.Handle(new(_lookup.DestinationId, "en", null), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Single(result.Value.Culture);
@@ -330,7 +330,7 @@ public sealed class CultureRulesTests
         Assert.Equal(ScopeType.Destination, result.Value.LocalRules[0].Level);
 
         var onlyCustoms = await handler.Handle(
-            new(_lookup.DestinationId, "en", RuleKind.Customs), default);
+            new(_lookup.DestinationId, "en", RuleKind.Customs), TestContext.Current.CancellationToken);
 
         Assert.Empty(onlyCustoms.Value.Culture);
         Assert.Single(onlyCustoms.Value.Customs);
@@ -344,7 +344,7 @@ public sealed class CultureRulesTests
         await Seed(Create(RuleKind.Culture, RuleType.Religious, ScopeType.City, CityId));
 
         var result = await new GetDestinationCultureRulesQueryHandler(_lookup, _repo)
-            .Handle(new(_lookup.DestinationId, null, null), default);
+            .Handle(new(_lookup.DestinationId, null, null), TestContext.Current.CancellationToken);
 
         Assert.Equal(
             [ScopeType.Destination, ScopeType.City, ScopeType.Country],
@@ -357,13 +357,13 @@ public sealed class CultureRulesTests
         var id = await Seed(Create(scope: ScopeType.City, scopeId: CityId, lang: "en"));
         var set = new SetLocalRuleTranslationCommandHandler(_repo, _uow, _cache);
 
-        await set.Handle(new(RuleKind.Culture, id, "ar", "AR", "x"), default);
-        await set.Handle(new(RuleKind.Culture, id, "fr", "FR", "x"), default);
+        await set.Handle(new(RuleKind.Culture, id, "ar", "AR", "x"), TestContext.Current.CancellationToken);
+        await set.Handle(new(RuleKind.Culture, id, "fr", "FR", "x"), TestContext.Current.CancellationToken);
 
         var handler = new GetDestinationCultureRulesQueryHandler(_lookup, _repo);
 
         async Task<string> Lang(string l) =>
-            (await handler.Handle(new(_lookup.DestinationId, l, null), default))
+            (await handler.Handle(new(_lookup.DestinationId, l, null), TestContext.Current.CancellationToken))
             .Value.Culture[0].LanguageCode;
 
         Assert.Equal("fr", await Lang("fr"));
@@ -377,7 +377,7 @@ public sealed class CultureRulesTests
         await Seed(Create(scope: ScopeType.City, scopeId: CityId, lang: "ar"));
 
         var result = await new GetDestinationCultureRulesQueryHandler(_lookup, _repo)
-            .Handle(new(_lookup.DestinationId, "de", null), default);
+            .Handle(new(_lookup.DestinationId, "de", null), TestContext.Current.CancellationToken);
 
         Assert.Equal("ar", result.Value.Culture[0].LanguageCode);
     }
@@ -389,12 +389,12 @@ public sealed class CultureRulesTests
 
         Assert.Equal(
             "Destination.NotFound",
-            (await handler.Handle(new(Guid.NewGuid(), "en", null), default)).Error.Code);
+            (await handler.Handle(new(Guid.NewGuid(), "en", null), TestContext.Current.CancellationToken)).Error.Code);
 
         _lookup.Published = false;
 
         Assert.True((await handler.Handle(
-            new(_lookup.DestinationId, "en", null), default)).IsFailure);
+            new(_lookup.DestinationId, "en", null), TestContext.Current.CancellationToken)).IsFailure);
     }
 
     [Fact]

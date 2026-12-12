@@ -27,7 +27,7 @@ public sealed class LogoutTests
     [Fact]
     public async Task Logout_ActiveToken_RevokesItAndPersists()
     {
-        var result = await _handler.Handle(Command(), CancellationToken.None);
+        var result = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.NotNull(Token.RevokedAt);
@@ -38,11 +38,11 @@ public sealed class LogoutTests
     [Fact]
     public async Task Logout_AlreadyRevokedToken_SucceedsAndKeepsOriginalRevocationTime()
     {
-        await _handler.Handle(Command(), CancellationToken.None);
+        await _handler.Handle(Command(), TestContext.Current.CancellationToken);
         var revokedAt = Token.RevokedAt;
         _clock.UtcNow = _clock.UtcNow.AddHours(1);
 
-        var result = await _handler.Handle(Command(), CancellationToken.None);
+        var result = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(revokedAt, Token.RevokedAt);
@@ -53,7 +53,7 @@ public sealed class LogoutTests
     {
         _clock.UtcNow = _clock.UtcNow.AddDays(30);
 
-        var result = await _handler.Handle(Command(), CancellationToken.None);
+        var result = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
     }
@@ -61,7 +61,7 @@ public sealed class LogoutTests
     [Fact]
     public async Task Logout_UnknownToken_SucceedsWithoutSaving()
     {
-        var result = await _handler.Handle(Command("does-not-exist"), CancellationToken.None);
+        var result = await _handler.Handle(Command("does-not-exist"), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(0, _unitOfWork.SaveCalls);
@@ -73,7 +73,7 @@ public sealed class LogoutTests
     {
         _unitOfWork.FailOnSave = _ => new ConcurrencyConflictException();
 
-        var result = await _handler.Handle(Command(), CancellationToken.None);
+        var result = await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
     }
@@ -83,7 +83,7 @@ public sealed class LogoutTests
     {
         _user.IssueRefreshToken("rt:other-session", _clock.UtcNow.AddDays(14), _clock.UtcNow);
 
-        await _handler.Handle(Command(), CancellationToken.None);
+        await _handler.Handle(Command(), TestContext.Current.CancellationToken);
 
         Assert.NotNull(_user.RefreshTokens.Single(t => t.TokenHash == "rt:" + IdentityTestData.SeedRefreshToken).RevokedAt);
         Assert.Null(_user.RefreshTokens.Single(t => t.TokenHash == "rt:other-session").RevokedAt);

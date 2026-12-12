@@ -49,7 +49,7 @@ public sealed class JourneyHandlersTests
             new AddJourneyItemCommand(
                 Guid.NewGuid(), 1, Guid.NewGuid(), null,
                 TimeSpan.FromHours(9), TimeSpan.FromHours(11), "Walking"),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.NotFound, result.Error.Type);
@@ -70,7 +70,7 @@ public sealed class JourneyHandlersTests
             new AddJourneyItemCommand(
                 journey.Id, 1, Guid.NewGuid(), null,
                 TimeSpan.FromHours(9), TimeSpan.FromHours(11), "Walking"),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.NotFound, result.Error.Type);
@@ -102,7 +102,7 @@ public sealed class JourneyHandlersTests
                 TimeSpan.FromHours(9),
                 TimeSpan.FromHours(11),
                 "Car"),
-            CancellationToken.None);
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(1, uow.SaveCalls);

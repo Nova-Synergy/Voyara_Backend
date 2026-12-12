@@ -19,7 +19,7 @@ public sealed class CountriesHandlersTests
         var uow = new FakeUnitOfWork();
         var handler = new CreateCountryCommandHandler(repo, uow);
 
-        var result = await handler.Handle(new CreateCountryCommand("eg", "egp", "Africa/Cairo"), CancellationToken.None);
+        var result = await handler.Handle(new CreateCountryCommand("eg", "egp", "Africa/Cairo"), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Single(repo.Countries);
@@ -36,7 +36,7 @@ public sealed class CountriesHandlersTests
         var uow = new FakeUnitOfWork();
         var handler = new CreateCountryCommandHandler(repo, uow);
 
-        var result = await handler.Handle(new CreateCountryCommand("eg", "EGP", "Africa/Cairo"), CancellationToken.None);
+        var result = await handler.Handle(new CreateCountryCommand("eg", "EGP", "Africa/Cairo"), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Conflict, result.Error.Type);
@@ -50,7 +50,7 @@ public sealed class CountriesHandlersTests
         var uow = new FakeUnitOfWork();
         var handler = new UpdateCountryCommandHandler(repo, uow);
 
-        var result = await handler.Handle(new UpdateCountryCommand(99, "USD", "America/New_York"), CancellationToken.None);
+        var result = await handler.Handle(new UpdateCountryCommand(99, "USD", "America/New_York"), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.NotFound, result.Error.Type);
@@ -65,7 +65,7 @@ public sealed class CountriesHandlersTests
         var uow = new FakeUnitOfWork();
         var handler = new UpdateCountryCommandHandler(repo, uow);
 
-        var result = await handler.Handle(new UpdateCountryCommand(country.Id, "usd", "UTC"), CancellationToken.None);
+        var result = await handler.Handle(new UpdateCountryCommand(country.Id, "usd", "UTC"), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal("USD", country.DefaultCurrency);
@@ -82,16 +82,16 @@ public sealed class CountriesHandlersTests
         var uow = new FakeUnitOfWork();
 
         var deactivate = new DeactivateCountryCommandHandler(repo, uow);
-        var res1 = await deactivate.Handle(new DeactivateCountryCommand(country.Id), CancellationToken.None);
+        var res1 = await deactivate.Handle(new DeactivateCountryCommand(country.Id), TestContext.Current.CancellationToken);
         Assert.True(res1.IsSuccess);
         Assert.False(country.IsActive);
 
-        var res2 = await deactivate.Handle(new DeactivateCountryCommand(country.Id), CancellationToken.None);
+        var res2 = await deactivate.Handle(new DeactivateCountryCommand(country.Id), TestContext.Current.CancellationToken);
         Assert.True(res2.IsFailure);
         Assert.Equal(ErrorType.Conflict, res2.Error.Type);
 
         var activate = new ActivateCountryCommandHandler(repo, uow);
-        var res3 = await activate.Handle(new ActivateCountryCommand(country.Id), CancellationToken.None);
+        var res3 = await activate.Handle(new ActivateCountryCommand(country.Id), TestContext.Current.CancellationToken);
         Assert.True(res3.IsSuccess);
         Assert.True(country.IsActive);
     }
