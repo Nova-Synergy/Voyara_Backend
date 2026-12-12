@@ -5,6 +5,8 @@ using Voyara.Application.Catalog.Commands.ArchiveDestination;
 using Voyara.Application.Catalog.Commands.CreateDestination;
 using Voyara.Application.Catalog.Commands.PublishDestination;
 using Voyara.Application.Catalog.Commands.UpdateDestination;
+using Voyara.Application.Catalog.Queries.GetAdminDestinations;
+using Voyara.Domain.Enums;
 
 namespace Voyara.Api.Controllers.Catalog;
 
@@ -13,6 +15,21 @@ namespace Voyara.Api.Controllers.Catalog;
 [Route("api/v1/admin/[controller]")]
 public sealed class AdminDestinationsController : BaseApiController
 {
+    /// <summary>Lists destinations of every status (draft, published, archived) for administration.</summary>
+    [HttpGet]
+    public async Task<IActionResult> List(
+        [FromQuery] string? search,
+        [FromQuery] DestinationStatus? status,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+        => HandleResult(await Sender.Send(new GetAdminDestinationsQuery(search, status, page, pageSize), cancellationToken));
+
+    /// <summary>Returns one destination of any status.</summary>
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
+        => HandleResult(await Sender.Send(new GetAdminDestinationByIdQuery(id), cancellationToken));
+
 /// <summary>Creates a destination in Draft status from the supplied destination details.</summary>
 /// <remarks>HTTP POST /api/v1/admin/AdminDestinations. Requires authentication and administrator authorization.</remarks>
 /// <param name="command">Validated body containing the values required for this operation.</param>
