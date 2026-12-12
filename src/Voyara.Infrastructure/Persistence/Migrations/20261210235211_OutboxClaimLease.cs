@@ -8,6 +8,12 @@ namespace Voyara.Infrastructure.Persistence.Migrations
     /// <inheritdoc />
     public partial class OutboxClaimLease : Migration
     {
+        private static readonly string[] OutboxClaimPredicateColumns =
+            { "ProcessedAt", "ClaimedUntil", "NextRetryAt", "OccurredOn" };
+
+        private static readonly string[] CityTransportCityIdTransportTypeIdColumns =
+            { "CityId", "TransportTypeId" };
+
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -34,13 +40,13 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_outbox_messages_ClaimPredicate",
                 table: "outbox_messages",
-                columns: new[] { "ProcessedAt", "ClaimedUntil", "NextRetryAt", "OccurredOn" },
+                columns: OutboxClaimPredicateColumns,
                 filter: "[ProcessedAt] IS NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_city_transports_CityId_TransportTypeId",
                 table: "city_transports",
-                columns: new[] { "CityId", "TransportTypeId" },
+                columns: CityTransportCityIdTransportTypeIdColumns,
                 unique: true,
                 filter: "[IsDeleted] = 0");
 
@@ -79,9 +85,9 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_city_transports_CityId_TransportTypeId",
                 table: "city_transports",
-                columns: new[] { "CityId", "TransportTypeId" },
+                columns: CityTransportCityIdTransportTypeIdColumns,
                 unique: true,
-                filter: "\"IsDeleted\" = false");
+                filter: "[IsDeleted] = 0");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_ChatMessage_Users_UserId",

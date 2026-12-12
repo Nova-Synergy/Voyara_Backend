@@ -1,3 +1,4 @@
+
 namespace Voyara.SharedKernel.ValueObjects;
 
 /// <summary>
@@ -6,13 +7,10 @@ namespace Voyara.SharedKernel.ValueObjects;
 /// </summary>
 public abstract class ValueObject
 {
-    /// <summary>Returns the components that participate in equality.</summary>
+    /// <summary>
+    /// Returns the components that participate in equality.
+    /// </summary>
     protected abstract IEnumerable<object?> GetEqualityComponents();
-
-    public static bool operator ==(ValueObject? left, ValueObject? right) =>
-        left is null ? right is null : left.Equals(right);
-
-    public static bool operator !=(ValueObject? left, ValueObject? right) => !(left == right);
 
     /// <inheritdoc />
     public override bool Equals(object? obj)
@@ -22,11 +20,14 @@ public abstract class ValueObject
             return false;
         }
 
-        return GetEqualityComponents().SequenceEqual(other.GetEqualityComponents());
+        return GetEqualityComponents()
+            .SequenceEqual(other.GetEqualityComponents());
     }
 
     /// <inheritdoc />
     public override int GetHashCode() =>
         GetEqualityComponents()
-            .Aggregate(17, (hash, component) => hash * 31 + (component?.GetHashCode() ?? 0));
+            .Aggregate(
+                17,
+                (hash, component) => hash * 31 + (component?.GetHashCode() ?? 0));
 }

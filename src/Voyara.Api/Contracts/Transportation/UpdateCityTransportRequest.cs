@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Voyara.Api.Contracts.Transportation;
 
@@ -10,8 +11,8 @@ namespace Voyara.Api.Contracts.Transportation;
 /// <param name="SafetyInfo">Optional safety tips (up to 2000 characters).</param>
 public sealed record UpdateCityTransportRequest(
     string Description,
-  
-    [Required]  decimal ApproxCost,
+
+    [property: JsonRequired] decimal ApproxCost,
     string Currency,
     string OperatingHours,
     string? SafetyInfo);

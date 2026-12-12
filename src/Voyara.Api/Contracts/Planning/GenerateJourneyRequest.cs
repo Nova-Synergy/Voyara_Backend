@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Voyara.Api.Contracts.Planning;
 
@@ -7,8 +8,8 @@ namespace Voyara.Api.Contracts.Planning;
 /// </summary>
 public sealed record GenerateJourneyRequest(
     string? Title,
-    
-    [Required]int DurationDays,
+
+   [property: JsonRequired] int DurationDays,
     IReadOnlyList<string>? Interests,
     string? TravelStyle,
     string? TransportPreference,

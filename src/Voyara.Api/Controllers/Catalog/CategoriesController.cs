@@ -27,7 +27,7 @@ public sealed class CategoriesController : BaseApiController
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
 /// <response code="500">An unexpected server error occurred.</response>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<global::Voyara.Domain.Entities.Catalog.Category>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IReadOnlyList<CategoryResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
@@ -74,7 +74,7 @@ public sealed class CategoriesController : BaseApiController
 /// <response code="404">The requested resource could not be found.</response>
 /// <response code="500">An unexpected server error occurred.</response>
     [HttpGet("{id:guid}")]
-    [ProducesResponseType(typeof(global::Voyara.Domain.Entities.Catalog.Category), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(CategoryResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]

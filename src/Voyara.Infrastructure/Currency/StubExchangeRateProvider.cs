@@ -1,3 +1,4 @@
+
 using Voyara.Application.Abstractions;
 using Voyara.SharedKernel.Results;
 
@@ -9,7 +10,7 @@ namespace Voyara.Infrastructure.Currency;
 /// </summary>
 public sealed class StubExchangeRateProvider : IExchangeRateProvider
 {
-    private static readonly IReadOnlyDictionary<string, decimal> Rates = new Dictionary<string, decimal>
+    private static readonly Dictionary<string, decimal> Rates = new()
     {
         ["USD:EUR"] = 0.92m,
         ["EUR:USD"] = 1.09m,
@@ -18,16 +19,26 @@ public sealed class StubExchangeRateProvider : IExchangeRateProvider
     };
 
     /// <inheritdoc />
-    public Task<Result<decimal>> GetRateAsync(string baseCurrency, string targetCurrency, CancellationToken cancellationToken = default)
+    public Task<Result<decimal>> GetRateAsync(
+        string baseCurrency,
+        string targetCurrency,
+        CancellationToken cancellationToken = default)
     {
-        if (string.Equals(baseCurrency, targetCurrency, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(
+            baseCurrency,
+            targetCurrency,
+            StringComparison.OrdinalIgnoreCase))
         {
             return Task.FromResult(Result.Success(1.0m));
         }
 
-        return Rates.TryGetValue($"{baseCurrency.ToUpperInvariant()}:{targetCurrency.ToUpperInvariant()}", out var rate)
+        var key = $"{baseCurrency.ToUpperInvariant()}:{targetCurrency.ToUpperInvariant()}";
+
+        return Rates.TryGetValue(key, out var rate)
             ? Task.FromResult(Result.Success(rate))
-            : Task.FromResult(Result.Failure<decimal>(Error.Failure(
-                "Fx.RateUnavailable", $"No rate available for {baseCurrency}->{targetCurrency}.")));
+            : Task.FromResult(Result.Failure<decimal>(
+                Error.Failure(
+                    "Fx.RateUnavailable",
+                    $"No rate available for {baseCurrency}->{targetCurrency}.")));
     }
 }

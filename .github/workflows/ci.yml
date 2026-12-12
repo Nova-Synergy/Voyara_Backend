@@ -11,10 +11,6 @@ on:
       - main
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pull-requests: read
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -29,6 +25,10 @@ jobs:
   build-and-test:
     name: Build & Test (.NET 10)
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
     env:
       VOYARA_TEST_SQL_REQUIRED: "true"
 
@@ -91,6 +91,11 @@ jobs:
     needs: build-and-test
     if: ${{ vars.SONAR_ENABLED == 'true' }}
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pull-requests: read
+
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       VOYARA_TEST_SQL_REQUIRED: "true"

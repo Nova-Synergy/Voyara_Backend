@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using Voyara.Domain.Enums;
 
 namespace Voyara.Api.Contracts.Planning;
@@ -13,9 +14,9 @@ namespace Voyara.Api.Contracts.Planning;
 /// <param name="JourneyId">Optional identifier of an existing journey to link.</param>
 public sealed record CreateTripRequest(
     string Title,
-  
-    [Required]  DateOnly StartDate,
-   
-    [Required] DateOnly EndDate,
+
+    [property: JsonRequired] DateOnly StartDate,
+
+  [property: JsonRequired] DateOnly EndDate,
     Visibility Visibility = Visibility.Private,
     Guid? JourneyId = null);

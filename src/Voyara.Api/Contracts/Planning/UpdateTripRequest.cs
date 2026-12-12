@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using Voyara.Domain.Enums;
 
 namespace Voyara.Api.Contracts.Planning;
@@ -13,10 +14,10 @@ namespace Voyara.Api.Contracts.Planning;
 /// <param name="Status">Optional new lifecycle status progression.</param>
 public sealed record UpdateTripRequest(
     string Title,
-   
-    [Required] DateOnly StartDate,
-    
-    [Required]DateOnly EndDate,
-    
-    [Required]Visibility Visibility,
+
+  [property: JsonRequired] DateOnly StartDate,
+
+    [property: JsonRequired] DateOnly EndDate,
+
+    [property: JsonRequired] Visibility Visibility,
     TripStatus? Status = null);

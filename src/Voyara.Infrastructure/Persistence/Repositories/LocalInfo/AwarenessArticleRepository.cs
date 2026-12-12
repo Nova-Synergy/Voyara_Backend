@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.LocalInfo;
 using Voyara.Domain.Enums;
@@ -5,17 +6,27 @@ using Voyara.Domain.Repositories.LocalInfo;
 
 namespace Voyara.Infrastructure.Persistence.Repositories.LocalInfo;
 
-/// <summary>EF Core implementation of <see cref="IAwarenessArticleRepository"/>.</summary>
+/// <summary>
+/// EF Core implementation of <see cref="IAwarenessArticleRepository"/>.
+/// </summary>
 public sealed class AwarenessArticleRepository : IAwarenessArticleRepository
 {
     private readonly VoyaraDbContext _context;
 
-    /// <summary>Creates the repository.</summary>
-    public AwarenessArticleRepository(VoyaraDbContext context) => _context = context;
+    /// <summary>
+    /// Creates the repository.
+    /// </summary>
+    public AwarenessArticleRepository(VoyaraDbContext context)
+        => _context = context;
 
     /// <inheritdoc />
-    public Task<AwarenessArticle?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-        => _context.AwarenessArticles.FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
+    public Task<AwarenessArticle?> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+        => _context.AwarenessArticles
+            .FirstOrDefaultAsync(
+                a => a.Id == id,
+                cancellationToken);
 
     /// <inheritdoc />
     public async Task<(IReadOnlyList<AwarenessArticle> Items, int TotalCount)> GetPagedAsync(
@@ -26,11 +37,13 @@ public sealed class AwarenessArticleRepository : IAwarenessArticleRepository
         string? searchTerm,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<AwarenessArticle> query = _context.AwarenessArticles.AsNoTracking();
+        IQueryable<AwarenessArticle> query =
+            _context.AwarenessArticles.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(topic))
         {
             var normalizedTopic = topic.Trim();
+
             query = query.Where(a => a.Topic == normalizedTopic);
         }
 
@@ -41,13 +54,16 @@ public sealed class AwarenessArticleRepository : IAwarenessArticleRepository
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            var term = searchTerm.Trim().ToLowerInvariant();
+            var term = searchTerm.Trim();
+            var pattern = $"%{term}%";
+
             query = query.Where(a =>
-                a.Title.ToLower().Contains(term)
-                || a.Body.ToLower().Contains(term));
+                EF.Functions.Like(a.Title, pattern) ||
+                EF.Functions.Like(a.Body, pattern));
         }
 
         var totalCount = await query.CountAsync(cancellationToken);
+
         var items = await query
             .OrderByDescending(a => a.LastReviewedAt)
             .ThenBy(a => a.Title)
@@ -69,8 +85,9 @@ public sealed class AwarenessArticleRepository : IAwarenessArticleRepository
 
         if (!string.IsNullOrWhiteSpace(topic))
         {
-            // The database collation decides case sensitivity; SQL Server's default is case-insensitive.
+            // The database collation decides case sensitivity.
             var normalized = topic.Trim();
+
             query = query.Where(a => a.Topic == normalized);
         }
 
@@ -81,8 +98,10 @@ public sealed class AwarenessArticleRepository : IAwarenessArticleRepository
     }
 
     /// <inheritdoc />
-    public void Add(AwarenessArticle article) => _context.AwarenessArticles.Add(article);
+    public void Add(AwarenessArticle article)
+        => _context.AwarenessArticles.Add(article);
 
     /// <inheritdoc />
-    public void Remove(AwarenessArticle article) => _context.AwarenessArticles.Remove(article);
+    public void Remove(AwarenessArticle article)
+        => _context.AwarenessArticles.Remove(article);
 }

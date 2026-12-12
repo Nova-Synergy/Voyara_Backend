@@ -1,3 +1,4 @@
+
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -17,7 +18,9 @@ using Voyara.SharedKernel.Results;
 
 namespace Voyara.Application.OfflineInformation.Services;
 
-/// <summary>Reads the catalog, rules, transport and local information and shapes them for offline use.</summary>
+/// <summary>
+/// Reads the catalog, rules, transport and local information and shapes them for offline use.
+/// </summary>
 public sealed class OfflineContentService : IOfflineContentService
 {
     private readonly IDestinationRepository _destinations;
@@ -57,7 +60,11 @@ public sealed class OfflineContentService : IOfflineContentService
         ResolvedOfflineFilter filter,
         CancellationToken cancellationToken = default)
     {
-        var ids = destinationIds.Where(id => id != Guid.Empty).Distinct().ToList();
+        var ids = destinationIds
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToList();
+
         if (ids.Count == 0)
             return [];
 
@@ -66,12 +73,19 @@ public sealed class OfflineContentService : IOfflineContentService
             .Where(d => d.Status == DestinationStatus.Published)
             .ToDictionary(d => d.Id);
 
-        var destinations = ids.Where(loaded.ContainsKey).Select(id => loaded[id]).ToList();
+        var destinations = ids
+            .Where(loaded.ContainsKey)
+            .Select(id => loaded[id])
+            .ToList();
+
         if (destinations.Count == 0)
             return [];
 
-        var rulesByDestination = await LoadRulesAsync(destinations, languages, filter, cancellationToken);
-        var transportByDestination = await LoadTransportAsync(destinations, filter, cancellationToken);
+        var rulesByDestination = await LoadRulesAsync(
+            destinations, languages, filter, cancellationToken);
+
+        var transportByDestination = await LoadTransportAsync(
+            destinations, filter, cancellationToken);
 
         return destinations
             .Select(d => ToResponse(
@@ -89,6 +103,7 @@ public sealed class OfflineContentService : IOfflineContentService
         CancellationToken cancellationToken = default)
     {
         IReadOnlyList<SafetyGuideResponse> guides = [];
+
         if (filter.Includes(OfflineSections.SafetyGuides))
         {
             guides = (await _safetyGuides.ListAsync(cancellationToken))
@@ -97,23 +112,38 @@ public sealed class OfflineContentService : IOfflineContentService
         }
 
         IReadOnlyList<EmbassyContactResponse> embassies = [];
+
         if (filter.Includes(OfflineSections.EmbassyContacts))
         {
             IReadOnlyCollection<string> hosts = filter.HostCountryCode is { } host
                 ? [host]
                 : defaultHostCountryCodes;
 
-            embassies = (await _embassies.ListAsync(hosts, filter.NationalityCode, cancellationToken))
+            embassies = (await _embassies.ListAsync(
+                    hosts, filter.NationalityCode, cancellationToken))
                 .Select(e => new EmbassyContactResponse(
-                    e.Id, e.Name, e.HostCountryCode, e.RepresentedNationalityCode, e.PhoneNumber, e.Address))
+                    e.Id,
+                    e.Name,
+                    e.HostCountryCode,
+                    e.RepresentedNationalityCode,
+                    e.PhoneNumber,
+                    e.Address))
                 .ToList();
         }
 
         IReadOnlyList<OfflineAwarenessArticleResponse> articles = [];
+
         if (filter.Includes(OfflineSections.AwarenessArticles))
         {
-            articles = (await _articles.ListPublishedAsync(filter.ArticleTopic, cancellationToken))
-                .Select(a => new OfflineAwarenessArticleResponse(a.Id, a.Title, a.Body, a.Topic, a.Source, a.LastReviewedAt))
+            articles = (await _articles.ListPublishedAsync(
+                    filter.ArticleTopic, cancellationToken))
+                .Select(a => new OfflineAwarenessArticleResponse(
+                    a.Id,
+                    a.Title,
+                    a.Body,
+                    a.Topic,
+                    a.Source,
+                    a.LastReviewedAt))
                 .ToList();
         }
 
@@ -129,7 +159,11 @@ public sealed class OfflineContentService : IOfflineContentService
         IReadOnlyList<OfflineItineraryDayPlan>? itinerary,
         CancellationToken cancellationToken = default)
     {
-        var requested = destinationIds.Where(id => id != Guid.Empty).Distinct().ToList();
+        var requested = destinationIds
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToList();
+
         if (requested.Count == 0)
             return Result.Failure<OfflinePackageResponse>(OfflineErrors.NoDestinations);
 
@@ -139,9 +173,12 @@ public sealed class OfflineContentService : IOfflineContentService
                 OfflineErrors.TooManyDestinations(IOfflineContentService.MaxDestinations));
         }
 
-        var destinations = await GetDestinationsAsync(requested, languages, filter, cancellationToken);
+        var destinations = await GetDestinationsAsync(
+            requested, languages, filter, cancellationToken);
+
         if (destinations.Count == 0)
-            return Result.Failure<OfflinePackageResponse>(OfflineErrors.NoPublishedDestinations);
+            return Result.Failure<OfflinePackageResponse>(
+                OfflineErrors.NoPublishedDestinations);
 
         var hostCountries = destinations
             .Select(d => d.CountryCode)
@@ -149,9 +186,11 @@ public sealed class OfflineContentService : IOfflineContentService
             .Distinct()
             .ToList();
 
-        var general = await GetGeneralContentAsync(filter, hostCountries, cancellationToken);
+        var general = await GetGeneralContentAsync(
+            filter, hostCountries, cancellationToken);
 
         var names = destinations.ToDictionary(d => d.Id, d => d.Name);
+
         var days = itinerary?
             .Select(day => new OfflineItineraryDayResponse(
                 day.DayNumber,
@@ -166,10 +205,15 @@ public sealed class OfflineContentService : IOfflineContentService
                     .ToList()))
             .ToList();
 
+        // CA1826: Use direct indexing instead of FirstOrDefault on an indexable collection.
+        var normalizedLanguages = LanguagePreferences.Normalize(languages);
+
         var manifest = new OfflinePackageManifestResponse(
             journeyId,
             _clock.UtcNow,
-            LanguagePreferences.Normalize(languages).FirstOrDefault() ?? LanguagePreferences.DefaultCode,
+            normalizedLanguages.Count > 0
+                ? normalizedLanguages[0]
+                : LanguagePreferences.DefaultCode,
             OfflineSectionNames.ToNames(filter.Sections),
             destinations.Count,
             requested.Where(id => !names.ContainsKey(id)).ToList(),
@@ -191,6 +235,7 @@ public sealed class OfflineContentService : IOfflineContentService
         CancellationToken cancellationToken)
     {
         var result = new Dictionary<Guid, List<OfflineRuleResponse>>();
+
         if (!filter.Includes(OfflineSections.Rules))
             return result;
 
@@ -226,21 +271,29 @@ public sealed class OfflineContentService : IOfflineContentService
         CancellationToken cancellationToken)
     {
         var result = new Dictionary<Guid, List<OfflineTransportResponse>>();
+
         if (!filter.Includes(OfflineSections.Transportation))
             return result;
 
         var ids = destinations.Select(d => d.Id).ToList();
-        var transports = await _cityTransports.ListByDestinationIdsAsync(ids, cancellationToken);
+
+        var transports = await _cityTransports.ListByDestinationIdsAsync(
+            ids, cancellationToken);
+
         if (transports.Count == 0)
             return result;
 
-        var types = (await _transportTypes.ListAsync(cancellationToken)).ToDictionary(t => t.Id);
+        var types = (await _transportTypes.ListAsync(cancellationToken))
+            .ToDictionary(t => t.Id);
 
         foreach (var transport in transports)
         {
-            var response = ToTransportResponse(transport, types.GetValueOrDefault(transport.TransportTypeId));
+            var response = ToTransportResponse(
+                transport,
+                types.GetValueOrDefault(transport.TransportTypeId));
 
-            foreach (var link in transport.Destinations.Where(l => ids.Contains(l.DestinationId)))
+            foreach (var link in transport.Destinations.Where(
+                         l => ids.Contains(l.DestinationId)))
             {
                 result.TryAdd(link.DestinationId, []);
                 result[link.DestinationId].Add(response);
@@ -256,7 +309,8 @@ public sealed class OfflineContentService : IOfflineContentService
         IReadOnlyList<OfflineRuleResponse> rules,
         IReadOnlyList<OfflineTransportResponse> transportation)
     {
-        var translation = DestinationTranslationSelector.Select(destination, languages);
+        var translation = DestinationTranslationSelector.Select(
+            destination, languages);
 
         return new DestinationOfflineDataResponse(
             destination.Id,
@@ -287,18 +341,25 @@ public sealed class OfflineContentService : IOfflineContentService
             destination.OpeningExceptions
                 .OrderBy(e => e.Date)
                 .Select(e => new OfflineClosureResponse(
-                    e.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), e.IsClosed, e.Reason))
+                    e.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    e.IsClosed,
+                    e.Reason))
                 .ToList(),
             destination.TicketPrices
                 .OrderBy(t => t.VisitorType)
                 .Select(t => new OfflineTicketPriceResponse(
-                    t.VisitorType.ToString(), t.Price.Amount, t.Price.Currency, t.Notes))
+                    t.VisitorType.ToString(),
+                    t.Price.Amount,
+                    t.Price.Currency,
+                    t.Notes))
                 .ToList(),
             rules,
             transportation);
     }
 
-    private static OfflineRuleResponse ToRuleResponse(LocalRule rule, IReadOnlyList<string>? languages)
+    private static OfflineRuleResponse ToRuleResponse(
+        LocalRule rule,
+        IReadOnlyList<string>? languages)
     {
         var translation = SelectRuleTranslation(rule, languages);
 
@@ -313,20 +374,31 @@ public sealed class OfflineContentService : IOfflineContentService
             rule.LastReviewedAt);
     }
 
-    private static LocalRuleTranslation SelectRuleTranslation(LocalRule rule, IReadOnlyList<string>? languages)
+    private static LocalRuleTranslation SelectRuleTranslation(
+        LocalRule rule,
+        IReadOnlyList<string>? languages)
     {
-        foreach (var code in LanguagePreferences.Expand(languages).Append(LanguagePreferences.DefaultCode))
+        foreach (var code in LanguagePreferences.Expand(languages)
+                     .Append(LanguagePreferences.DefaultCode))
         {
             var match = rule.Translations.FirstOrDefault(
-                t => string.Equals(t.LanguageCode, code, StringComparison.OrdinalIgnoreCase));
+                t => string.Equals(
+                    t.LanguageCode,
+                    code,
+                    StringComparison.OrdinalIgnoreCase));
+
             if (match is not null)
                 return match;
         }
 
-        return rule.Translations.OrderBy(t => t.LanguageCode, StringComparer.OrdinalIgnoreCase).First();
+        return rule.Translations
+            .OrderBy(t => t.LanguageCode, StringComparer.OrdinalIgnoreCase)
+            .First();
     }
 
-    private static OfflineTransportResponse ToTransportResponse(CityTransport transport, TransportType? type)
+    private static OfflineTransportResponse ToTransportResponse(
+        CityTransport transport,
+        TransportType? type)
         => new(
             transport.Id,
             type?.Code ?? string.Empty,
@@ -342,7 +414,10 @@ public sealed class OfflineContentService : IOfflineContentService
                     r.Description,
                     r.Fare,
                     r.Stations
-                        .Select(s => new OfflineStationResponse(s.Name, s.Location.Latitude, s.Location.Longitude))
+                        .Select(s => new OfflineStationResponse(
+                            s.Name,
+                            s.Location.Latitude,
+                            s.Location.Longitude))
                         .ToList()))
                 .ToList());
 
@@ -362,11 +437,14 @@ public sealed class OfflineContentService : IOfflineContentService
             itinerary
         });
 
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json))).ToLowerInvariant();
+        return Convert.ToHexString(
+            SHA256.HashData(Encoding.UTF8.GetBytes(json))).ToLowerInvariant();
     }
 
     private static string? FormatTime(TimeSpan? time)
         => time is { } value
-            ? string.Create(CultureInfo.InvariantCulture, $"{(int)value.TotalHours:D2}:{value.Minutes:D2}")
+            ? string.Create(
+                CultureInfo.InvariantCulture,
+                $"{(int)value.TotalHours:D2}:{value.Minutes:D2}")
             : null;
 }

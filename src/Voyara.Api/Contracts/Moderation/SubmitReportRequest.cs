@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using Voyara.Domain.Enums;
 
 namespace Voyara.Api.Contracts.Moderation;
@@ -9,9 +10,9 @@ namespace Voyara.Api.Contracts.Moderation;
 /// <param name="Reason">Short reason for the report.</param>
 /// <param name="Comment">Optional details.</param>
 public sealed record SubmitReportRequest(
-    
-    [Required]ReportTargetType TargetType,
-   
-    [Required]Guid TargetId,
+
+ [property: JsonRequired] ReportTargetType TargetType,
+
+  [property: JsonRequired] Guid TargetId,
     string Reason,
     string? Comment = null);
