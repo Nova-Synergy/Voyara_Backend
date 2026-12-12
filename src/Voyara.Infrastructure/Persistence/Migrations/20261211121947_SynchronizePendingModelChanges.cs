@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -8,6 +9,12 @@ namespace Voyara.Infrastructure.Persistence.Migrations
     /// <inheritdoc />
     public partial class SynchronizePendingModelChanges : Migration
     {
+        private static readonly string[] EmergencyContactsScopeIndexColumns =
+        {
+            "Scope",
+            "ScopeId"
+        };
+
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -77,22 +84,65 @@ namespace Voyara.Infrastructure.Persistence.Migrations
                 name: "emergency_contacts",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Type = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
-                    Scope = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    ScopeId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
-                    Notes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    UpdatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    UpdatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+                    Id = table.Column<Guid>(
+                        type: "uniqueidentifier",
+                        nullable: false),
+
+                    Type = table.Column<string>(
+                        type: "nvarchar(30)",
+                        maxLength: 30,
+                        nullable: false),
+
+                    Scope = table.Column<string>(
+                        type: "nvarchar(20)",
+                        maxLength: 20,
+                        nullable: false),
+
+                    ScopeId = table.Column<string>(
+                        type: "nvarchar(50)",
+                        maxLength: 50,
+                        nullable: false),
+
+                    Name = table.Column<string>(
+                        type: "nvarchar(200)",
+                        maxLength: 200,
+                        nullable: false),
+
+                    PhoneNumber = table.Column<string>(
+                        type: "nvarchar(30)",
+                        maxLength: 30,
+                        nullable: false),
+
+                    Notes = table.Column<string>(
+                        type: "nvarchar(1000)",
+                        maxLength: 1000,
+                        nullable: true),
+
+                    CreatedAt = table.Column<DateTimeOffset>(
+                        type: "datetimeoffset",
+                        nullable: true),
+
+                    CreatedBy = table.Column<string>(
+                        type: "nvarchar(max)",
+                        nullable: true),
+
+                    UpdatedAt = table.Column<DateTimeOffset>(
+                        type: "datetimeoffset",
+                        nullable: true),
+
+                    UpdatedBy = table.Column<string>(
+                        type: "nvarchar(max)",
+                        nullable: true),
+
+                    IsDeleted = table.Column<bool>(
+                        type: "bit",
+                        nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_emergency_contacts", x => x.Id);
+                    table.PrimaryKey(
+                        "PK_emergency_contacts",
+                        x => x.Id);
                 });
 
             migrationBuilder.CreateIndex(
@@ -103,7 +153,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_emergency_contacts_Scope_ScopeId",
                 table: "emergency_contacts",
-                columns: new[] { "Scope", "ScopeId" });
+                columns: EmergencyContactsScopeIndexColumns);
         }
 
         /// <inheritdoc />
@@ -177,7 +227,6 @@ namespace Voyara.Infrastructure.Persistence.Migrations
                 oldClrType: typeof(string),
                 oldType: "nvarchar(max)",
                 oldNullable: true);
-
         }
     }
 }

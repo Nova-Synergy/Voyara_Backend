@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using Voyara.Domain.Entities.Geography;
 using Voyara.Domain.Repositories.Geography;
@@ -13,20 +14,33 @@ public sealed class CountryRepository : ICountryRepository
         _context = context;
     }
 
-    public async Task<Country?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<Country?> GetByIdAsync(
+        int id,
+        CancellationToken cancellationToken = default)
         => await _context.Countries
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(
+                c => c.Id == id,
+                cancellationToken);
 
-    public async Task<Country?> GetByCityIdAsync(Guid cityId, CancellationToken cancellationToken = default)
+    public async Task<Country?> GetByCityIdAsync(
+        Guid cityId,
+        CancellationToken cancellationToken = default)
         => await _context.Countries
             .Include(c => c.Cities)
-            .FirstOrDefaultAsync(c => c.Cities.Any(city => city.Id == cityId), cancellationToken);
+            .FirstOrDefaultAsync(
+                c => c.Cities.Any(city => city.Id == cityId),
+                cancellationToken);
 
-    public async Task<bool> ExistsByIsoCodeAsync(string isoCode, CancellationToken cancellationToken = default)
+    public async Task<bool> ExistsByIsoCodeAsync(
+        string isoCode,
+        CancellationToken cancellationToken = default)
     {
         var normalized = isoCode.Trim().ToUpperInvariant();
+
         return await _context.Countries
-            .AnyAsync(c => c.IsoCode == normalized, cancellationToken);
+            .AnyAsync(
+                c => c.IsoCode == normalized,
+                cancellationToken);
     }
 
     public async Task<IReadOnlyList<Country>> GetAllAsync(
@@ -34,18 +48,26 @@ public sealed class CountryRepository : ICountryRepository
         string? search = null,
         CancellationToken cancellationToken = default)
     {
-        var query = _context.Countries.AsNoTracking().AsQueryable();
+        var query = _context.Countries
+            .AsNoTracking()
+            .AsQueryable();
 
         if (isActive.HasValue)
+        {
             query = query.Where(c => c.IsActive == isActive.Value);
+        }
 
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim().ToUpperInvariant();
+            var pattern = $"%{term}%";
+
             query = query.Where(c =>
-                c.IsoCode.Contains(term) ||
-                c.DefaultCurrency.Contains(term) ||
-                c.TimeZone.ToUpper().Contains(term));
+                EF.Functions.Like(c.IsoCode, pattern) ||
+                EF.Functions.Like(c.DefaultCurrency, pattern) ||
+                EF.Functions.Like(
+                    c.TimeZone.ToUpper(),
+                    pattern));
         }
 
         return await query
@@ -59,7 +81,9 @@ public sealed class CountryRepository : ICountryRepository
         => await _context.Countries
             .AsNoTracking()
             .Include(c => c.Cities)
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(
+                c => c.Id == id,
+                cancellationToken);
 
     public void Add(Country country)
         => _context.Countries.Add(country);
