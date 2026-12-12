@@ -12,12 +12,14 @@ using Voyara.Application.CostEstimation.Queries.EstimateTransportationCost;
 using Voyara.Application.CostEstimation.Queries.GetJourneyCostBreakdown;
 using Voyara.Application.OfflineInformation.Queries.GenerateJourneyOfflinePackage;
 using Voyara.Application.Planning.Commands.AddJourneyItem;
+using Voyara.Application.Planning.Commands.AddJourneyDay;
 using Voyara.Application.Planning.Commands.CustomizeJourney;
 using Voyara.Application.Planning.Commands.GenerateJourney;
 using Voyara.Application.Planning.Commands.MoveJourneyItem;
 using Voyara.Application.Planning.Commands.RemoveJourneyItem;
 using Voyara.Application.Planning.Commands.UpdateJourney;
 using Voyara.Application.Planning.Queries.GetJourneyById;
+using Voyara.Application.Planning.Queries.GetMyJourney;
 using Voyara.Application.Planning.Queries.ValidateJourney;
 
 namespace Voyara.Api.Controllers.Planning;
@@ -29,6 +31,23 @@ namespace Voyara.Api.Controllers.Planning;
 [Route("api/v1/[controller]")]
 public sealed class JourneysController : BaseApiController
 {
+    /// <summary>Gets the authenticated user's latest journey, or null when none exists.</summary>
+    [HttpGet("mine")]
+    [ProducesResponseType(typeof(global::Voyara.Application.DTOs.JourneyResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetMine(CancellationToken cancellationToken)
+        => HandleResult(await Sender.Send(new GetMyJourneyQuery(), cancellationToken));
+
+    /// <summary>Adds the next sequential day to the authenticated user's journey.</summary>
+    [HttpPost("{id:guid}/days")]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> AddDay(Guid id, CancellationToken cancellationToken)
+        => HandleResult(await Sender.Send(new AddJourneyDayCommand(id), cancellationToken));
+
     /// <summary>
     /// Gets a journey itinerary by its unique identifier.
     /// </summary>

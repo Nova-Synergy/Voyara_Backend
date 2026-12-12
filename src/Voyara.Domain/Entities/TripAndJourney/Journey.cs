@@ -153,6 +153,18 @@ public sealed class Journey : AggregateRoot
         return day.AddItem(destinationId, cityId, startTime, endTime, transport);
     }
 
+    /// <summary>Adds the next sequential empty itinerary day.</summary>
+    public JourneyDay AddDay()
+    {
+        if (TotalDays >= 30)
+            throw new InvalidOperationException("A journey cannot exceed 30 days.");
+
+        var day = JourneyDay.Create(Id, TotalDays + 1);
+        _days.Add(day);
+        TotalDays++;
+        return day;
+    }
+
     /// <summary>
     /// Removes a destination stop item from any day in the journey.
     /// </summary>

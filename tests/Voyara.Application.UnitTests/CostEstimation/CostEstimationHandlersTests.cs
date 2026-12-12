@@ -188,6 +188,9 @@ public sealed class CostEstimationHandlersTests
             => Task.FromResult(
                 journeys.FirstOrDefault(j => j.Id == id));
 
+        public Task<Journey?> GetLatestForUserAsync(Guid userId, CancellationToken cancellationToken = default)
+            => Task.FromResult<Journey?>(null);
+
         public void Add(Journey journey) { }
 
         public Task<bool> ExistsAsync(

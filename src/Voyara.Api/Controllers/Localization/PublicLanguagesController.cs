@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Voyara.Application.DTOs;
 using Voyara.Application.Localization.Queries.GetAllLanguages;
 
 namespace Voyara.Api.Controllers.Localization;
@@ -16,7 +17,7 @@ public sealed class PublicLanguagesController : BaseApiController
     /// <response code="200">The request succeeded and returned a collection of language records.</response>/// <response code="200">The request succeeded and returned the i read only list&lt;language&gt; data.</response>
 /// <response code="500">An unexpected server error occurred.</response>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<global::Voyara.Domain.Entities.Localization.Language>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IReadOnlyList<LanguageResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
         => HandleResult(await Sender.Send(new GetAllLanguagesQuery(), cancellationToken));

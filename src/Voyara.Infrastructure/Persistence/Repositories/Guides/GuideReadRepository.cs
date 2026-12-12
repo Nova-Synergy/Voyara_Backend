@@ -77,12 +77,17 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Guides
         }
 
         public async Task<PagedResult<GuideApplicationListItemDto>> ListApplicationsAsync(
-            GuideStatus? status, int page, int pageSize, CancellationToken cancellationToken = default)
+            GuideStatus? status, string? search, int page, int pageSize, CancellationToken cancellationToken = default)
         {
             var query = _context.Set<GuideProfile>().AsNoTracking().Where(p => !p.IsDeleted);
 
             if (status is { } filter)
                 query = query.Where(p => p.Status == filter);
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim().ToLower();
+                query = query.Where(p => p.User!.FullName.ToLower().Contains(term));
+            }
 
             var total = await query.CountAsync(cancellationToken);
 

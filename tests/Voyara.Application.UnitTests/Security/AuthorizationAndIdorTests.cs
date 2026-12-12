@@ -188,7 +188,7 @@ public sealed class AuthorizationAndIdorTests
             {
                 var auth = new JourneyAccessAuthorizer(tripRepo, caller);
 
-                Assert.Equal(ErrorType.Unauthorized, (await new GetJourneyByIdQueryHandler(journeyRepo, auth).Handle(new GetJourneyByIdQuery(targetJourney.Id), CancellationToken.None)).Error.Type);
+                Assert.Equal(ErrorType.Unauthorized, (await new GetJourneyByIdQueryHandler(journeyRepo, auth, destRepo).Handle(new GetJourneyByIdQuery(targetJourney.Id), CancellationToken.None)).Error.Type);
                 Assert.Equal(ErrorType.Unauthorized, (await new ValidateJourneyQueryHandler(journeyRepo, validator, auth).Handle(new ValidateJourneyQuery(targetJourney.Id), CancellationToken.None)).Error.Type);
                 Assert.Equal(ErrorType.Unauthorized, (await new UpdateJourneyCommandHandler(journeyRepo, auth, uow).Handle(new UpdateJourneyCommand(targetJourney.Id, "Hacked", null), CancellationToken.None)).Error.Type);
                 Assert.Equal(ErrorType.Unauthorized, (await new AddJourneyItemCommandHandler(journeyRepo, destRepo, auth, uow).Handle(new AddJourneyItemCommand(targetJourney.Id, 1, Guid.NewGuid(), null, null, null, "Walking"), CancellationToken.None)).Error.Type);
@@ -207,8 +207,8 @@ public sealed class AuthorizationAndIdorTests
 
         // Owner succeeds on both trip-linked and standalone journeys
         var ownerAuth = new JourneyAccessAuthorizer(tripRepo, new FakeCurrentUser(ownerId));
-        Assert.True((await new GetJourneyByIdQueryHandler(journeyRepo, ownerAuth).Handle(new GetJourneyByIdQuery(linkedJourney.Id), CancellationToken.None)).IsSuccess);
-        Assert.True((await new GetJourneyByIdQueryHandler(journeyRepo, ownerAuth).Handle(new GetJourneyByIdQuery(standaloneJourney.Id), CancellationToken.None)).IsSuccess);
+        Assert.True((await new GetJourneyByIdQueryHandler(journeyRepo, ownerAuth, destRepo).Handle(new GetJourneyByIdQuery(linkedJourney.Id), CancellationToken.None)).IsSuccess);
+        Assert.True((await new GetJourneyByIdQueryHandler(journeyRepo, ownerAuth, destRepo).Handle(new GetJourneyByIdQuery(standaloneJourney.Id), CancellationToken.None)).IsSuccess);
     }
 
     [Fact]
@@ -316,6 +316,7 @@ public sealed class AuthorizationAndIdorTests
     private sealed class FakeJourneyRepository(params Journey[] journeys) : IJourneyRepository
     {
         public Task<Journey?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(journeys.FirstOrDefault(j => j.Id == id));
+        public Task<Journey?> GetLatestForUserAsync(Guid userId, CancellationToken cancellationToken = default) => Task.FromResult<Journey?>(null);
         public void Add(Journey journey) { }
         public Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(journeys.Any(j => j.Id == id));
         public Task<IReadOnlyList<Journey>> GetRecommendedCandidatesAsync(int? totalDays, int take, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Journey>>([]);

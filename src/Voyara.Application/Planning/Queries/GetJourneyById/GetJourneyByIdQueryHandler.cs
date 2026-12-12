@@ -2,6 +2,7 @@ using MediatR;
 using Voyara.Application.DTOs;
 using Voyara.Application.Planning.Services;
 using Voyara.Domain.Repositories.TripAndJourney;
+using Voyara.Domain.Repositories.Catalog;
 using Voyara.SharedKernel.Results;
 
 namespace Voyara.Application.Planning.Queries.GetJourneyById;
@@ -14,18 +15,22 @@ public sealed class GetJourneyByIdQueryHandler
 {
     private readonly IJourneyRepository _journeyRepository;
     private readonly IJourneyAccessAuthorizer _authorizer;
+    private readonly IDestinationRepository _destinations;
 
     /// <summary>
     /// Initializes a new instance of <see cref="GetJourneyByIdQueryHandler"/>.
     /// </summary>
     /// <param name="journeyRepository">The repository used to access journey aggregates.</param>
     /// <param name="authorizer">Ownership and visibility authorizer.</param>
+    /// <param name="destinations">Destination read repository for itinerary display details.</param>
     public GetJourneyByIdQueryHandler(
         IJourneyRepository journeyRepository,
-        IJourneyAccessAuthorizer authorizer)
+        IJourneyAccessAuthorizer authorizer,
+        IDestinationRepository destinations)
     {
         _journeyRepository = journeyRepository;
         _authorizer = authorizer;
+        _destinations = destinations;
     }
 
     /// <inheritdoc />
@@ -47,6 +52,9 @@ public sealed class GetJourneyByIdQueryHandler
             return Result.Failure<JourneyResponse>(auth.Error);
         }
 
+        var destinationIds = journey.Days.SelectMany(day => day.Items).Select(item => item.DestinationId).Distinct().ToArray();
+        var destinations = await _destinations.GetByIdsAsync(destinationIds, cancellationToken);
+        var destinationsById = destinations.ToDictionary(destination => destination.Id);
         var days = journey.Days
             .OrderBy(d => d.DayNumber)
             .Select(day => new JourneyDayResponse(
@@ -63,7 +71,9 @@ public sealed class GetJourneyByIdQueryHandler
                         item.StartTime,
                         item.EndTime,
                         item.Transport.ToString(),
-                        item.Visited))
+                        item.Visited,
+                        destinationsById.TryGetValue(item.DestinationId, out var destination) ? destination.Translations.FirstOrDefault()?.Name : null,
+                        destinationsById.TryGetValue(item.DestinationId, out destination) ? destination.Images.OrderBy(image => image.SortOrder).FirstOrDefault()?.Url : null))
                     .ToList()))
             .ToList();
 

@@ -21,8 +21,8 @@ public sealed class GetPlaceSuggestionsQueryHandler
         var page = Math.Max(1, request.Page);
         var pageSize = Math.Clamp(request.PageSize, 1, 100);
         var skip = (int)Math.Min((long)(page - 1) * pageSize, int.MaxValue);
-        var suggestions = await _repository.SearchAsync(request.Status, skip, pageSize, cancellationToken);
-        var totalCount = await _repository.CountAsync(request.Status, cancellationToken);
+        var suggestions = await _repository.SearchAsync(request.Status, request.Search, skip, pageSize, cancellationToken);
+        var totalCount = await _repository.CountAsync(request.Status, request.Search, cancellationToken);
         var items = suggestions.Select(PlaceSuggestionResponse.From).ToList();
         return Result.Success(new PagedResult<PlaceSuggestionResponse>(items, totalCount, page, pageSize));
     }

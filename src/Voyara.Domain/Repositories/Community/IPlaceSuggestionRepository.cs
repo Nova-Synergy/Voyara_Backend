@@ -46,6 +46,7 @@ public interface IPlaceSuggestionRepository
     /// <summary>Retrieves a page of suggestions for administration, optionally filtered by status.</summary>
     Task<IReadOnlyList<PlaceSuggestion>> SearchAsync(
         SuggestionStatus? status,
+        string? search,
         int skip,
         int take,
         CancellationToken cancellationToken = default);
@@ -53,6 +54,7 @@ public interface IPlaceSuggestionRepository
     /// <summary>Counts active suggestions matching an optional status.</summary>
     Task<int> CountAsync(
         SuggestionStatus? status,
+        string? search,
         CancellationToken cancellationToken = default);
 
     /// <summary>

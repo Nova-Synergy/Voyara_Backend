@@ -116,6 +116,7 @@ public sealed class TripHandlersTests
     private sealed class FakeJourneyRepository : IJourneyRepository
     {
         public Task<Journey?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult<Journey?>(null);
+        public Task<Journey?> GetLatestForUserAsync(Guid userId, CancellationToken cancellationToken = default) => Task.FromResult<Journey?>(null);
         public void Add(Journey journey) { }
         public Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromResult(false);
         public Task<IReadOnlyList<Journey>> GetRecommendedCandidatesAsync(int? totalDays, int take, CancellationToken cancellationToken = default)

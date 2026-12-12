@@ -32,7 +32,7 @@ public sealed class OutboxSqlFixture : IAsyncLifetime
         $"Set {ConnectionEnvironmentVariable} to a SQL Server connection string to run the outbox concurrency suite.";
 
     /// <inheritdoc />
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         var baseConnectionString = Environment.GetEnvironmentVariable(ConnectionEnvironmentVariable);
         if (string.IsNullOrWhiteSpace(baseConnectionString))
@@ -100,7 +100,7 @@ public sealed class OutboxSqlFixture : IAsyncLifetime
            && required;
 
     /// <inheritdoc />
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         if (!_databaseCreated || _masterConnectionString is null)
         {

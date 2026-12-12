@@ -4,6 +4,9 @@ using Voyara.Api.Authorization;
 using Voyara.Api.Contracts.Community;
 using Voyara.Application.Community.Commands.ApproveReview;
 using Voyara.Application.Community.Commands.RejectReview;
+using Voyara.Application.Community.Queries.GetAdminReviews;
+using Voyara.Application.Community.Queries.GetAdminReviewCounts;
+using Voyara.Domain.Enums;
 
 namespace Voyara.Api.Controllers.Community;
 
@@ -12,6 +15,24 @@ namespace Voyara.Api.Controllers.Community;
 [Route("api/v1/admin/reviews")]
 public sealed class AdminReviewsController : BaseApiController
 {
+    /// <summary>Lists reviews for administrator moderation.</summary>
+    [HttpGet]
+    [ProducesResponseType(typeof(global::Voyara.Application.DTOs.PagedResult<global::Voyara.Application.DTOs.AdminReviewResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> List(
+        [FromQuery] ReviewStatus? status,
+        [FromQuery] string? search,
+        [FromQuery(Name = "rating")] int? minimumRating,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
+        => HandleResult(await Sender.Send(new GetAdminReviewsQuery(status, search, minimumRating, page, pageSize), cancellationToken));
+
+    /// <summary>Returns moderation counts grouped by review status.</summary>
+    [HttpGet("counts")]
+    [ProducesResponseType(typeof(global::Voyara.Application.DTOs.ReviewCountsResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Counts(CancellationToken cancellationToken)
+        => HandleResult(await Sender.Send(new GetAdminReviewCountsQuery(), cancellationToken));
+
     /// <summary>Approves a pending or reported review.</summary>
 /// <remarks>HTTP POST /api/v1/admin/reviews/{id:guid}/approve. Requires authentication and administrator authorization.</remarks>
 /// <param name="id">Identifier of the approve addressed by this operation.</param>

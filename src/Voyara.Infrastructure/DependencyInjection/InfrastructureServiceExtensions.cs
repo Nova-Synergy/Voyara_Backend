@@ -215,6 +215,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<ITripRepository, TripRepository>();
         services.AddScoped<IRecommendationFeedbackRepository, Persistence.Repositories.Recommendations.RecommendationFeedbackRepository>();
         services.AddScoped<IConversationRepository, Persistence.Repositories.AiAssistant.ConversationRepository>();
+        services.AddScoped<IAdminAiMonitoringRepository, Persistence.Repositories.AiAssistant.AdminAiMonitoringRepository>();
 
         services.AddScoped<IGuideProfileRepository, GuideProfileRepository>();
         services.AddScoped<IGuideReadRepository, GuideReadRepository>();
@@ -245,6 +246,7 @@ public static class InfrastructureServiceExtensions
 
         // Community
         services.AddScoped<IReviewRepository, ReviewRepository>();
+        services.AddScoped<IAdminReviewReadRepository, AdminReviewReadRepository>();
         services.AddScoped<IFavoriteRepository, FavoriteRepository>();
         services.AddScoped<IPlaceSuggestionRepository, PlaceSuggestionRepository>();
 

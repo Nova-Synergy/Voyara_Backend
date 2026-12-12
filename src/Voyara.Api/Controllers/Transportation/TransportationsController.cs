@@ -7,6 +7,7 @@ using Voyara.Application.Transportation.Commands.DeleteCityTransport;
 using Voyara.Application.Transportation.Commands.UpdateCityTransport;
 using Voyara.Application.Transportation.Queries.GetCityTransportById;
 using Voyara.Application.Transportation.Queries.GetCityTransports;
+using Voyara.Application.Transportation.Queries.GetTransportTypes;
 
 namespace Voyara.Api.Controllers.Transportation;
 
@@ -14,6 +15,13 @@ namespace Voyara.Api.Controllers.Transportation;
 [Route("api/v1/transportations")]
 public sealed class TransportationsController : BaseApiController
 {
+    /// <summary>Lists transport type reference values used when creating a city transport.</summary>
+    [HttpGet("types")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(IReadOnlyList<global::Voyara.Application.DTOs.Transportation.TransportTypeReferenceResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetTypes(CancellationToken cancellationToken)
+        => HandleResult(await Sender.Send(new GetTransportTypesQuery(), cancellationToken));
+
     /// <summary>Paginated, filterable list of city transports.</summary>
 /// <remarks>HTTP GET /api/v1/transportations. No authentication is required.</remarks>
 /// <param name="cityId">Identifier of the city used to filter or associate the record.</param>

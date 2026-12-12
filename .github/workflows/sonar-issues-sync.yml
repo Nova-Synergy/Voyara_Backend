@@ -26,13 +26,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-
   analyze:
     name: Build and Analyze
     runs-on: windows-latest
 
-    steps:
+    env:
+      SONAR_PROJECT_KEY: Nova-Synergy_Voyara_Backend
+      SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
 
+    steps:
       # 1. Checkout
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -56,7 +58,7 @@ jobs:
       - name: Cache SonarQube
         uses: actions/cache@v4
         with:
-          path: ~\.sonar\cache
+          path: ~/.sonar/cache
           key: ${{ runner.os }}-sonar
           restore-keys: |
             ${{ runner.os }}-sonar
@@ -65,30 +67,58 @@ jobs:
       - name: Install SonarScanner
         shell: powershell
         run: |
-          dotnet tool install --global dotnet-sonarscanner
+          dotnet tool update --global dotnet-sonarscanner
 
-          "$env:USERPROFILE\.dotnet\tools" |
-            Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          if ($LASTEXITCODE -ne 0) {
+            dotnet tool install --global dotnet-sonarscanner
+          }
 
-      # 6. Begin Analysis
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to install or update SonarScanner."
+          }
+
+          $toolPath = Join-Path $env:USERPROFILE ".dotnet\tools"
+          $toolPath | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      # 6. Validate Sonar configuration
+      - name: Validate Sonar Configuration
+        shell: powershell
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SONAR_TOKEN)) {
+            throw "SONAR_TOKEN secret is missing."
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:SONAR_PROJECT_KEY)) {
+            throw "SONAR_PROJECT_KEY is missing."
+          }
+
+          if ([string]::IsNullOrWhiteSpace($env:SONAR_ORGANIZATION)) {
+            throw "SONAR_ORGANIZATION repository variable is missing."
+          }
+
+      # 7. Begin Analysis
       - name: Begin SonarQube Analysis
         shell: powershell
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           dotnet sonarscanner begin `
-            /k:"Nova-Synergy_Voyara_Backend" `
-            /o:"nova-synergy" `
-            /d:sonar.cs.vstest.reportsPaths="**/TestResults/*.trx" `
-            /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml" `
-            /d:sonar.token="$env:SONAR_TOKEN"
+            "/k:$env:SONAR_PROJECT_KEY" `
+            "/o:$env:SONAR_ORGANIZATION" `
+            "/d:sonar.token=$env:SONAR_TOKEN" `
+            "/d:sonar.qualitygate.wait=true"
 
-      # 7. Build Solution
+          if ($LASTEXITCODE -ne 0) {
+            throw "SonarScanner begin failed."
+          }
+
+      # 8. Build Solution
       - name: Build Solution
         run: dotnet build Voyara.sln --configuration Release
 
-      # This workflow submits a Sonar analysis independently of ci.yml. Run the tests
-      # inside the analysis so this upload cannot replace coverage with an empty report.
+      # 9. Run tests with coverage
       - name: Run tests with coverage
         run: >
           dotnet test Voyara.sln
@@ -98,26 +128,30 @@ jobs:
           --logger "trx;LogFileName=test-results.trx"
           --results-directory ./TestResults
 
-      # 8. End Analysis
+      # 10. End Analysis and wait for Quality Gate
       - name: End SonarQube Analysis
         shell: powershell
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           dotnet sonarscanner end `
-            /d:sonar.token="$env:SONAR_TOKEN"
+            "/d:sonar.token=$env:SONAR_TOKEN"
 
-      # 9. Setup Python
+          if ($LASTEXITCODE -ne 0) {
+            throw "SonarScanner end or Quality Gate failed."
+          }
+
+      # 11. Setup Python
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      # 10. Install dependencies
+      # 12. Install dependencies
       - name: Install Python Dependencies
         run: python -m pip install "requests>=2.32,<3"
 
-      # 11. Sync SonarQube findings
+      # 13. Sync SonarQube findings
       - name: Synchronize SonarQube Issues
         if: >-
           success() &&
@@ -127,7 +161,6 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_PROJECT_KEY: Nova-Synergy_Voyara_Backend
-
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
 

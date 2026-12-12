@@ -19,6 +19,7 @@ public sealed class AdminGuidesController : BaseApiController
     /// <summary>Lists guide profiles, optionally filtered by status (for example Pending).</summary>
 /// <remarks>HTTP GET /api/v1/admin/guides. Requires authentication and administrator authorization.</remarks>
 /// <param name="status">Optional status value used to filter or select the requested data.</param>
+/// <param name="search">Optional name search for guide applications.</param>
 /// <param name="page">One-based page number to return.</param>
 /// <param name="pageSize">Maximum number of items to include in a page.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
@@ -36,10 +37,11 @@ public sealed class AdminGuidesController : BaseApiController
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> List(
         [FromQuery] GuideStatus? status,
+        [FromQuery] string? search,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
-        => HandleResult(await Sender.Send(new GetGuideApplicationsQuery(status, page, pageSize), cancellationToken));
+        => HandleResult(await Sender.Send(new GetGuideApplicationsQuery(status, page, pageSize, search), cancellationToken));
 
     /// <summary>Profile details, including the rejection reason.</summary>
 /// <remarks>HTTP GET /api/v1/admin/guides/{id:guid}. Requires authentication and administrator authorization.</remarks>

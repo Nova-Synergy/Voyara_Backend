@@ -20,6 +20,6 @@ public sealed class GetGuideApplicationsQueryHandler
         var page = Math.Max(1, request.Page);
         var pageSize = Math.Clamp(request.PageSize, 1, 100);
 
-        return await _readRepository.ListApplicationsAsync(request.Status, page, pageSize, cancellationToken);
+        return await _readRepository.ListApplicationsAsync(request.Status, request.Search, page, pageSize, cancellationToken);
     }
 }

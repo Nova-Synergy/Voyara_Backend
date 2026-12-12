@@ -11,7 +11,9 @@ public sealed record JourneyItemResponse(
     TimeSpan? StartTime,
     TimeSpan? EndTime,
     string Transport,
-    bool Visited);
+    bool Visited,
+    string? DestinationName = null,
+    string? ImageUrl = null);
 
 /// <summary>
 /// Read model representing a single day in a journey itinerary.

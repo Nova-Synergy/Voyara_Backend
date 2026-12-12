@@ -24,6 +24,19 @@ public sealed class JourneyHandlersTests
             new FakeCurrentUser(userId ?? OwnerId));
 
     [Fact]
+    public void AddJourneyDay_ShouldAppendNextSequentialDay_AndRespectThirtyDayLimit()
+    {
+        var journey = Journey.Create("Trip", 2, false, null, OwnerId);
+
+        var added = journey.AddDay();
+
+        Assert.Equal(3, added.DayNumber);
+        Assert.Equal(3, journey.TotalDays);
+        Assert.Equal(3, journey.Days.Count);
+        Assert.Throws<InvalidOperationException>(() => Journey.Create("Long Trip", 30).AddDay());
+    }
+
+    [Fact]
     public async Task AddJourneyItem_ShouldReturnNotFound_WhenJourneyMissing()
     {
         var handler = new AddJourneyItemCommandHandler(
@@ -162,6 +175,9 @@ public sealed class JourneyHandlersTests
             Guid id,
             CancellationToken cancellationToken = default)
             => Task.FromResult(journeys.FirstOrDefault(j => j.Id == id));
+
+        public Task<Journey?> GetLatestForUserAsync(Guid userId, CancellationToken cancellationToken = default)
+            => Task.FromResult<Journey?>(null);
 
         public void Add(Journey journey) { }
 

@@ -26,7 +26,7 @@ namespace Voyara.Application.Guides
             GuideSearchCriteria criteria, int page, int pageSize, CancellationToken cancellationToken = default);
 
         Task<PagedResult<GuideApplicationListItemDto>> ListApplicationsAsync(
-            GuideStatus? status, int page, int pageSize, CancellationToken cancellationToken = default);
+            GuideStatus? status, string? search, int page, int pageSize, CancellationToken cancellationToken = default);
 
         Task<GuideDetailsReadModel?> GetDetailsAsync(Guid profileId, CancellationToken cancellationToken = default);
 

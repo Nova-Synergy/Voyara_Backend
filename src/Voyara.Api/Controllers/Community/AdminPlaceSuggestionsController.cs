@@ -18,6 +18,7 @@ public sealed class AdminPlaceSuggestionsController : BaseApiController
     /// <summary>Lists suggestions for moderation, optionally filtered by status.</summary>
 /// <remarks>HTTP GET /api/v1/admin/place-suggestions. Requires authentication and administrator authorization.</remarks>
 /// <param name="status">Optional status value used to filter or select the requested data.</param>
+    /// <param name="search">Optional text matched against suggestion names, descriptions and reasons.</param>
 /// <param name="page">One-based page number to return.</param>
 /// <param name="pageSize">Maximum number of items to include in a page.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
@@ -35,10 +36,11 @@ public sealed class AdminPlaceSuggestionsController : BaseApiController
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> List(
         [FromQuery] SuggestionStatus? status,
+        [FromQuery] string? search,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
-        => HandleResult(await Sender.Send(new GetPlaceSuggestionsQuery(status, page, pageSize), cancellationToken));
+        => HandleResult(await Sender.Send(new GetPlaceSuggestionsQuery(status, search, page, pageSize), cancellationToken));
 
     /// <summary>Approves a pending suggestion.</summary>
 /// <remarks>HTTP POST /api/v1/admin/place-suggestions/{id:guid}/approve. Requires authentication and administrator authorization.</remarks>

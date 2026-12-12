@@ -31,6 +31,18 @@ public sealed class JourneyRepository : IJourneyRepository
     }
 
     /// <inheritdoc />
+    public async Task<Journey?> GetLatestForUserAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Set<Journey>()
+            .Where(j => j.UserId == userId)
+            .Include(j => j.Days)
+                .ThenInclude(d => d.Items)
+            .AsSplitQuery()
+            .OrderByDescending(j => j.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public void Add(Journey journey)
     {
         _context.Set<Journey>().Add(journey);

@@ -89,7 +89,6 @@ jobs:
   sonarqube:
     name: SonarQube Analysis
     needs: build-and-test
-    if: ${{ vars.SONAR_ENABLED == 'true' }}
     runs-on: ubuntu-latest
 
     permissions:
@@ -159,6 +158,7 @@ jobs:
             /o:"${{ vars.SONAR_ORGANIZATION || 'nova-synergy' }}" \
             /d:sonar.host.url="${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}" \
             /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.qualitygate.wait=true \
             /d:sonar.cs.vstest.reportsPaths="**/TestResults/*.trx" \
             /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml" \
             /d:sonar.exclusions="**/bin/**,**/obj/**,**/Migrations/**,**/*.g.cs"

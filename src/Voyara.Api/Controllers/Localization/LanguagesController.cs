@@ -26,7 +26,7 @@ public sealed class LanguagesController : BaseApiController
 /// <response code="403">The authenticated user does not satisfy the endpoint authorization policy.</response>
 /// <response code="500">An unexpected server error occurred.</response>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<global::Voyara.Domain.Entities.Localization.Language>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IReadOnlyList<LanguageResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
@@ -51,7 +51,7 @@ public sealed class LanguagesController : BaseApiController
 /// <response code="404">The requested resource could not be found.</response>
 /// <response code="500">An unexpected server error occurred.</response>
     [HttpGet("{code}")]
-    [ProducesResponseType(typeof(global::Voyara.Domain.Entities.Localization.Language), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(LanguageResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status403Forbidden)]

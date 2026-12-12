@@ -15,6 +15,9 @@ public interface IJourneyRepository
     /// <returns>The journey aggregate root, or <see langword="null"/> if not found.</returns>
     Task<Journey?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
+    /// <summary>Gets the authenticated user's most recently created journey with its itinerary.</summary>
+    Task<Journey?> GetLatestForUserAsync(Guid userId, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Registers a new journey aggregate for insertion.
     /// </summary>

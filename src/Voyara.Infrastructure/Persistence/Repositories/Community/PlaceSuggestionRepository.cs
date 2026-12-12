@@ -66,6 +66,7 @@ public sealed class PlaceSuggestionRepository
     /// <inheritdoc />
     public async Task<IReadOnlyList<PlaceSuggestion>> SearchAsync(
         SuggestionStatus? status,
+        string? search,
         int skip,
         int take,
         CancellationToken cancellationToken = default)
@@ -77,6 +78,12 @@ public sealed class PlaceSuggestionRepository
 
         if (status.HasValue)
             query = query.Where(suggestion => suggestion.Status == status.Value);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(suggestion => suggestion.Name.ToLower().Contains(term) ||
+                suggestion.Description.ToLower().Contains(term) || suggestion.Reason.ToLower().Contains(term));
+        }
 
         return await query
             .OrderBy(suggestion => suggestion.CreatedAt)
@@ -89,11 +96,18 @@ public sealed class PlaceSuggestionRepository
     /// <inheritdoc />
     public Task<int> CountAsync(
         SuggestionStatus? status,
+        string? search,
         CancellationToken cancellationToken = default)
     {
         var query = _context.PlaceSuggestions.Where(suggestion => !suggestion.IsDeleted);
         if (status.HasValue)
             query = query.Where(suggestion => suggestion.Status == status.Value);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(suggestion => suggestion.Name.ToLower().Contains(term) ||
+                suggestion.Description.ToLower().Contains(term) || suggestion.Reason.ToLower().Contains(term));
+        }
 
         return query.CountAsync(cancellationToken);
     }
