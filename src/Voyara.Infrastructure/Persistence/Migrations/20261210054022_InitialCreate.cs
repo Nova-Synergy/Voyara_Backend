@@ -11,6 +11,56 @@ namespace Voyara.Infrastructure.Persistence.Migrations
     /// <inheritdoc />
     public partial class InitialCreate : Migration
     {
+        // ---- Static readonly arrays (fix for CA1861) ----
+
+        // Seed data
+        private static readonly string[] LanguageColumns = { "Code", "IsRtl", "Name" };
+        private static readonly object[] LanguageValues = { "en", false, "English" };
+
+        private static readonly string[] RoleColumns = { "Id", "Name" };
+        private static readonly object[,] RoleValues =
+        {
+            { 1, "Tourist" },
+            { 2, "TourGuide" },
+            { 3, "Admin" }
+        };
+
+        private static readonly string[] TransportTypeColumns = { "Id", "Code", "Name" };
+        private static readonly object[,] TransportTypeValues =
+        {
+            { 1, "METRO", "Metro" },
+            { 2, "BUS", "Bus" },
+            { 3, "MICROBUS", "Microbus" },
+            { 4, "TAXI", "Taxi" },
+            { 5, "RIDE_HAILING", "Ride-hailing" },
+            { 6, "TRAM", "Tram" }
+        };
+
+        // Composite index columns
+        private static readonly string[] StatusTopicColumns = { "Status", "Topic" };
+        private static readonly string[] ChatThreadIdSentAtColumns = { "ChatThreadId", "SentAt" };
+        private static readonly string[] CountryIdIsActiveColumns = { "CountryId", "IsActive" };
+        private static readonly string[] CityIdTransportTypeIdColumns = { "CityId", "TransportTypeId" };
+        private static readonly string[] UserIdDestinationIdColumns = { "UserId", "DestinationId" };
+        private static readonly string[] DestinationIdSortOrderColumns = { "DestinationId", "SortOrder" };
+        private static readonly string[] CityIdStatusColumns = { "CityId", "Status" };
+        private static readonly string[] HostCountryRepresentedNationalityColumns = { "HostCountryCode", "RepresentedNationalityCode" };
+        private static readonly string[] GuideProfileIdDayColumns = { "GuideProfileId", "Day" };
+        private static readonly string[] GuideProfileIdLanguageCodeColumns = { "GuideProfileId", "LanguageCode" };
+        private static readonly string[] GuideProfileIdDateStartTimeColumns = { "GuideProfileId", "Date", "StartTime" };
+        private static readonly string[] GuideProfileIdStatusColumns = { "GuideProfileId", "Status" };
+        private static readonly string[] StatusExpiresAtColumns = { "Status", "ExpiresAt" };
+        private static readonly string[] UserIdStatusColumns = { "UserId", "Status" };
+        private static readonly string[] GuideProfileIdDateColumns = { "GuideProfileId", "Date" };
+        private static readonly string[] ScopeScopeIdColumns = { "Scope", "ScopeId" };
+        private static readonly string[] TargetTypeTargetIdColumns = { "TargetType", "TargetId" };
+        private static readonly string[] StatusCreatedAtColumns = { "Status", "CreatedAt" };
+        private static readonly string[] SnakeTargetTypeTargetIdColumns = { "target_type", "target_id" };
+        private static readonly string[] DestinationIdDateColumns = { "DestinationId", "Date" };
+        private static readonly string[] DestinationIdDayColumns = { "DestinationId", "Day" };
+        private static readonly string[] DestinationIdVisitorTypeColumns = { "DestinationId", "VisitorType" };
+        private static readonly string[] TouristProfileIdVisitedOnColumns = { "TouristProfileId", "VisitedOn" };
+
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -1405,36 +1455,23 @@ namespace Voyara.Infrastructure.Persistence.Migrations
 
             migrationBuilder.InsertData(
                 table: "Languages",
-                columns: new[] { "Code", "IsRtl", "Name" },
-                values: new object[] { "en", false, "English" });
+                columns: LanguageColumns,
+                values: LanguageValues);
 
             migrationBuilder.InsertData(
                 table: "Roles",
-                columns: new[] { "Id", "Name" },
-                values: new object[,]
-                {
-                    { 1, "Tourist" },
-                    { 2, "TourGuide" },
-                    { 3, "Admin" }
-                });
+                columns: RoleColumns,
+                values: RoleValues);
 
             migrationBuilder.InsertData(
                 table: "transport_types",
-                columns: new[] { "Id", "Code", "Name" },
-                values: new object[,]
-                {
-                    { 1, "METRO", "Metro" },
-                    { 2, "BUS", "Bus" },
-                    { 3, "MICROBUS", "Microbus" },
-                    { 4, "TAXI", "Taxi" },
-                    { 5, "RIDE_HAILING", "Ride-hailing" },
-                    { 6, "TRAM", "Tram" }
-                });
+                columns: TransportTypeColumns,
+                values: TransportTypeValues);
 
             migrationBuilder.CreateIndex(
                 name: "IX_awareness_articles_Status_Topic",
                 table: "awareness_articles",
-                columns: new[] { "Status", "Topic" });
+                columns: StatusTopicColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Categories_Code",
@@ -1445,7 +1482,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_ChatMessage_ChatThreadId_SentAt",
                 table: "ChatMessage",
-                columns: new[] { "ChatThreadId", "SentAt" });
+                columns: ChatThreadIdSentAtColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_ChatMessage_UserId",
@@ -1460,12 +1497,12 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Cities_CountryId_IsActive",
                 table: "Cities",
-                columns: new[] { "CountryId", "IsActive" });
+                columns: CountryIdIsActiveColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_city_transports_CityId_TransportTypeId",
                 table: "city_transports",
-                columns: new[] { "CityId", "TransportTypeId" },
+                columns: CityIdTransportTypeIdColumns,
                 unique: true,
                 filter: "[IsDeleted] = 0");
 
@@ -1477,7 +1514,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_community_favorites_UserId_DestinationId",
                 table: "community_favorites",
-                columns: new[] { "UserId", "DestinationId" },
+                columns: UserIdDestinationIdColumns,
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -1518,7 +1555,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_community_reviews_UserId_DestinationId",
                 table: "community_reviews",
-                columns: new[] { "UserId", "DestinationId" });
+                columns: UserIdDestinationIdColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_community_suggestion_photos_PlaceSuggestionId",
@@ -1555,7 +1592,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_DestinationImage_DestinationId_SortOrder",
                 table: "DestinationImage",
-                columns: new[] { "DestinationId", "SortOrder" });
+                columns: DestinationIdSortOrderColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Destinations_CategoryId",
@@ -1565,7 +1602,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Destinations_CityId_Status",
                 table: "Destinations",
-                columns: new[] { "CityId", "Status" });
+                columns: CityIdStatusColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Destinations_GuideRequestId",
@@ -1585,12 +1622,12 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_embassy_contacts_HostCountryCode_RepresentedNationalityCode",
                 table: "embassy_contacts",
-                columns: new[] { "HostCountryCode", "RepresentedNationalityCode" });
+                columns: HostCountryRepresentedNationalityColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_GuideAvailability_GuideProfileId_Day",
                 table: "GuideAvailability",
-                columns: new[] { "GuideProfileId", "Day" });
+                columns: GuideProfileIdDayColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_GuideExpertise_CategoryId",
@@ -1605,7 +1642,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_GuideLanguage_GuideProfileId_LanguageCode",
                 table: "GuideLanguage",
-                columns: new[] { "GuideProfileId", "LanguageCode" },
+                columns: GuideProfileIdLanguageCodeColumns,
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -1616,7 +1653,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_GuideProfile_CityId_Status",
                 table: "GuideProfile",
-                columns: new[] { "CityId", "Status" });
+                columns: CityIdStatusColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_GuideProfile_UserId",
@@ -1627,23 +1664,23 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_GuideRequest_GuideProfileId_Date_StartTime",
                 table: "GuideRequest",
-                columns: new[] { "GuideProfileId", "Date", "StartTime" },
+                columns: GuideProfileIdDateStartTimeColumns,
                 unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_GuideRequest_GuideProfileId_Status",
                 table: "GuideRequest",
-                columns: new[] { "GuideProfileId", "Status" });
+                columns: GuideProfileIdStatusColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_GuideRequest_Status_ExpiresAt",
                 table: "GuideRequest",
-                columns: new[] { "Status", "ExpiresAt" });
+                columns: StatusExpiresAtColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_GuideRequest_UserId_Status",
                 table: "GuideRequest",
-                columns: new[] { "UserId", "Status" });
+                columns: UserIdStatusColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_GuideReview_GuideProfileId",
@@ -1665,7 +1702,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_GuideTimeOff_GuideProfileId_Date",
                 table: "GuideTimeOff",
-                columns: new[] { "GuideProfileId", "Date" },
+                columns: GuideProfileIdDateColumns,
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -1707,7 +1744,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_local_rules_Scope_ScopeId",
                 table: "local_rules",
-                columns: new[] { "Scope", "ScopeId" });
+                columns: ScopeScopeIdColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Message_ConversationId",
@@ -1722,7 +1759,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_moderation_audit_logs_TargetType_TargetId",
                 table: "moderation_audit_logs",
-                columns: new[] { "TargetType", "TargetId" });
+                columns: TargetTypeTargetIdColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_moderation_audit_logs_Timestamp",
@@ -1747,23 +1784,23 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_moderation_reports_Status_CreatedAt",
                 table: "moderation_reports",
-                columns: new[] { "Status", "CreatedAt" });
+                columns: StatusCreatedAtColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_moderation_reports_target_type_target_id",
                 table: "moderation_reports",
-                columns: new[] { "target_type", "target_id" });
+                columns: SnakeTargetTypeTargetIdColumns);
 
             migrationBuilder.CreateIndex(
                 name: "IX_OpeningException_DestinationId_Date",
                 table: "OpeningException",
-                columns: new[] { "DestinationId", "Date" },
+                columns: DestinationIdDateColumns,
                 unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_OpeningHour_DestinationId_Day",
                 table: "OpeningHour",
-                columns: new[] { "DestinationId", "Day" },
+                columns: DestinationIdDayColumns,
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -1811,7 +1848,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_TicketPrice_DestinationId_VisitorType",
                 table: "TicketPrice",
-                columns: new[] { "DestinationId", "VisitorType" },
+                columns: DestinationIdVisitorTypeColumns,
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -1878,7 +1915,7 @@ namespace Voyara.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_VisitHistory_TouristProfileId_VisitedOn",
                 table: "VisitHistory",
-                columns: new[] { "TouristProfileId", "VisitedOn" });
+                columns: TouristProfileIdVisitedOnColumns);
         }
 
         /// <inheritdoc />
