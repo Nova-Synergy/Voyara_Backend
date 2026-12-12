@@ -1,5 +1,6 @@
 
 using Microsoft.EntityFrameworkCore;
+
 using Voyara.Domain.Entities.Identity;
 using Voyara.Domain.Repositories.Identity;
 
@@ -23,11 +24,15 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Identity
             string name,
             CancellationToken cancellationToken = default)
         {
-            var normalized = name.Trim().ToUpperInvariant();
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+
+            var normalized = name.Trim();
 
             return _context.Roles
                 .FirstOrDefaultAsync(
-                    r => r.Name.ToUpper() == normalized,
+                    r => EF.Functions.Collate(
+                        r.Name,
+                        "SQL_Latin1_General_CP1_CI_AS") == normalized,
                     cancellationToken);
         }
     }
