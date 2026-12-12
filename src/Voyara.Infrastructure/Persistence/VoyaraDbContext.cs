@@ -13,6 +13,7 @@ using Voyara.Domain.Entities.Localization;
 using Voyara.Domain.Entities.Moderation;
 using Voyara.Domain.Entities.TripAndJourney;
 using Voyara.Infrastructure.Persistence.Outbox;
+using Voyara.Domain.Entities.Notifications;
 
 namespace Voyara.Infrastructure.Persistence;
 
@@ -113,6 +114,12 @@ public sealed class VoyaraDbContext : DbContext
 
     /// <summary>Recommendation audit logs.</summary>
     public DbSet<RecommendationLog> RecommendationLogs => Set<RecommendationLog>();
+
+    /// <summary>In-app notifications delivered to users.</summary>
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    /// <summary>User notification delivery preferences.</summary>
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
