@@ -26,6 +26,11 @@ public sealed class DestinationRepository : IDestinationRepository
         CancellationToken cancellationToken = default)
         => _context.Destinations
             .AsSplitQuery()
+            // City and Country are needed by the visibility check in GetDestinationByIdQueryHandler
+            // (destination.City.IsActive / City.Country.IsActive). Without them City is null and every
+            // "View Details" request ends in a NullReferenceException (HTTP 500).
+            .Include(d => d.City)
+                .ThenInclude(c => c.Country)
             .Include(d => d.Translations)
             .Include(d => d.Images)
             .Include(d => d.OpeningHours)

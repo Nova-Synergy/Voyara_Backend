@@ -1,4 +1,5 @@
-﻿using Voyara.SharedKernel.Entities;
+﻿using Voyara.Domain.Enums;
+using Voyara.SharedKernel.Entities;
 
 namespace Voyara.Domain.Entities.Identity
 {
@@ -77,6 +78,20 @@ namespace Voyara.Domain.Entities.Identity
                 PasswordHash = passwordHash,
                 IsActive = true
             };
+        }
+
+        /// <summary>
+        /// Creates the tourist profile of this user. Registration calls it so that profile and preference
+        /// endpoints work straight after sign up.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The user already has a tourist profile.</exception>
+        public TouristProfile CreateTouristProfile(string nationalityCode, string preferredLanguage, BudgetLevel budget)
+        {
+            if (TouristProfile is not null)
+                throw new InvalidOperationException("The user already has a tourist profile.");
+
+            TouristProfile = TouristProfile.Create(this, nationalityCode, preferredLanguage, budget);
+            return TouristProfile;
         }
 
         /// <summary>Changes the display name.</summary>
