@@ -17,6 +17,8 @@ namespace Voyara.Infrastructure.Persistence.Configurations.Geography
         /// <param name="builder">The builder used to configure the City entity type.</param>
         public void Configure(EntityTypeBuilder<City> builder)
         {
+            builder.ToTable(table => table.UseSqlOutputClause(false));
+
             // Configures the City entity.
             builder.HasKey(x => x.Id);
 
