@@ -22,6 +22,14 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Identity
                 .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
 
         /// <inheritdoc />
+        public Task<User?> GetByIdWithRefreshTokensAsync(Guid id, CancellationToken cancellationToken = default)
+            => _context.Users
+                .Include(u => u.Roles)
+                .Include(u => u.RefreshTokens)
+                .AsSingleQuery()
+                .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
+
+        /// <inheritdoc />
         public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
         {
             var normalized = email.Trim().ToLowerInvariant();

@@ -78,6 +78,21 @@ public static class InfrastructureServiceExtensions
         services.AddOptions<AiOptions>().Bind(configuration.GetSection(AiOptions.SectionName));
         services.AddOptions<JwtOptions>().Bind(configuration.GetSection(JwtOptions.SectionName));
 
+        // Forgot / reset password: SMTP settings, reset-link settings, signed token service and the mailer.
+        services.AddOptions<EmailOptions>().Bind(configuration.GetSection(EmailOptions.SectionName));
+        services.AddOptions<PasswordResetOptions>()
+            .Bind(configuration.GetSection(PasswordResetOptions.SectionName))
+            .PostConfigure(options =>
+            {
+                // No explicit frontend address: fall back to the first allowed CORS origin (the frontend itself).
+                if (string.IsNullOrWhiteSpace(options.FrontendBaseUrl))
+                {
+                    options.FrontendBaseUrl = configuration["Cors:AllowedOrigins:0"] ?? string.Empty;
+                }
+            });
+        services.AddSingleton<IPasswordResetTokenService, PasswordResetTokenService>();
+        services.AddSingleton<IPasswordResetMailer, SmtpPasswordResetMailer>();
+
         services.AddScoped<SaveChangesInterceptor, AuditInterceptor>();
         services.AddScoped<SaveChangesInterceptor, OutboxInterceptor>();
         services.AddScoped<SaveChangesInterceptor, CatalogCacheInvalidationInterceptor>();
