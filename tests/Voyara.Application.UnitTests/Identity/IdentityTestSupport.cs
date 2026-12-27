@@ -60,6 +60,7 @@ internal sealed class FakeUserRepository : IUserRepository
 
     public Task<User?> GetByIdWithRefreshTokensAsync(Guid id, CancellationToken cancellationToken = default)
         => Task.FromResult(Users.FirstOrDefault(u => u.Id == id));
+        => GetByIdAsync(id, cancellationToken);
 
     public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
