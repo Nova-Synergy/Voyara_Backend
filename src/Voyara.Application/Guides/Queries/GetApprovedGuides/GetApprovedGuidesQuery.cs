@@ -6,8 +6,9 @@ using Voyara.Domain.Enums;
 namespace Voyara.Application.Guides.Queries.GetApprovedGuides;
 
 /// <summary>
-/// Public directory of approved guides. The price filter applies to one pricing unit and currency
-/// (defaults: PerHour, USD) because a guide may offer several prices.
+/// Public directory of approved guides. The price filter and price ordering use one price per guide in one
+/// currency (default: USD): the given pricing unit, or else the session price (half day, then per hour,
+/// then full day).
 /// </summary>
 public sealed record GetApprovedGuidesQuery(
     Guid? CityId,
@@ -19,4 +20,6 @@ public sealed record GetApprovedGuidesQuery(
     PricingUnit? PricingUnit,
     string? Currency,
     int Page = 1,
-    int PageSize = 10) : IQuery<PagedResult<GuideListItemDto>>;
+    int PageSize = 10,
+    int? MinReviewCount = null,
+    GuideSortBy? SortBy = null) : IQuery<PagedResult<GuideListItemDto>>;

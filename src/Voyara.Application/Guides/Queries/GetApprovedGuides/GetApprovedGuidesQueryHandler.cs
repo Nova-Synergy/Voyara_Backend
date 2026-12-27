@@ -28,7 +28,9 @@ public sealed class GetApprovedGuidesQueryHandler
             request.MinPrice,
             request.MaxPrice,
             request.PricingUnit,
-            string.IsNullOrWhiteSpace(request.Currency) ? null : request.Currency.Trim().ToUpperInvariant());
+            string.IsNullOrWhiteSpace(request.Currency) ? null : request.Currency.Trim().ToUpperInvariant(),
+            request.MinReviewCount,
+            request.SortBy);
 
         return await _readRepository.SearchApprovedAsync(criteria, page, pageSize, cancellationToken);
     }
