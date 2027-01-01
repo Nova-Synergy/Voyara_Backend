@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Mvc;
 using Voyara.Api.Contracts.Identity;
 using Voyara.Api.RateLimiting;
 using Voyara.Application.DTOs;
+using Voyara.Application.Identity.Commands.ForgotPassword;
 using Voyara.Application.Identity.Commands.Login;
 using Voyara.Application.Identity.Commands.Logout;
 using Voyara.Application.Identity.Commands.RefreshAccessToken;
 using Voyara.Application.Identity.Commands.RegisterUser;
+using Voyara.Application.Identity.Commands.ResetPassword;
 
 namespace Voyara.Api.Controllers.Identity;
 
@@ -107,4 +109,41 @@ public sealed class AuthController : BaseApiController
 
         return result.IsSuccess ? NoContent() : HandleResult(result);
     }
+
+    /// <summary>Sends a password-reset link to the e-mail address when an active account uses it.</summary>
+    /// <remarks>
+    /// HTTP POST /api/v1/auth/forgot-password. No authentication is required. The answer is the same whether or not
+    /// the address belongs to an account, so it cannot be used to discover registered e-mail addresses.
+    /// </remarks>
+    /// <param name="request">Body containing the account e-mail address.</param>
+    /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
+    /// <response code="200">The request was accepted; a link is e-mailed when the account exists.</response>
+    /// <response code="400">The e-mail address is missing or malformed.</response>
+    /// <response code="429">Too many reset requests from this client.</response>
+    /// <response code="500">Password reset e-mail is not configured or unavailable on the server.</response>
+    [HttpPost("forgot-password")]
+    [DistributedRateLimit("auth-forgot-password", permitLimit: 5, windowSeconds: 300)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken cancellationToken)
+        => HandleResult(await Sender.Send(new ForgotPasswordCommand(request.Email), cancellationToken));
+
+    /// <summary>Sets a new password using the token from the reset e-mail and ends all existing sessions.</summary>
+    /// <remarks>HTTP POST /api/v1/auth/reset-password. No authentication is required; the token is the proof of ownership.</remarks>
+    /// <param name="request">Body containing the reset token and the new password.</param>
+    /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
+    /// <response code="200">The password was changed.</response>
+    /// <response code="400">The token is invalid, expired or already used, or the new password breaks the password rules.</response>
+    /// <response code="429">Too many attempts from this client.</response>
+    /// <response code="500">An unexpected server error occurred.</response>
+    [HttpPost("reset-password")]
+    [DistributedRateLimit("auth-reset-password", permitLimit: 10, windowSeconds: 300)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(typeof(global::Microsoft.AspNetCore.Mvc.ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request, CancellationToken cancellationToken)
+        => HandleResult(await Sender.Send(new ResetPasswordCommand(request.Token, request.NewPassword), cancellationToken));
 }

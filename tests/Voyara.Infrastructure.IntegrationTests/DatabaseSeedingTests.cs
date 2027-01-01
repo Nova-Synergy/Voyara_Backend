@@ -80,7 +80,7 @@ public sealed class DatabaseSeederTests
         await seeder.SeedAsync();
 
         Assert.Equal(3, await dbContext.Countries.CountAsync());
-        Assert.Equal(4, await dbContext.Cities.CountAsync());
+        Assert.Equal(30, await dbContext.Cities.CountAsync());
         Assert.Equal(4, await dbContext.Categories.CountAsync());
         Assert.Equal(4, await dbContext.Destinations.CountAsync());
         var destination = await dbContext.Destinations

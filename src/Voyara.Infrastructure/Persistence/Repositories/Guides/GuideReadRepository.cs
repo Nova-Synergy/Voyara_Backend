@@ -37,40 +37,56 @@ namespace Voyara.Infrastructure.Persistence.Repositories.Guides
             if (criteria.MinRating is { } minRating)
                 query = query.Where(p => p.AverageRating >= minRating);
 
-            if (criteria.MinPrice.HasValue || criteria.MaxPrice.HasValue)
+            if (criteria.MinReviewCount is { } minReviewCount)
+                query = query.Where(p => p.ReviewCount >= minReviewCount);
+
+            var unit = criteria.PricingUnit;
+            var currency = criteria.Currency ?? "USD";
+
+            // One price per guide, used by both the price filter and the price ordering: the requested unit,
+            // or else the session price (half day, then per hour, then full day).
+            var priced = query.Select(p => new
             {
-                var unit = criteria.PricingUnit ?? PricingUnit.PerHour;
-                var currency = criteria.Currency ?? "USD";
-                var minPrice = criteria.MinPrice;
-                var maxPrice = criteria.MaxPrice;
+                Guide = p,
+                Price = p.Pricing
+                    .Where(x => !x.IsDeleted && x.Currency == currency && (unit == null || x.Unit == unit))
+                    .OrderBy(x => x.Unit == PricingUnit.HalfDay ? 0 : x.Unit == PricingUnit.PerHour ? 1 : 2)
+                    .Select(x => (decimal?)x.Amount)
+                    .FirstOrDefault()
+            });
 
-                query = query.Where(p => p.Pricing.Any(price =>
-                    !price.IsDeleted
-                    && price.Unit == unit
-                    && price.Currency == currency
-                    && (minPrice == null || price.Amount >= minPrice)
-                    && (maxPrice == null || price.Amount <= maxPrice)));
-            }
+            if (criteria.MinPrice is { } minPrice)
+                priced = priced.Where(x => x.Price >= minPrice);
 
-            var total = await query.CountAsync(cancellationToken);
+            if (criteria.MaxPrice is { } maxPrice)
+                priced = priced.Where(x => x.Price <= maxPrice);
 
-            var items = await query
-                .OrderByDescending(p => p.AverageRating)
-                .ThenByDescending(p => p.ReviewCount)
-                .ThenBy(p => p.Id)
+            var total = await priced.CountAsync(cancellationToken);
+
+            var ordered = criteria.SortBy switch
+            {
+                GuideSortBy.Recommended => priced.OrderByDescending(x => x.Guide.AverageRating * x.Guide.ReviewCount),
+                // Guides without a price in this currency go last
+                GuideSortBy.PriceLow => priced.OrderBy(x => x.Price == null).ThenBy(x => x.Price),
+                GuideSortBy.PriceHigh => priced.OrderByDescending(x => x.Price),
+                _ => priced.OrderByDescending(x => x.Guide.AverageRating).ThenByDescending(x => x.Guide.ReviewCount)
+            };
+
+            var items = await ordered
+                .ThenBy(x => x.Guide.Id)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .Select(p => new GuideListItemDto(
-                    p.Id,
-                    p.User!.FullName,
-                    p.PhotoUrl,
-                    p.YearsOfExperience,
-                    p.AverageRating,
-                    p.ReviewCount,
-                    p.CityId,
-                    p.Languages.Where(l => !l.IsDeleted).Select(l => l.LanguageCode).ToList(),
-                    p.Pricing.Where(x => !x.IsDeleted)
-                        .Select(x => new GuidePricingDto(x.Unit, x.Amount, x.Currency)).ToList()))
+                .Select(x => new GuideListItemDto(
+                    x.Guide.Id,
+                    x.Guide.User!.FullName,
+                    x.Guide.PhotoUrl,
+                    x.Guide.YearsOfExperience,
+                    x.Guide.AverageRating,
+                    x.Guide.ReviewCount,
+                    x.Guide.CityId,
+                    x.Guide.Languages.Where(l => !l.IsDeleted).Select(l => l.LanguageCode).ToList(),
+                    x.Guide.Pricing.Where(price => !price.IsDeleted)
+                        .Select(price => new GuidePricingDto(price.Unit, price.Amount, price.Currency)).ToList()))
                 .ToListAsync(cancellationToken);
 
             return new PagedResult<GuideListItemDto>(items, total, page, pageSize);

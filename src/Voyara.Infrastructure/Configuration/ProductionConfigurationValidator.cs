@@ -39,6 +39,8 @@ public static class ProductionConfigurationValidator
             throw new InvalidOperationException("Redis:ConnectionString must be configured outside Development.");
         }
 
+        ValidatePasswordResetEmail(configuration);
+
         var provider = configuration["Ai:Provider"];
         if (string.Equals(provider, "Stub", StringComparison.OrdinalIgnoreCase))
         {
@@ -58,6 +60,37 @@ public static class ProductionConfigurationValidator
         {
             throw new InvalidOperationException(
                 "Ai:OllamaBaseUrl must be a reachable non-loopback HTTP(S) address outside Development.");
+        }
+    }
+
+    /// <summary>
+    /// Password reset needs working e-mail. A missing e-mail setup does not stop the host (reset requests then answer
+    /// with a clear error), but a half-configured or local-only setup would silently send broken links, so reject it.
+    /// </summary>
+    private static void ValidatePasswordResetEmail(IConfiguration configuration)
+    {
+        if (string.IsNullOrWhiteSpace(configuration["Email:Host"]))
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(configuration["Email:FromAddress"]))
+        {
+            throw new InvalidOperationException("Email:FromAddress must be configured when Email:Host is set.");
+        }
+
+        var frontendUrl = configuration["PasswordReset:FrontendBaseUrl"];
+        if (string.IsNullOrWhiteSpace(frontendUrl))
+        {
+            frontendUrl = configuration["Cors:AllowedOrigins:0"];
+        }
+
+        if (!Uri.TryCreate(frontendUrl, UriKind.Absolute, out var frontend)
+            || (frontend.Scheme != Uri.UriSchemeHttp && frontend.Scheme != Uri.UriSchemeHttps)
+            || frontend.IsLoopback)
+        {
+            throw new InvalidOperationException(
+                "PasswordReset:FrontendBaseUrl must be the public, non-localhost address of the frontend outside Development.");
         }
     }
 

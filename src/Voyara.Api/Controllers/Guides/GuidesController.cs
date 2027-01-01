@@ -31,6 +31,8 @@ namespace Voyara.Api.Controllers.Guides
 /// <param name="currency">ISO 4217 currency code for the amount or result.</param>
 /// <param name="page">One-based page number to return.</param>
 /// <param name="pageSize">Maximum number of items to include in a page.</param>
+/// <param name="minReviewCount">Optional lowest number of reviews a guide must have.</param>
+/// <param name="sortBy">Optional ordering; highest rating first when omitted.</param>
 /// <param name="cancellationToken">Token that cancels the request if the client disconnects.</param>
     /// <returns>The operation returns <c>200 OK</c> with a collection of guide list item records on success.</returns>/// <returns>The response is <c>200 OK</c> and contains the operation result on success; mapped failures return <see cref="Microsoft.AspNetCore.Mvc.ProblemDetails"/>.</returns>
     /// <response code="200">The request succeeded and returned a collection of guide list item records.</response>/// <response code="200">The request succeeded and returned the paged result&lt;guide list item dto&gt; data.</response>
@@ -54,11 +56,13 @@ namespace Voyara.Api.Controllers.Guides
             [FromQuery] string? currency,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 10,
+            [FromQuery] int? minReviewCount = null,
+            [FromQuery] GuideSortBy? sortBy = null,
             CancellationToken cancellationToken = default)
             => HandleResult(await Sender.Send(
                 new GetApprovedGuidesQuery(
                     cityId, language, expertiseCategoryId, minRating, minPrice, maxPrice,
-                    pricingUnit, currency, page, pageSize),
+                    pricingUnit, currency, page, pageSize, minReviewCount, sortBy),
                 cancellationToken));
 
         /// <summary>Guide profile details. Non-approved profiles are visible only to the owner and admins.</summary>

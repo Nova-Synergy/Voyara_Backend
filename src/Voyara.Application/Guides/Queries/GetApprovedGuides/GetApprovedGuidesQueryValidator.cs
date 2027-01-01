@@ -14,5 +14,7 @@ public sealed class GetApprovedGuidesQueryValidator : AbstractValidator<GetAppro
             .WithMessage("Maximum price cannot be lower than minimum price.");
         RuleFor(x => x.PricingUnit).IsInEnum().When(x => x.PricingUnit.HasValue);
         RuleFor(x => x.Currency).Length(3).When(x => !string.IsNullOrWhiteSpace(x.Currency));
+        RuleFor(x => x.MinReviewCount).GreaterThanOrEqualTo(0).When(x => x.MinReviewCount.HasValue);
+        RuleFor(x => x.SortBy).IsInEnum().When(x => x.SortBy.HasValue);
     }
 }

@@ -11,6 +11,7 @@ namespace Voyara.Domain.Repositories.Identity
         /// <summary>Loads a user with its roles, tracked for changes.</summary>
         Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
+        /// <summary>Loads a user with its roles and all refresh tokens, tracked for changes (used when sessions must be revoked).</summary>
         /// <summary>Loads a user with its roles and refresh tokens, tracked for changes.</summary>
         Task<User?> GetByIdWithRefreshTokensAsync(Guid id, CancellationToken cancellationToken = default);
 

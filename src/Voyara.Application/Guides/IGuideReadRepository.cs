@@ -14,7 +14,9 @@ namespace Voyara.Application.Guides
         decimal? MinPrice,
         decimal? MaxPrice,
         PricingUnit? PricingUnit,
-        string? Currency);
+        string? Currency,
+        int? MinReviewCount = null,
+        GuideSortBy? SortBy = null);
 
     /// <summary>Details read model; carries what the handler needs to apply visibility rules.</summary>
     public sealed record GuideDetailsReadModel(GuideProfileDetailsDto Profile, Guid UserId, string? RejectionReason);
