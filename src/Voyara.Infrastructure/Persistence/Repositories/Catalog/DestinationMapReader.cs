@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Voyara.Application.Abstractions;
 using Voyara.Domain.Enums;
+using Voyara.Domain.ValueObjects;
 
 namespace Voyara.Infrastructure.Persistence.Repositories.Catalog;
 
@@ -32,13 +33,7 @@ public sealed class DestinationMapReader : IDestinationMapReader
     {
         var query = _context.Destinations
             .AsNoTracking()
-            .Where(d => d.Status == DestinationStatus.Published
-                        && d.Location.Latitude >= bounds.MinLatitude
-                        && d.Location.Latitude <= bounds.MaxLatitude);
-
-        query = bounds.MinLongitude <= bounds.MaxLongitude
-            ? query.Where(d => d.Location.Longitude >= bounds.MinLongitude && d.Location.Longitude <= bounds.MaxLongitude)
-            : query.Where(d => d.Location.Longitude >= bounds.MinLongitude || d.Location.Longitude <= bounds.MaxLongitude);
+            .Where(d => d.Status == DestinationStatus.Published);
 
         if (filter.CategoryId is { } categoryId)
             query = query.Where(d => d.CategoryId == categoryId);
@@ -49,20 +44,49 @@ public sealed class DestinationMapReader : IDestinationMapReader
         if (filter.MinRating is { } minRating)
             query = query.Where(d => d.AverageRating >= minRating);
 
-        var rows = await Project(query
-                .OrderByDescending(d => d.PopularityScore)
-                .ThenBy(d => d.Id)
-                .Take(maxResults))
+        // Location is stored as a geography point through a value converter, so EF Core cannot translate
+        // Location.Latitude or Location.Longitude into SQL. The bounds are applied here on a light projection,
+        // and the details are then loaded only for the destinations that match.
+        var candidates = await query
+            .Select(d => new { d.Id, d.Location, d.PopularityScore })
             .ToListAsync(cancellationToken);
 
-        return rows.Select(ToReadModel).ToList();
+        var ids = candidates
+            .Where(c => IsInside(bounds, c.Location))
+            .OrderByDescending(c => c.PopularityScore)
+            .ThenBy(c => c.Id)
+            .Take(maxResults)
+            .Select(c => c.Id)
+            .ToList();
+
+        if (ids.Count == 0)
+            return [];
+
+        var rows = await Project(_context.Destinations.AsNoTracking().Where(d => ids.Contains(d.Id)))
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .OrderByDescending(r => r.PopularityScore)
+            .ThenBy(r => r.Id)
+            .Select(ToReadModel)
+            .ToList();
+    }
+
+    private static bool IsInside(MapBounds bounds, GeoPoint location)
+    {
+        if (location.Latitude < bounds.MinLatitude || location.Latitude > bounds.MaxLatitude)
+            return false;
+
+        // A box whose minimum longitude is greater than its maximum crosses the antimeridian.
+        return bounds.MinLongitude <= bounds.MaxLongitude
+            ? location.Longitude >= bounds.MinLongitude && location.Longitude <= bounds.MaxLongitude
+            : location.Longitude >= bounds.MinLongitude || location.Longitude <= bounds.MaxLongitude;
     }
 
     private static IQueryable<Row> Project(IQueryable<Domain.Entities.Catalog.Destination> query)
         => query.Select(d => new Row(
             d.Id,
-            d.Location.Latitude,
-            d.Location.Longitude,
+            d.Location,
             d.CityId,
             d.CategoryId,
             d.AverageRating,
@@ -72,13 +96,12 @@ public sealed class DestinationMapReader : IDestinationMapReader
             d.Translations.Select(t => new MapDestinationName(t.LanguageCode, t.Name)).ToList()));
 
     private static MapDestinationReadModel ToReadModel(Row r)
-        => new(r.Id, r.Latitude, r.Longitude, r.CityId, r.CategoryId, r.AverageRating, r.ReviewCount,
+        => new(r.Id, r.Location.Latitude, r.Location.Longitude, r.CityId, r.CategoryId, r.AverageRating, r.ReviewCount,
             r.PopularityScore, r.CoverImageUrl, r.Names);
 
     private sealed record Row(
         Guid Id,
-        double Latitude,
-        double Longitude,
+        GeoPoint Location,
         Guid CityId,
         Guid CategoryId,
         double AverageRating,

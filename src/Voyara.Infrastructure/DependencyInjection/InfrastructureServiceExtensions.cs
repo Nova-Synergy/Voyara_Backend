@@ -35,6 +35,7 @@ using Voyara.Infrastructure.Currency;
 using Voyara.Infrastructure.FileStorage;
 using Voyara.Infrastructure.Identity;
 using Voyara.Infrastructure.Notifications;
+using Voyara.Infrastructure.Places;
 using Voyara.Infrastructure.Recommendations;
 using Voyara.Infrastructure.RateLimiting;
 using Voyara.Application.Abstractions.RateLimiting;
@@ -203,6 +204,7 @@ public static class InfrastructureServiceExtensions
         });
 
         AddCurrency(services, configuration);
+        AddPlaces(services, configuration);
 
         services.AddScoped<INotificationChannel, InAppNotificationChannel>();
         services.AddScoped<INotificationChannel, EmailNotificationChannel>();
@@ -295,6 +297,19 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IAdminUserStore, AdminUserStore>();
 
         return services;
+    }
+
+    private static void AddPlaces(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<OverpassOptions>().Bind(configuration.GetSection(OverpassOptions.SectionName));
+        services.AddMemoryCache();
+        services.AddHttpClient(OverpassPlacesProvider.ClientName, (sp, client) =>
+        {
+            var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<OverpassOptions>>().Value;
+            client.Timeout = TimeSpan.FromSeconds(Math.Max(1, options.TimeoutSeconds));
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(options.UserAgent);
+        });
+        services.AddScoped<IPlacesProvider, OverpassPlacesProvider>();
     }
 
     private static void AddCurrency(IServiceCollection services, IConfiguration configuration)
